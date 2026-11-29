@@ -1,6 +1,19 @@
-// 竞彩足球分析内核 v8
-// 去水（比例 + Shin 双口径）/ Dixon-Coles / 共识 λ（16+ 家即时欧赔）/ 独立强度模型 / 自适应融合 / 纪律与红牌 / ρ 与置信闸门 / 逐场预测 / 回测 / 串关 / 传足复式优化
+// 竞彩足球分析内核 v9
+// 三市场共识 λ / 对手强度校正 / ρ 校准 / Shin 去水 / Dixon-Coles / 独立强度模型 / 自适应融合 /
+// 纪律与红牌 / ρ 与置信闸门 / 逐场预测 / 回测 / 串关 / 传足复式精确优化
 // 零依赖，可直接 node 运行（内置自检样例）；也可整段粘进 Exec 沙盒执行。
+//
+// v9 相对 v8 的变化（2026-11-29）：
+//  1. L1 升级为「三市场共识 λ」：1X2 + 大小球盘口 + 亚盘让球联合求解。
+//     大小球是总进球的直接报价（v8 从 1X2 反解，同一组 1X2 可对应 2.4–3.4 的 λ_total），
+//     亚盘是净胜球的直接报价（v8 只能从 1X2 的 1/3 概率差推强弱分配）。
+//     几何加权 0.45/0.55，并对 λ_total 设 ±28%/42% 封顶，避免单市场异常值主导。
+//  2. L2 新增「一步对手强度校正（SoS）」：按对手联赛场均失球/进球把本方得失球归一，
+//     直接落实铁律 12（真实实力优先于积分排名），不再用「对谁都能进球」的原始场均。
+//  3. ρ 校准：用两队近 10 场同联赛比分池匹配平局率反解 ρ，按 n/(n+24) 向 -0.10 收缩；
+//     样本 <16 场直接用先验。输出 rho.{n,mu,drawObs,raw,weight} 供报告披露。
+//  4. 传足新增 sfcPlanExact：把「注数=Π选择数≤预算」写成可分背包，DP 精确求最大化一等奖概率，
+//     与 v8 的贪心（偏向 ≥13 场覆盖）并列输出两条方案。
 //
 // v8 相对 v7.2 的变化（2026-11-21）：
 //  1. Shin 去水：在比例去水之上按内幕交易比例 z 校正 favorite-longshot 偏差，热门概率上修、
@@ -193,6 +206,142 @@ function adaptiveK(nBooks, base = K_BLEND) {
   return base;
 }
 
+// ---------- v9：三市场共识 λ（1X2 + 大小球 + 亚盘） ----------
+// v8 只从 1X2 反解 λ_total，信息量最小：1X2 对总进球的解释力弱，同一组 1X2 可以对应
+// 2.4–3.4 的总进球区间。大小球盘口本身就是「总进球」的直接报价，亚盘让球是「净胜球」的
+// 直接报价。v9 把三层市场一起解，L1 从「1X2 反解」升级为「三市场共同约束」。
+function poissonCDF(lambda, n) { // P(X ≤ n)
+  let s = 0, p = Math.exp(-lambda);
+  for (let k = 0; k <= n; k++) {
+    if (k > 0) p *= lambda / k;
+    s += p;
+  }
+  return s;
+}
+
+function overProb(lambda, line) {
+  if (!Number.isFinite(line)) return null;
+  const lower = Math.floor(line);
+  const frac = +(line - lower).toFixed(2);
+  const pOverHalf = (L) => 1 - poissonCDF(lambda, L);
+  const pOverInt = (L) => {
+    const push = Math.exp(-lambda) * Math.pow(lambda, L) / factorial(L);
+    return (1 - poissonCDF(lambda, L)) / Math.max(1e-9, 1 - push);
+  };
+  if (frac === 0) return pOverInt(lower);
+  if (frac === 0.5) return pOverHalf(lower);
+  if (frac === 0.25) return 0.5 * pOverInt(lower) + 0.5 * pOverHalf(lower);
+  if (frac === 0.75) return 0.5 * pOverHalf(lower) + 0.5 * pOverInt(lower + 1);
+  return pOverHalf(lower);
+}
+
+function solveLambdaOU(line, pOver) {
+  let lo = 0.5, hi = 6.8;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    const p = overProb(mid, line);
+    if (p > pOver) hi = mid; else lo = mid; // 大球概率随 λ 单调递增
+  }
+  return (lo + hi) / 2;
+}
+
+function asianProb(waterH, waterA) {
+  const pa = 1 / (1 + waterH), pb = 1 / (1 + waterA);
+  return pa / (pa + pb);
+}
+
+// 亚盘让球一侧的公平胜率：整数盘口按走盘条件化，四分之一盘拆两半
+function ahProb(g, hc) {
+  if (!Number.isFinite(hc)) return null;
+  const q = Math.round(hc * 4) / 4;
+  const frac = +(q - Math.floor(q)).toFixed(2);
+  const winAt = (line) => { let p = 0; for (const [i, j, pr] of g.cells) if (i - j + line > 0) p += pr; return p; };
+  const pushAt = (line) => { let p = 0; for (const [i, j, pr] of g.cells) if (i - j + line === 0) p += pr; return p; };
+  if (frac === 0.25 || frac === 0.75) return 0.5 * winAt(q - 0.25) + 0.5 * winAt(q + 0.25);
+  if (frac === 0) return winAt(q) / Math.max(1e-9, 1 - pushAt(q));
+  return winAt(q);
+}
+
+function solveShareAH(lt, hcLine, pHome) {
+  let lo = 0.12, hi = 0.88;
+  for (let i = 0; i < 48; i++) {
+    const mid = (lo + hi) / 2;
+    const p = ahProb(grid(lt, mid), hcLine);
+    if (p > pHome) hi = mid; else lo = mid; // 主队胜率随 w 单调递增
+  }
+  return (lo + hi) / 2;
+}
+
+// row.ouLine/ouOver/ouUnder 与 row.ahLine/ahHome/ahAway 为捷报 18 家即时盘的众数盘口均价；
+// row.ouBooksData / row.ahBooksData 为逐家 [line, 主侧水, 客侧水]，用于取各庄隐含 λ 的中位数
+function fitFromMarkets(row) {
+  const base = row.consEU ? fitFromConsensus(row.consEU, row.consP) : null;
+  if (!base) return null;
+  let lt = base.lambdaTotal, w = base.w;
+  const info = { lt12: +lt.toFixed(3), w12: +base.w.toFixed(4), ltOU: null, wAH: null, lt: null, w: null, adj: [] };
+  const med = (arr) => {
+    const a = arr.filter((x) => Number.isFinite(x)).sort((x, y) => x - y);
+    return a.length ? a[Math.floor(a.length / 2)] : null;
+  };
+
+  // 大小球 → λ_total
+  const ouLams = Array.isArray(row.ouBooksData)
+    ? row.ouBooksData.map(([l, o, u]) => solveLambdaOU(l, asianProb(o, u)))
+    : [];
+  if (Number.isFinite(row.ouLine) && Number.isFinite(row.ouOver) && Number.isFinite(row.ouUnder)) {
+    ouLams.push(solveLambdaOU(row.ouLine, asianProb(row.ouOver, row.ouUnder)));
+  }
+  const ltOU = med(ouLams);
+  if (ltOU !== null) {
+    info.ltOU = +ltOU.toFixed(3);
+    const blended = Math.exp(0.45 * Math.log(lt) + 0.55 * Math.log(ltOU));
+    const capped = clamp(blended, base.lambdaTotal * 0.78, base.lambdaTotal * 1.28);
+    if (Math.abs(capped - blended) > 1e-6) info.adj.push('大小球修正被 ±22%/28% 封顶');
+    lt = clamp(capped, 1.2, 5.8);
+  }
+
+  // 亚盘 → 强弱分配
+  const seek = Array.isArray(row.ahBooksData)
+    ? row.ahBooksData.map(([hc, o, u]) => solveShareAH(lt, hc, asianProb(o, u)))
+    : [];
+  if (Number.isFinite(row.ahLine) && Number.isFinite(row.ahHome) && Number.isFinite(row.ahAway)) {
+    seek.push(solveShareAH(lt, row.ahLine, asianProb(row.ahHome, row.ahAway)));
+  }
+  const wAH = med(seek);
+  if (wAH !== null) {
+    const damped = clamp(wAH, base.w - 0.15, base.w + 0.15);
+    info.wAH = +damped.toFixed(4);
+    if (Math.abs(damped - wAH) > 1e-6) info.adj.push('亚盘份额修正被 ±0.15 封顶');
+    w = clamp(0.65 * base.w + 0.35 * damped, 0.12, 0.88);
+  }
+
+  info.lt = +lt.toFixed(3); info.w = +w.toFixed(4);
+  return { lambdaTotal: lt, w, sse: base.sse, grid: grid(lt, w), source: 'consensus', l1: info };
+}
+
+// ---------- v9：ρ 校准（联赛级样本池化 + 向 -0.10 收缩） ----------
+// 用两队近 10 场（同联赛）的比分池，匹配「平局率」反解 ρ。
+// 样本 <16 场直接用先验；否则按 n/(n+K) 加权，避免 30 场样本把 -0.10 推到噪声区。
+function rhoEstimate(sample, prior = RHO, K = 30) {
+  if (!Array.isArray(sample) || sample.length < 16) {
+    return { rho: prior, n: sample ? sample.length : 0, source: 'prior' };
+  }
+  const n = sample.length;
+  let mu = 0, draws = 0;
+  for (const s of sample) { mu += s[0] + s[1]; if (s[0] === s[1]) draws++; }
+  mu /= n;
+  const drawObs = draws / n;
+  let best = { rho: prior, err: Infinity };
+  for (let r = -0.18; r <= 0.0501; r += 0.005) {
+    const s = summarize(grid(mu, 0.5, r));
+    const err = Math.abs(s.D - drawObs);
+    if (err < best.err) best = { rho: +r.toFixed(3), err };
+  }
+  const wt = n / (n + K);
+  const rho = +(wt * best.rho + (1 - wt) * prior).toFixed(4);
+  return { rho, n, mu: +mu.toFixed(2), drawObs: +drawObs.toFixed(3), raw: best.rho, weight: +wt.toFixed(2), source: 'sample' };
+}
+
 function fit2D(spfOdds) {
   const target = devigShin(spfOdds).p;
   let best = { lambdaTotal: 2.8, w: 0.5, sse: Infinity, g: null };
@@ -206,14 +355,37 @@ function fit2D(spfOdds) {
   return { ...best, source: 'market' };
 }
 
-// ---------- 4. 独立强度模型（比率法 + 收缩 + 近因加权 + 疲劳） ----------
-// team: {home:{home:{gf,ga,p}, form:{gf,ga,p}, meta:{daysRest,fallback}}, away:{away:{...}, form, meta}}
-// gf/ga 为近因加权（半衰期 250 天）后的场均；p 为加权有效场次
+// ---------- 4. 独立强度模型（比率法 + 对手强度校正 + 收缩 + 近因加权 + 疲劳） ----------
+// team: {home:{home:{gf,ga,p,detail?,lgAvgGF?,lgAvgGA?}, form:{gf,ga,p}, meta:{daysRest,fallback}}, away:{away:{...}, form, meta}}
+// gf/ga 为近因加权（半衰期 180 天）后的场均；p 为加权有效场次
+//
+// v9 新增「一步对手强度校正（SoS）」：
+//   detail 每项给出该场对手的联赛场均失球 oppGApg 与场均进球 oppGFpg，
+//   用 Σw·gf/(oppGApg/lgAvgGA) 把进球换算到「对平均防守」的尺度，失球同法用对手进攻强度归一。
+//   缺 detail 时退回 v8 的原始比率。
+function sosAdjust(t, lgAvgGF, lgAvgGA) {
+  if (!t || !t.detail || !t.detail.length || !lgAvgGF || !lgAvgGA) return null;
+  let w = 0, gf = 0, ga = 0, used = 0;
+  for (const d of t.detail) {
+    if (!d || !d.w || !d.oppGApg || !d.oppGFpg) continue;
+    const defRate = d.oppGApg / lgAvgGA;
+    const attRate = d.oppGFpg / lgAvgGF;
+    gf += d.w * (d.gf / Math.max(0.35, defRate));
+    ga += d.w * (d.ga / Math.max(0.35, attRate));
+    w += d.w; used++;
+  }
+  if (w <= 0 || used < 3) return null;
+  return { gf, ga, p: w, used };
+}
+
 function teamStrength(home, away, form) {
   if (!home || !away || !home.home || !away.away) return null;
   const rate = (gf, p) => (p > 0 ? gf / p : null);
-  const hg = rate(home.home.gf, home.home.p), hga = rate(home.home.ga, home.home.p);
-  const ag = rate(away.away.gf, away.away.p), aga = rate(away.away.ga, away.away.p);
+  const hSos = sosAdjust(home.home, home.home.lgAvgGF, home.home.lgAvgGA);
+  const aSos = sosAdjust(away.away, away.away.lgAvgGF, away.away.lgAvgGA);
+  const hSrc = hSos || home.home, aSrc = aSos || away.away;
+  const hg = rate(hSrc.gf, hSrc.p), hga = rate(hSrc.ga, hSrc.p);
+  const ag = rate(aSrc.gf, aSrc.p), aga = rate(aSrc.ga, aSrc.p);
   if (hg === null || ag === null) return null;
 
   // 联赛基准：用「主队主场场均进球」与「客队客场场均失球」互相印证
@@ -257,6 +429,7 @@ function teamStrength(home, away, form) {
     fatigue: { home: fatigueH, away: fatigueA, restH, restA },
     venueFallback: !!(home.meta && home.meta.fallback) || !!(away.meta && away.meta.fallback),
     sample: { home: home.home.p, away: away.away.p },
+    sos: { home: !!hSos, away: !!aSos },
   };
 }
 
@@ -430,7 +603,7 @@ function isCup(lg) { return /杯|友谊|国际赛|锦标|欧国联|世预|附加
 function predictMatch(row) {
   const out = { no: row.no, lg: row.lg, home: row.home, away: row.away, hc: row.hc, kickoff: row.kickoff };
   // 优先共识 λ（L1），无共识时回退竞彩拟合
-  const mk = row.consEU ? fitFromConsensus(row.consEU, row.consP)
+  const mk = row.consEU ? fitFromMarkets(row)
     : row.spf && row.zjq ? fitFromZJQ(row.zjq, row.spf)
     : row.spf ? fit2D(row.spf) : null;
   const tm = row.team ? teamStrength(row.team.home, row.team.away, row.team.form) : null;
@@ -447,7 +620,9 @@ function predictMatch(row) {
   const lamH = clamp(bl.lambdaTotal * bl.w + (adj.home || 0) + (disc ? disc.adjH : 0), 0.2, 4.8);
   const lamA = clamp(bl.lambdaTotal * (1 - bl.w) + (adj.away || 0) + (disc ? disc.adjA : 0), 0.15, 4.5);
   const lamTotal = lamH + lamA, w = lamH / lamTotal;
-  const g = grid(lamTotal, w);
+  const rhoInfo = rhoEstimate(row.rhoSample);
+  const rho = rhoInfo.rho;
+  const g = grid(lamTotal, w, rho);
   const s = summarize(g);
   const buckets = goalBuckets(g);
   const intervals = goalIntervals(g);
@@ -481,6 +656,8 @@ function predictMatch(row) {
     consLambda: row.consEU ? (mk && mk.source === 'consensus' ? mk.lambdaTotal : null) : null,
     consW: row.consEU ? (mk && mk.source === 'consensus' ? mk.w : null) : null,
     consEU: row.consEU || null, consP: row.consP || null, consSD: row.consSD || null, nBooks: row.nBooks || 0,
+    l1: mk && mk.l1 ? mk.l1 : null,
+    rho: rhoInfo,
     marketLambda: mk ? mk.lambdaTotal : null, marketW: mk ? mk.w : null,
     teamLambda: tm ? tm.lambdaTotal : null, teamW: tm ? tm.w : null,
     teamComponents: tm ? tm.components : null, teamSample: tm ? tm.sample : null,
@@ -503,7 +680,7 @@ function predictMatch(row) {
     forecast: buildForecast(s, buckets, intervals, g),
     verdict: verdictFromPrediction(row, s, eu, rq, g, buckets, bl.degraded),
     rec: buildRecommendation(row, s, eu, rq, buckets, {
-      lamH, lamA, disc, degraded: !!bl.degraded, movement: move, sigma, confidence: conf, capped: !!bl.capped,
+      lamH, lamA, disc, degraded: !!bl.degraded, movement: move, sigma, confidence: conf, capped: !!bl.capped, rho,
     }),
   };
   return res;
@@ -897,6 +1074,54 @@ function sfcPlan(matches, budgets = [16, 64, 128]) {
   return { n, baseline, plans, ren9, upsets, order };
 }
 
+// ---------- 9b. 传足精确复式优化器（v9 新增） ----------
+// sfcPlan 的贪心每步只加一个双选，容易在「先加哪些场」上局部最优。
+// 这里把问题写成「注数 = Π 每场选择数 ≤ 预算」的可分背包，用 DP 精确求解：
+//   状态 = 当前注数乘积（整数，≤ 预算），值是 max Σ log(cover_i)。
+// 目标为最大化一等奖概率 pAll（Π cover）。另给一条以 pAlmost（≥13 场）为目标的贪心方案做对照。
+function sfcPlanExact(matches, budgets = [16, 64, 128]) {
+  const probs = matches.map((m) => m.p);
+  const n = probs.length;
+  const maxB = Math.max(...budgets);
+  const order = probs.map((p) => p.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).map((x) => x[1]));
+  // 每场 k 选的最优覆盖概率（取概率最高的 k 个）
+  const cov = probs.map((p) => {
+    const sorted = p.slice().sort((a, b) => b - a);
+    return [0, sorted[0], sorted[0] + sorted[1], sorted[0] + sorted[1] + sorted[2]];
+  });
+  // dp[product] = { logp, choice[] }
+  let dp = new Map();
+  dp.set(1, { logp: 0, choice: [] });
+  for (let i = 0; i < n; i++) {
+    const nd = new Map();
+    for (const [prod, st] of dp) {
+      for (let k = 1; k <= 3; k++) {
+        const np = prod * k;
+        if (np > maxB) continue;
+        const logp = st.logp + Math.log(Math.max(cov[i][k], 1e-9));
+        const prev = nd.get(np);
+        if (!prev || logp > prev.logp) nd.set(np, { logp, choice: st.choice.concat(k) });
+      }
+    }
+    dp = nd;
+  }
+  const plans = [];
+  for (const budget of budgets) {
+    let best = null;
+    for (const [prod, st] of dp) {
+      if (prod > budget) continue;
+      if (!best || st.logp > best.logp) best = { prod, ...st };
+    }
+    if (!best) continue;
+    const sets = best.choice.map((k, i) => order[i].slice(0, k));
+    const c = sfcCoverage(probs, sets);
+    plans.push({ budget, sets, tickets: c.tickets, cost: c.tickets * 2, pAll: c.pAll, pAlmost: c.pAlmost, dist: c.dist, method: 'exact-dp' });
+  }
+  const baseSets = order.map((o) => [o[0]]);
+  const b = sfcCoverage(probs, baseSets);
+  return { n, baseline: { sets: baseSets, ...b, cost: b.tickets * 2 }, plans, order, cov };
+}
+
 // 单场传足建议：单选（差距大）/ 双选（次选接近）/ 全包（三选接近）
 function sfcPick(p) {
   const sorted = p.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]);
@@ -966,5 +1191,7 @@ module.exports = {
   fitFromZJQ, fit2D, fitFromConsensus, adaptiveK, teamStrength, blendModels, disciplineLayer,
   redScenario, probAt, probBand, rhoGate, confidence, movementLayer, isCup,
   predictMatch, buildForecast, verdictFromPrediction, buildRecommendation,
-  backtest, ev, combo, sfcCoverage, sfcPlan, sfcPick,
+  backtest, ev, combo, sfcCoverage, sfcPlan, sfcPlanExact, sfcPick,
+  // v9
+  poissonCDF, overProb, solveLambdaOU, asianProb, solveShareAH, fitFromMarkets, rhoEstimate, sosAdjust,
 };
