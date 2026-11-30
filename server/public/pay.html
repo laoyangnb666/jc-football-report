@@ -71,11 +71,12 @@
   .r-total .lb{font-size:11px;color:var(--paper-mut);letter-spacing:.08em;padding-bottom:6px}
   .r-total .amt{font-family:var(--disp);font-weight:600;font-size:46px;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   .r-total .amt i{font-style:normal;font-size:20px;vertical-align:14px;margin-right:2px}
-  .r-stamp{position:absolute;right:22px;top:118px;transform:rotate(-8deg);font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+  .r-stamp{transform:rotate(-6deg);font-family:var(--mono);font-size:11px;letter-spacing:.18em;
     color:var(--stamp);border:2px solid var(--stamp);border-radius:4px;padding:4px 10px;opacity:.85;
-    box-shadow:0 0 0 1px var(--paper),0 0 0 2px var(--stamp);animation:stamp .35s .3s cubic-bezier(.2,1.6,.4,1) both}
+    box-shadow:0 0 0 1px var(--paper),0 0 0 2px var(--stamp);animation:stamp .35s .3s cubic-bezier(.2,1.6,.4,1) both;
+    margin:0 12px 8px;white-space:nowrap}
   .r-stamp.paid{color:var(--ok);border-color:var(--ok);box-shadow:0 0 0 1px var(--paper),0 0 0 2px var(--ok)}
-  @keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.7)}to{opacity:.85;transform:rotate(-8deg) scale(1)}}
+  @keyframes stamp{from{opacity:0;transform:rotate(-6deg) scale(1.7)}to{opacity:.85;transform:rotate(-6deg) scale(1)}}
   .r-foot{margin-top:auto;padding-top:16px}
   .r-bar{height:30px;background:repeating-linear-gradient(90deg,var(--paper-ink) 0 2px,transparent 2px 4px,var(--paper-ink) 4px 5px,transparent 5px 9px,var(--paper-ink) 9px 12px,transparent 12px 14px)}
   .r-foot .fn{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--paper-mut);margin-top:6px;letter-spacing:.08em}
@@ -164,7 +165,6 @@
         <span><span class="nm">jc-football-report</span><div class="tg">OFFICIAL RECEIPT · 官方收据</div></span>
         <span class="no" id="ckOrd">NO. —</span>
       </div>
-      <div class="r-stamp" id="stamp">待支付 · UNPAID</div>
       <div class="r-label">ITEMS · 项目</div>
       <div id="items">
         <div class="r-item sel" id="itSub">
@@ -180,6 +180,7 @@
       </div>
       <div class="r-total">
         <span class="lb">应付总额<br>TOTAL DUE</span>
+        <span class="r-stamp" id="stamp">待支付 · UNPAID</span>
         <span class="amt"><i>¥</i><span id="sumAmt">8.80</span></span>
       </div>
       <div class="r-foot">
