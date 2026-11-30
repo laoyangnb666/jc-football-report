@@ -260,7 +260,7 @@
           : '下单失败：' + (r.data.error || r.status));
         return;
       }
-      location.href = r.data.payUrl;
+      location.href = '/pay.html?order=' + encodeURIComponent(r.data.orderId);
     });
   });
 })();

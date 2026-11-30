@@ -119,7 +119,7 @@
     if (r.ok) {
       msg('成功，正在进入数据中心…', 'ok');
       const next = new URLSearchParams(location.search).get('next');
-      location.href = next === 'buy' ? '/index.html#plans' : '/app.html';
+      location.href = next === 'buy' ? '/index.html#plans' : next === 'pay' ? '/pay.html' : '/app.html';
       return;
     }
     const map = {

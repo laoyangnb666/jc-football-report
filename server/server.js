@@ -310,28 +310,37 @@ async function handleApi(req, res, url) {
     if (!plan) return sendJson(res, 400, { error: 'PLAN' });
     const rl = guard.hit(`order:${u.id}`, 6, 10 * 60 * 1000);
     if (!rl.ok) return sendJson(res, 429, { error: 'RATE_LIMIT' });
-    if (!alipay.configured()) return sendJson(res, 503, { error: 'ALIPAY_NOT_CONFIGURED' });
     const db = store.get();
     const amount = plan === 'pdf' ? PRICE_PDF : PRICE_SUB;
     const id = 'JC' + Date.now() + crypto.randomBytes(2).toString('hex').toUpperCase();
     const subject = plan === 'pdf' ? '竞彩/传足分析报告 单次下载' : 'jc-football-report 会员（30 天）';
-    const order = { id, uid: u.id, plan, amount, status: 'created', createdAt: Date.now(), tradeNo: null };
+    const order = { id, uid: u.id, plan, amount, status: 'created', createdAt: Date.now(), tradeNo: null, qr: null, payUrl: null, mock: false };
     db.orders.push(order);
     store.save();
-    let payUrl;
-    try {
-      payUrl = alipay.pagePayUrl({
-        outTradeNo: id,
-        subject,
-        totalAmount: amount,
-        returnUrl: `${BASE_URL}/pay/return`,
-        notifyUrl: process.env.ALIPAY_NOTIFY_URL || undefined,
-      });
-    } catch (e) {
-      return sendJson(res, 503, { error: 'ALIPAY_' + e.message });
+    // 支付接口插槽：已接入优先当面付预下单扫码码；未接入返回 mock 占位（前端展示「待接入」，不收款）
+    let payUrl = null, qrCode = null;
+    const mock = !alipay.configured();
+    if (!mock) {
+      try { qrCode = await alipay.precreate({ outTradeNo: id, subject, totalAmount: amount }); }
+      catch (e) { store.audit('PRECREATE_FAIL', { orderId: id, err: e.message }); }
+      if (!qrCode) {
+        try {
+          payUrl = alipay.pagePayUrl({
+            outTradeNo: id,
+            subject,
+            totalAmount: amount,
+            returnUrl: `${BASE_URL}/pay/return`,
+            notifyUrl: process.env.ALIPAY_NOTIFY_URL || undefined,
+          });
+        } catch (e) {
+          return sendJson(res, 503, { error: 'ALIPAY_' + e.message });
+        }
+      }
     }
-    store.audit('ORDER_CREATED', { orderId: id, uid: u.id, plan, amount, ip });
-    return sendJson(res, 200, { ok: true, orderId: id, payUrl, amount });
+    order.qr = qrCode; order.payUrl = payUrl; order.mock = mock;
+    store.save();
+    store.audit('ORDER_CREATED', { orderId: id, uid: u.id, plan, amount, ip, mock });
+    return sendJson(res, 200, { ok: true, orderId: id, payUrl, qrCode, mock, amount, plan });
   }
 
   if (req.method === 'GET' && p === '/api/order/status') {
@@ -341,9 +350,9 @@ async function handleApi(req, res, url) {
     if (!o) return sendJson(res, 404, { error: 'NOT_FOUND' });
     if (o.status !== 'paid') {
       const r = await confirmOrder(id);
-      return sendJson(res, 200, { status: r.paid ? 'paid' : o.status, alipay: r.status || r.reason || '' });
+      return sendJson(res, 200, { status: r.paid ? 'paid' : o.status, alipay: r.status || r.reason || '', plan: o.plan, amount: o.amount, createdAt: o.createdAt, qr: o.qr || null, payUrl: o.payUrl || null, mock: !!o.mock });
     }
-    return sendJson(res, 200, { status: 'paid' });
+    return sendJson(res, 200, { status: 'paid', plan: o.plan, amount: o.amount, createdAt: o.createdAt, qr: o.qr || null, payUrl: o.payUrl || null, mock: !!o.mock });
   }
 
   // ---- PDF 下载凭证（每次下载消耗 1 次额度）----
