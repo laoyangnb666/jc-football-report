@@ -243,6 +243,7 @@
 
   function renderPay(d) {
     plan = d.plan;
+    $('ckTitle').textContent = '收银台';
     $('ckOrd').textContent = orderId;
     $('sumPlan').childNodes[0].textContent = d.plan === 'pdf' ? '单次报告 · PDF' : '会员订阅 · 30 天';
     $('sumSub').textContent = d.plan === 'pdf' ? '一次付费 · 一次下载' : '当期全部数据 · 登录即看';
