@@ -175,9 +175,10 @@
   }
 
   function logRow(a) {
+    const who = a.who || a.email || '—';
     return `<div class="log"><span class="t">${fmt(a.t).slice(5)}</span>
       <span class="ty">${esc(a.type)}</span>
-      <span class="w">${esc(a.who || '—')}${a.meta ? ' · ' + esc(a.meta) : ''}</span></div>`;
+      <span class="w">${esc(who)}${a.meta ? ' · ' + esc(a.meta) : ''}</span></div>`;
   }
 
   function renderUsers(list) {
