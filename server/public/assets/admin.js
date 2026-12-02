@@ -6,7 +6,22 @@
   const fmt = (ts) => (ts ? JC.fmtTime(ts) : '—');
   const dayLabel = (d) => String(d || '').slice(5);
 
-  const S = { ov: null, data: null, users: null, orders: null, audit: null, view: 'overview', q: '', denied: false };
+  const S = { ov: null, data: null, users: null, orders: null, audit: null, view: 'overview', q: '', denied: false, orderStatus: '' };
+
+  /* ---------- 弹窗 ---------- */
+  const mask = $('mask'), dlg = $('dlg');
+  function openDlg(html) { dlg.innerHTML = html; mask.hidden = false; }
+  function closeDlg() { mask.hidden = true; dlg.innerHTML = ''; }
+  mask.addEventListener('click', (e) => { if (e.target === mask) closeDlg(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mask.hidden) closeDlg(); });
+  function genPw() {
+    const A = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    const buf = new Uint32Array(10);
+    crypto.getRandomValues(buf);
+    for (let i = 0; i < 10; i++) s += A[buf[i] % A.length];
+    return s;
+  }
 
   /* ---------- 图表 ---------- */
 
@@ -177,8 +192,15 @@
       <td class="num">${u.pdfCredits}</td>
       <td class="num">${u.paid}/${u.orders}</td>
       <td class="num">${money(u.paidSum)}</td>
-      <td>${u.banned ? '<span class="pill bad">已封禁</span>' : '<span class="pill ok">正常</span>'}</td></tr>`).join('')
-      : '<tr><td colspan="8" class="empty">没有匹配的账号</td></tr>';
+      <td>${u.banned ? '<span class="pill bad">已封禁</span>' : '<span class="pill ok">正常</span>'}</td>
+      <td><div class="acts-cell">
+        <button class="mini" data-uid="${u.id}" data-act="grantSub" data-v="30">+30天</button>
+        <button class="mini" data-uid="${u.id}" data-act="grantPdf" data-v="1">+1次</button>
+        <button class="mini" data-uid="${u.id}" data-act="resetPw">改密</button>
+        <button class="mini ${u.banned ? 'ok' : 'warn'}" data-uid="${u.id}" data-act="${u.banned ? 'unban' : 'ban'}">${u.banned ? '解封' : '封禁'}</button>
+        <button class="mini" data-uid="${u.id}" data-act="more">更多</button>
+      </div></td></tr>`).join('')
+      : '<tr><td colspan="9" class="empty">没有匹配的账号</td></tr>';
   }
 
   function renderOrders(list) {
@@ -189,13 +211,18 @@
     const ST = { paid: ['ok', '已支付'], created: ['warn', '待支付'], closed: ['', '已关闭'], refunded: ['bad', '已退款'] };
     $('tbOrders').innerHTML = rows.length ? rows.map((o) => {
       const st = ST[o.status] || ['', o.status];
+      const act = o.status === 'created'
+        ? `<div class="acts-cell"><button class="mini ok" data-oid="${o.id}" data-act="approve">通过</button>
+           <button class="mini warn" data-oid="${o.id}" data-act="close">关闭</button></div>`
+        : (o.status === 'paid' ? '<span class="pill ok">已完成</span>' : '<span class="pill">—</span>');
       return `<tr><td class="num">${esc(o.id)}</td><td>${esc(o.email || '—')}</td>
         <td>${o.plan === 'sub' ? '会员 30 天' : '报告下载'}</td>
         <td class="num">${money(o.amount)}</td>
         <td><span class="pill ${st[0]}">${st[1]}</span></td>
         <td class="num">${fmt(o.createdAt)}</td>
-        <td class="num">${o.paidAt ? fmt(o.paidAt) : '—'}</td></tr>`;
-    }).join('') : '<tr><td colspan="7" class="empty">暂无订单</td></tr>';
+        <td class="num">${o.paidAt ? fmt(o.paidAt) : '—'}</td>
+        <td>${act}</td></tr>`;
+    }).join('') : '<tr><td colspan="8" class="empty">暂无订单</td></tr>';
   }
 
   function renderData(d) {
@@ -259,6 +286,7 @@
     renderUsers(S.users);
   }
   async function loadOrders(status) {
+    S.orderStatus = status || '';
     const r = await JC.api('/api/admin/orders' + (status ? '?status=' + encodeURIComponent(status) : ''));
     if (!r.ok) return;
     S.orders = r.data.orders;
@@ -327,6 +355,132 @@
     if (S.view === 'users' && S.users) renderUsers(S.users);
     if (S.view === 'orders' && S.orders) renderOrders(S.orders);
     if (S.q && S.view !== 'users' && S.view !== 'orders') show('users');
+  });
+
+  /* ---------- 后台写操作 ---------- */
+
+  async function refreshAfterChange() {
+    S.users = null;
+    S.orders = null;
+    await Promise.all([loadUsers(), loadOrders(S.orderStatus), loadOverview()]);
+  }
+
+  async function userAct(id, act, v) {
+    const u = (S.users || []).find((x) => x.id === id);
+    if (act === 'more') return dlgMore(u);
+    if (act === 'ban' && !confirm('封禁后该账号无法登录，已有会话立即失效。确定？')) return;
+    if (act === 'unban' && !confirm('解除该账号的封禁？')) return;
+    const r = await JC.api('/api/admin/users/update', { method: 'POST', body: { id, action: act, value: Number(v || 0) } });
+    if (!r.ok) {
+      const code = (r.data && r.data.error) || String(r.status);
+      const map = { CANNOT_DEMOTE_SELF: '不能取消自己的管理员权限', USER_NOT_FOUND: '账号不存在', UNKNOWN_ACTION: '不支持的操作' };
+      return alert('操作失败：' + (map[code] || code));
+    }
+    if (act === 'resetPw') {
+      openDlg(`<h3>密码已重置</h3><p class="sub">新密码只显示这一次，请通过安全渠道发给用户。</p>
+        <div class="pwbox">${esc(r.data.password)}</div>
+        <div class="dlg-foot"><button class="btn primary" id="dlgOk">完成</button></div>`);
+      $('dlgOk').onclick = closeDlg;
+    }
+    await refreshAfterChange();
+  }
+
+  function dlgMore(u) {
+    if (!u) return;
+    openDlg(`<h3>${esc(u.email)}</h3>
+      <p class="sub">会员 ${u.subActive ? '剩余 ' + JC.daysLeft(u.subUntil) + ' 天' : '未开通'} · 下载额度 ${u.pdfCredits} 次 · 累计付费 ${money(u.paidSum)}</p>
+      <div class="fld"><label>延长会员（天）</label>
+        <div class="row2"><input id="mDays" value="30" inputmode="numeric">
+        <button class="btn" id="mGrant" style="height:37px;justify-content:center">延长会员</button></div></div>
+      <div class="dlg-foot" style="flex-wrap:wrap">
+        <button class="btn" id="mRevoke">取消会员</button>
+        <button class="btn" id="mPdf">额度清零</button>
+        <button class="btn" id="mAdmin">${u.isAdmin ? '取消管理员' : '设为管理员'}</button>
+      </div>
+      <div class="dlg-foot"><button class="btn" id="mClose">关闭</button></div>`);
+    $('mClose').onclick = closeDlg;
+    $('mGrant').onclick = async () => {
+      const d = Math.max(1, Math.min(3650, Number($('mDays').value) || 30));
+      closeDlg();
+      await userAct(u.id, 'grantSub', d);
+    };
+    $('mRevoke').onclick = async () => {
+      if (!confirm('取消会员后该账号立即失去数据访问权限，确定？')) return;
+      closeDlg();
+      await userAct(u.id, 'revokeSub');
+    };
+    $('mPdf').onclick = async () => { closeDlg(); await userAct(u.id, 'setPdf', 0); };
+    $('mAdmin').onclick = async () => {
+      closeDlg();
+      await userAct(u.id, u.isAdmin ? 'removeAdmin' : 'makeAdmin');
+    };
+  }
+
+  function dlgCreate() {
+    openDlg(`<h3>新建账号</h3><p class="sub">创建后立即可登录；可同时开通会员或发放报告下载额度。</p>
+      <div class="fld"><label>邮箱</label><input id="cuEmail" placeholder="user@example.com" autocomplete="off"></div>
+      <div class="fld"><label>初始密码（≥ 8 位）</label>
+        <div class="row2"><input id="cuPw" value="${genPw()}" autocomplete="off">
+        <button class="btn" id="cuGen" style="height:37px;justify-content:center">换一个</button></div></div>
+      <div class="fld"><label>同时开通</label><select id="cuPlan">
+        <option value="">仅创建账号</option>
+        <option value="sub">会员（30 天）</option>
+        <option value="pdf">报告下载（1 次）</option></select></div>
+      <div class="fld hide" id="cuNumWrap"><label id="cuNumLb">天数</label><input id="cuVal" value="30" inputmode="numeric"></div>
+      <div class="dlg-foot"><button class="btn" id="cuCancel">取消</button><button class="btn primary" id="cuOk">创建账号</button></div>
+      <div class="err" id="cuErr"></div>`);
+    $('cuCancel').onclick = closeDlg;
+    $('cuGen').onclick = () => { $('cuPw').value = genPw(); };
+    $('cuPlan').onchange = () => {
+      const v = $('cuPlan').value;
+      $('cuNumWrap').classList.toggle('hide', !v);
+      $('cuNumLb').textContent = v === 'sub' ? '开通天数' : '下载次数';
+      $('cuVal').value = v === 'sub' ? '30' : '1';
+    };
+    $('cuOk').onclick = async () => {
+      const email = $('cuEmail').value.trim();
+      const password = $('cuPw').value;
+      const plan = $('cuPlan').value;
+      const num = Number($('cuVal').value || 0);
+      const err = $('cuErr');
+      err.textContent = '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = '邮箱格式不正确'; return; }
+      if (password.length < 8) { err.textContent = '密码至少 8 位'; return; }
+      const body = { email, password, plan };
+      if (plan === 'sub') body.days = num || 30;
+      if (plan === 'pdf') body.credits = num || 1;
+      const r = await JC.api('/api/admin/users/create', { method: 'POST', body });
+      if (!r.ok) {
+        const map = { EXISTS: '该邮箱已存在', EMAIL: '邮箱格式不正确', PASSWORD: '密码长度需 8–72 位' };
+        err.textContent = map[r.data && r.data.error] || ('创建失败：' + ((r.data && r.data.error) || r.status));
+        return;
+      }
+      openDlg(`<h3>账号已创建</h3><p class="sub">请把登录信息发给用户；密码只显示这一次，可随时在「改密」里重置。</p>
+        <div class="pwbox">${esc(email)}<br><span style="font-size:15px;letter-spacing:.02em">${esc(password)}</span></div>
+        <div class="dlg-foot"><button class="btn primary" id="dlgOk">完成</button></div>`);
+      $('dlgOk').onclick = closeDlg;
+      await refreshAfterChange();
+    };
+  }
+  $('btnCreateUser').onclick = dlgCreate;
+
+  $('tbUsers').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-uid]');
+    if (b) userAct(b.dataset.uid, b.dataset.act, b.dataset.v);
+  });
+
+  async function orderAct(id, act) {
+    if (act === 'approve' && !confirm('确认通过订单 ' + id + '？将立即为该账号开通对应权益。')) return;
+    if (act === 'close' && !confirm('关闭后该订单不可恢复，确定？')) return;
+    const r = await JC.api('/api/admin/orders/' + act, { method: 'POST', body: { id } });
+    if (!r.ok) return alert('操作失败：' + ((r.data && r.data.error) || r.status));
+    S.orders = null;
+    await loadOrders(S.orderStatus);
+    await loadOverview();
+  }
+  $('tbOrders').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-oid]');
+    if (b) orderAct(b.dataset.oid, b.dataset.act);
   });
   $('refresh').addEventListener('click', async () => {
     const b = $('refresh');

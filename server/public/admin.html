@@ -130,6 +130,37 @@
     background:rgba(255,255,255,.04);color:var(--mut);cursor:pointer}
   .chip.on{background:rgba(79,124,255,.18);border-color:rgba(79,124,255,.45);color:#DCE7FF}
 
+  .mini{font-size:10.5px;padding:3px 8px;border-radius:7px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:#C2CBE0;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .mini:hover{background:rgba(255,255,255,.12);border-color:var(--line2)}
+  .mini.ok{border-color:rgba(53,211,153,.35);color:#4FE0AC;background:rgba(53,211,153,.1)}
+  .mini.ok:hover{background:rgba(53,211,153,.18)}
+  .mini.warn{border-color:rgba(255,107,129,.3);color:#FF8E9F}
+  .acts-cell{display:flex;gap:5px;flex-wrap:wrap}
+  .card-h .btn{height:30px;padding:0 11px;font-size:11.5px;border-radius:9px;margin-left:auto}
+
+  /* 弹窗 */
+  .mask{position:fixed;inset:0;z-index:80;background:rgba(4,6,14,.66);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;padding:20px}
+  .mask[hidden]{display:none!important}
+  .dlg{width:100%;max-width:430px;border:1px solid var(--line2);border-radius:18px;padding:22px;
+    background:linear-gradient(160deg,rgba(25,31,50,.97),rgba(11,15,27,.99));
+    box-shadow:0 30px 90px rgba(0,0,0,.62);animation:vin .2s ease both}
+  .dlg h3{font-size:17px;font-weight:600;margin-bottom:4px}
+  .dlg p.sub{font-size:12px;color:var(--mut);margin-bottom:15px;line-height:1.6}
+  .fld{margin-bottom:11px}
+  .fld label{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+  .fld input,.fld select{width:100%;height:37px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--txt);font-size:13px;font-family:inherit;outline:none}
+  .fld input:focus,.fld select:focus{border-color:rgba(79,124,255,.6);background:rgba(79,124,255,.08)}
+  .fld select option{background:#131a2c;color:#E9EDF6}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dlg-foot{display:flex;gap:8px;margin-top:8px}
+  .dlg-foot .btn{flex:1;justify-content:center}
+  .pwbox{font-family:var(--mono);font-size:19px;letter-spacing:.05em;text-align:center;padding:14px;
+    border:1px dashed rgba(79,124,255,.5);border-radius:12px;background:rgba(79,124,255,.09);color:#DCE7FF;margin:6px 0 14px}
+  .dlg .err{color:#FF8E9F;font-size:11.5px;margin-top:8px}
+
   /* 图表 */
   .chart{position:relative}
   .chart svg{display:block;width:100%;height:auto;overflow:visible}
@@ -253,10 +284,11 @@
     <!-- 用户 -->
     <section class="view hide" id="v-users">
       <div class="card">
-        <div class="card-h"><h3>用户</h3><span class="hint" id="usersHint">—</span></div>
+        <div class="card-h"><h3>用户</h3><span class="hint" id="usersHint">—</span>
+          <button class="btn primary" id="btnCreateUser">＋ 新建账号</button></div>
         <table class="tbl"><thead><tr>
-          <th>邮箱</th><th>注册</th><th>最近登录</th><th>会员</th><th>额度</th><th>已付/订单</th><th>累计付费</th><th>状态</th>
-        </tr></thead><tbody id="tbUsers"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody></table>
+          <th>邮箱</th><th>注册</th><th>最近登录</th><th>会员</th><th>额度</th><th>已付/订单</th><th>累计付费</th><th>状态</th><th>操作</th>
+        </tr></thead><tbody id="tbUsers"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody></table>
       </div>
     </section>
 
@@ -270,8 +302,8 @@
           <span class="chip" data-st="created">待支付</span>
         </div>
         <table class="tbl"><thead><tr>
-          <th>订单号</th><th>账号</th><th>类型</th><th>金额</th><th>状态</th><th>创建</th><th>支付</th>
-        </tr></thead><tbody id="tbOrders"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody></table>
+          <th>订单号</th><th>账号</th><th>类型</th><th>金额</th><th>状态</th><th>创建</th><th>支付</th><th>操作</th>
+        </tr></thead><tbody id="tbOrders"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody></table>
       </div>
     </section>
 
@@ -314,7 +346,9 @@
     </section>
   </main>
 </div>
+
+<div class="mask" id="mask" hidden><div class="dlg" id="dlg"></div></div>
 <script src="/assets/app.js"></script>
-<script src="/assets/admin.js?v=3"></script>
+<script src="/assets/admin.js?v=4"></script>
 </body>
 </html>

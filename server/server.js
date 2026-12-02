@@ -432,6 +432,100 @@ async function handleApi(req, res, url) {
       });
       return sendJson(res, 200, { ok: true, audit: list });
     }
+
+    // ---- 后台写操作 ----
+    if (req.method === 'POST') {
+      if (!guard.sameOrigin(req)) return sendJson(res, 403, { error: 'BAD_ORIGIN' });
+      const b = await guard.readJson(req);
+      const clamp = (v, lo, hi, d) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : d;
+      };
+      const db = store.get();
+
+      if (p === '/api/admin/users/create') {
+        const email = String(b.email || '').trim().toLowerCase();
+        const pw = String(b.password || '');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return sendJson(res, 400, { error: 'EMAIL' });
+        if (pw.length < 8 || pw.length > 72) return sendJson(res, 400, { error: 'PASSWORD' });
+        if (findUserByEmail(email)) return sendJson(res, 409, { error: 'EXISTS' });
+        const nu = {
+          id: 'u' + crypto.randomBytes(8).toString('hex'),
+          email,
+          pw: auth.hashPassword(pw),
+          createdAt: Date.now(),
+          fp: null,
+          subUntil: 0,
+          pdfCredits: 0,
+          lastIp: ip,
+        };
+        if (b.plan === 'sub') nu.subUntil = Date.now() + clamp(b.days, 1, 3650, 30) * 86400000;
+        if (b.plan === 'pdf') nu.pdfCredits = clamp(b.credits, 1, 9999, 1);
+        if (b.admin === true) nu.isAdmin = true;
+        db.users.push(nu);
+        store.save();
+        store.audit('ADMIN_USER_CREATE', { uid: nu.id, email, plan: b.plan || '', ip });
+        return sendJson(res, 200, { ok: true, user: userPublic(nu) });
+      }
+
+      if (p === '/api/admin/users/update') {
+        const t = db.users.find((x) => x.id === b.id);
+        if (!t) return sendJson(res, 404, { error: 'USER_NOT_FOUND' });
+        const act = String(b.action || '');
+        if (act === 'grantSub') {
+          t.subUntil = Math.max(Date.now(), t.subUntil || 0) + clamp(b.value, 1, 3650, 30) * 86400000;
+        } else if (act === 'revokeSub') {
+          t.subUntil = 0;
+        } else if (act === 'grantPdf') {
+          t.pdfCredits = Math.min(9999, (t.pdfCredits || 0) + clamp(b.value, 1, 9999, 1));
+        } else if (act === 'setPdf') {
+          t.pdfCredits = clamp(b.value, 0, 9999, 0);
+        } else if (act === 'resetPw') {
+          const ALPHA = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let np = '';
+          for (let i = 0; i < 10; i++) np += ALPHA[crypto.randomInt(0, ALPHA.length)];
+          t.pw = auth.hashPassword(np);
+          store.save();
+          store.audit('ADMIN_RESET_PW', { uid: t.id, ip });
+          return sendJson(res, 200, { ok: true, password: np });
+        } else if (act === 'ban') {
+          t.banned = true;
+        } else if (act === 'unban') {
+          delete t.banned;
+        } else if (act === 'makeAdmin') {
+          t.isAdmin = true;
+        } else if (act === 'removeAdmin') {
+          if (t.id === u.id) return sendJson(res, 400, { error: 'CANNOT_DEMOTE_SELF' });
+          delete t.isAdmin;
+        } else {
+          return sendJson(res, 400, { error: 'UNKNOWN_ACTION' });
+        }
+        store.save();
+        store.audit('ADMIN_USER_UPDATE', { uid: t.id, action: act, ip });
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (p === '/api/admin/orders/approve') {
+        const o = db.orders.find((x) => x.id === b.id);
+        if (!o) return sendJson(res, 404, { error: 'ORDER_NOT_FOUND' });
+        if (o.status === 'paid') return sendJson(res, 200, { ok: true, already: true });
+        const r = markPaid(o.id, 'ADMIN-' + Date.now(), o.amount);
+        if (!r.ok) return sendJson(res, 400, { error: r.reason });
+        store.audit('ADMIN_ORDER_APPROVE', { orderId: o.id, uid: o.uid, plan: o.plan, amount: o.amount, ip });
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (p === '/api/admin/orders/close') {
+        const o = db.orders.find((x) => x.id === b.id);
+        if (!o) return sendJson(res, 404, { error: 'ORDER_NOT_FOUND' });
+        if (o.status === 'paid') return sendJson(res, 400, { error: 'ALREADY_PAID' });
+        o.status = 'closed';
+        store.save();
+        store.audit('ADMIN_ORDER_CLOSE', { orderId: o.id, uid: o.uid, ip });
+        return sendJson(res, 200, { ok: true });
+      }
+    }
+
     return sendJson(res, 404, { error: 'NOT_FOUND' });
   }
 
