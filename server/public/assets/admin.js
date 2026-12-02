@@ -22,11 +22,16 @@
     const py = (v) => PT + ih - (v / max) * ih;
 
     let grid = '';
-    for (let i = 0; i <= 4; i++) {
-      const y = PT + (ih / 4) * i;
-      const v = (max * (4 - i) / 4).toFixed(max < 10 ? 1 : 0);
-      grid += `<line class="gl" x1="${PL}" y1="${y}" x2="${W - PR}" y2="${y}"/>`
-        + `<text class="ax" x="${PL - 7}" y="${y + 3}" text-anchor="end">${v}</text>`;
+    const total14 = vals.reduce((a, b) => a + b, 0);
+    if (total14 > 0) {
+      for (let i = 0; i <= 4; i++) {
+        const y = PT + (ih / 4) * i;
+        const v = (max * (4 - i) / 4).toFixed(max < 10 ? 1 : 0);
+        grid += `<line class="gl" x1="${PL}" y1="${y}" x2="${W - PR}" y2="${y}"/>`
+          + `<text class="ax" x="${PL - 7}" y="${y + 3}" text-anchor="end">${v}</text>`;
+      }
+    } else {
+      grid = `<line class="gl" x1="${PL}" y1="${PT + ih}" x2="${W - PR}" y2="${PT + ih}"/>`;
     }
     const pts = series.map((x, i) => [px(i), py(x.revenue)]);
     const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
