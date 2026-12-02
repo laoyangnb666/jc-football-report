@@ -117,9 +117,13 @@
     btn.textContent = old;
 
     if (r.ok) {
-      msg('成功，正在进入数据中心…', 'ok');
+      const admin = !!(r.data && r.data.user && r.data.user.isAdmin);
+      msg(admin ? '成功，正在进入控制台…' : '成功，正在进入数据中心…', 'ok');
       const next = new URLSearchParams(location.search).get('next');
-      location.href = next === 'buy' ? '/index.html#plans' : next === 'pay' ? '/pay.html' : '/app.html';
+      location.href = next === 'buy' ? '/index.html#plans'
+        : next === 'pay' ? '/pay.html'
+        : next === 'admin' ? '/admin'
+        : admin ? '/admin' : '/app.html';
       return;
     }
     const map = {

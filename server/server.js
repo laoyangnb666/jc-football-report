@@ -73,6 +73,7 @@ function userPublic(u) {
     subActive: auth.subActive(u),
     pdfCredits: u.pdfCredits || 0,
     createdAt: u.createdAt,
+    isAdmin: isAdmin(u),
   };
 }
 
