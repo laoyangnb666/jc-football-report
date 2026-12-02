@@ -82,6 +82,120 @@ function findUserByEmail(email) {
   return d.users.find((u) => u.email === e) || null;
 }
 
+// ---------- 后台管理：权限与统计 ----------
+function isAdmin(u) {
+  if (!u) return false;
+  if (u.isAdmin === true) return true;
+  const list = String(process.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  return list.includes(String(u.email || '').toLowerCase());
+}
+
+// 北京时间按天切分（UTC+8）
+function dayKey(ts) {
+  const t = Number(ts) || Date.now();
+  return new Date(t + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function adminOverview() {
+  const db = store.get();
+  const now = Date.now();
+  const users = db.users || [];
+  const orders = db.orders || [];
+  const paid = orders.filter((o) => o.status === 'paid');
+  const amountOf = (o) => Number(o.paidAmount != null ? o.paidAmount : o.amount) || 0;
+  const revenue = paid.reduce((s, o) => s + amountOf(o), 0);
+  const today = dayKey(now);
+  const revenueToday = paid.filter((o) => dayKey(o.paidAt || o.createdAt) === today).reduce((s, o) => s + amountOf(o), 0);
+
+  const days = [];
+  for (let i = 13; i >= 0; i--) days.push(dayKey(now - i * 86400000));
+  const series = days.map((d) => ({
+    d,
+    revenue: +paid.filter((o) => dayKey(o.paidAt || o.createdAt) === d).reduce((s, o) => s + amountOf(o), 0).toFixed(2),
+    orders: orders.filter((o) => dayKey(o.createdAt) === d).length,
+  }));
+
+  const byPlan = { sub: 0, pdf: 0 };
+  for (const o of paid) if (byPlan[o.plan] != null) byPlan[o.plan] += amountOf(o);
+
+  const statusCount = {};
+  for (const o of orders) statusCount[o.status] = (statusCount[o.status] || 0) + 1;
+
+  return {
+    now: nowIso(),
+    users: {
+      total: users.length,
+      subActive: users.filter((u) => auth.subActive(u)).length,
+      banned: users.filter((u) => u.banned).length,
+      new7d: users.filter((u) => now - (u.createdAt || 0) < 7 * 86400000).length,
+    },
+    orders: {
+      total: orders.length,
+      paid: paid.length,
+      pending: orders.filter((o) => o.status === 'created').length,
+      conversion: orders.length ? +(paid.length / orders.length * 100).toFixed(1) : 0,
+    },
+    revenue: { total: +revenue.toFixed(2), today: +revenueToday.toFixed(2), byPlan },
+    statusCount,
+    series,
+    audit: (db.audit || []).slice(-40).reverse().map((a) => ({
+      t: a.t, type: a.type, email: a.uid ? (users.find((u) => u.id === a.uid) || {}).email || '' : (a.email || ''),
+    })),
+  };
+}
+
+function adminData() {
+  const raw = fs.readFileSync(path.join(PRIVATE_DIR, 'data.js'), 'utf8');
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  let D;
+  try { D = JSON.parse(raw.slice(start, end + 1)); } catch (e) { return null; }
+  const ms = D.matches || [];
+  const lams = ms.map((m) => Number(m.lam != null ? m.lam : m.lambdaTotal)).filter((x) => Number.isFinite(x));
+
+  const countBy = (key) => {
+    const out = {};
+    for (const m of ms) { const v = m[key] || '—'; out[v] = (out[v] || 0) + 1; }
+    return out;
+  };
+
+  const bins = [1.8, 2.2, 2.6, 3.0, 3.4, 3.8];
+  const hist = bins.map((lo, i) => {
+    const hi = i === bins.length - 1 ? Infinity : bins[i + 1];
+    return { lo, hi: Number.isFinite(hi) ? hi : null, n: lams.filter((x) => x >= lo && x < hi).length };
+  });
+
+  const rows = ms.map((m) => {
+    const p = m.probs || {};
+    return {
+      no: m.no, lg: m.lg, home: m.home, away: m.away, kickoff: m.kickoff,
+      lam: +(Number(m.lam != null ? m.lam : m.lambdaTotal) || 0).toFixed(2),
+      hc: m.hc, single: !!m.single,
+      H: p.H, D: p.D, A: p.A,
+      level: m.recLevel || m.verdictLevel || '—',
+      verdict: m.verdictLevel || '—',
+      plan: (m.plays && m.plays.length) ? m.plays.map((x) => (x.pickLabel || x.pick) + (x.odds ? ' @' + Number(x.odds).toFixed(2) : '')).join('；') : '不参与',
+    };
+  });
+
+  return {
+    snapshot: D.snapshot || '', margin: D.margin || 0, model: D.model || '',
+    n: ms.length,
+    nSfc: D.sfc ? (D.sfc.matches || []).length : 0,
+    sfc: D.sfc ? { issue: D.sfc.issue, deadline: D.sfc.deadline, baseline: D.sfc.baseline, plans: D.sfc.plans } : null,
+    levels: countBy('recLevel'),
+    verdicts: countBy('verdictLevel'),
+    lam: {
+      avg: lams.length ? +(lams.reduce((a, b) => a + b, 0) / lams.length).toFixed(2) : 0,
+      min: lams.length ? +Math.min(...lams).toFixed(2) : 0,
+      max: lams.length ? +Math.max(...lams).toFixed(2) : 0,
+      hist,
+    },
+    singleCount: ms.filter((m) => m.single).length,
+    rows,
+  };
+}
+
 // ---------- 支付落账（幂等） ----------
 function markPaid(orderId, tradeNo, paidAmount) {
   const db = store.get();
@@ -254,6 +368,72 @@ async function handleApi(req, res, url) {
   // 以下全部需要登录
   if (!session) return sendJson(res, 401, { error: 'NEED_LOGIN' });
   const u = session.user;
+
+  // ---- 后台管理（仅管理员）----
+  if (p.startsWith('/api/admin')) {
+    if (!isAdmin(u)) {
+      store.audit('ADMIN_DENIED', { uid: u.id, path: p, ip });
+      return sendJson(res, 403, { error: 'NOT_ADMIN' });
+    }
+    if (req.method === 'GET' && p === '/api/admin/overview') {
+      return sendJson(res, 200, { ok: true, me: u.email, ...adminOverview() });
+    }
+    if (req.method === 'GET' && p === '/api/admin/data') {
+      const d = adminData();
+      if (!d) return sendJson(res, 500, { error: 'DATA_BROKEN' });
+      return sendJson(res, 200, { ok: true, data: d });
+    }
+    if (req.method === 'GET' && p === '/api/admin/users') {
+      const db = store.get();
+      const q = String(url.searchParams.get('q') || '').trim().toLowerCase();
+      const list = (db.users || [])
+        .filter((x) => !q || String(x.email || '').toLowerCase().includes(q))
+        .sort((a, b) => (b.lastLogin || b.createdAt || 0) - (a.lastLogin || a.createdAt || 0))
+        .slice(0, 200)
+        .map((x) => {
+          const os = (db.orders || []).filter((o) => o.uid === x.id);
+          const paid = os.filter((o) => o.status === 'paid');
+          return {
+            id: x.id, email: x.email, createdAt: x.createdAt, lastLogin: x.lastLogin || 0,
+            subUntil: x.subUntil || 0, subActive: auth.subActive(x), pdfCredits: x.pdfCredits || 0,
+            banned: !!x.banned, isAdmin: isAdmin(x),
+            orders: os.length, paid: paid.length,
+            paidSum: +paid.reduce((s, o) => s + (Number(o.paidAmount != null ? o.paidAmount : o.amount) || 0), 0).toFixed(2),
+          };
+        });
+      return sendJson(res, 200, { ok: true, users: list });
+    }
+    if (req.method === 'GET' && p === '/api/admin/orders') {
+      const db = store.get();
+      const status = String(url.searchParams.get('status') || '');
+      const list = (db.orders || [])
+        .filter((o) => !status || o.status === status)
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, 200)
+        .map((o) => ({
+          id: o.id, plan: o.plan, amount: o.amount, status: o.status, createdAt: o.createdAt,
+          paidAt: o.paidAt || 0, tradeNo: o.tradeNo || '',
+          email: (db.users.find((x) => x.id === o.uid) || {}).email || '',
+        }));
+      return sendJson(res, 200, { ok: true, orders: list });
+    }
+    if (req.method === 'GET' && p === '/api/admin/audit') {
+      const db = store.get();
+      const limit = Math.min(300, Math.max(10, Number(url.searchParams.get('limit') || 80)));
+      const users = db.users || [];
+      const list = (db.audit || []).slice(-limit).reverse().map((a) => {
+        const { t, type, uid, email, ...rest } = a;
+        return {
+          t, type,
+          who: email || (uid ? (users.find((x) => x.id === uid) || {}).email || uid : ''),
+          meta: Object.keys(rest).filter((k) => ['reason', 'path', 'plan', 'amount', 'ip', 'orderId', 'err'].includes(k))
+            .map((k) => k + '=' + String(rest[k]).slice(0, 60)).join(' '),
+        };
+      });
+      return sendJson(res, 200, { ok: true, audit: list });
+    }
+    return sendJson(res, 404, { error: 'NOT_FOUND' });
+  }
 
   // 本地联调：仅 DEV_GRANT=1 且提供 DEV_GRANT_KEY 时生效，默认关闭；公网请勿开启
   if (req.method === 'POST' && p === '/api/dev/grant') {
@@ -448,6 +628,8 @@ const PAGE_ROUTES = {
   '/login.html': 'login.html',
   '/app': 'app.html',
   '/app.html': 'app.html',
+  '/admin': 'admin.html',
+  '/admin.html': 'admin.html',
   '/pay': 'pay.html',
   '/pay.html': 'pay.html',
 };
