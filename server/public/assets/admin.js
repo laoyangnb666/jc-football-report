@@ -215,6 +215,7 @@
     const ventries = vorder.filter((k) => d.verdicts[k]).map((k) => ({ k, n: d.verdicts[k] }));
     $('chartVerdict').innerHTML = ventries.length
       ? hbars(ventries, ['#35D399', '#4FE0AC', '#4F7CFF', '#8B95AD', '#6E7994', '#FF6B81', '#5D6780'])
+        + `<p class="card-sub">共 ${d.n} 场：${ventries.map((v) => v.k + ' ' + v.n).join(' · ')}</p>`
       : '<div class="empty">当期无判定数据</div>';
 
     $('rowsHint').textContent = d.n + ' 场 · ' + (d.snapshot || '');
