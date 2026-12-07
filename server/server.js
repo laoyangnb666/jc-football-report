@@ -8,6 +8,16 @@ const crypto = require('crypto');
 const http = require('http');
 const { execFile } = require('child_process');
 
+// 崩溃自愈：任何未捕获异常先写日志再退出，由 run.cmd 循环 5 秒内拉起
+process.on('uncaughtException', (e) => {
+  console.error('[FATAL] ' + new Date().toISOString() + ' ' + (e && e.stack ? e.stack : e));
+  process.exit(1);
+});
+process.on('unhandledRejection', (e) => {
+  console.error('[REJECT] ' + new Date().toISOString() + ' ' + (e && e.stack ? e.stack : e));
+  process.exit(1);
+});
+
 // ---------- 环境变量（必须在 require lib 之前加载） ----------
 function loadEnv() {
   const p = path.join(__dirname, '.env');
