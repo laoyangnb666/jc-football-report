@@ -167,6 +167,7 @@ section{padding:46px 0}
       <a href="#access">权益</a>
       <a href="#faq">FAQ</a>
       <a href="#sources">数据源</a>
+      <a href="#log">更新</a>
     </div>
     <a class="btn btn-dark" href="https://github.com/laoyangnb666/jc-football-report" target="_blank" rel="noopener">GitHub 仓库</a>
   </nav>
@@ -277,13 +278,13 @@ section{padding:46px 0}
       <div class="rv">
         <div class="kicker"><i></i>会员中心</div>
         <h2 class="sec-title">数据留在服务端，<span class="serif">只对会员开放。</span></h2>
-        <p class="sec-sub">静态站不再存放任何比赛数据。当期 16 场竞彩与 14 场传足的概率、λ、σ、伤停核查与复式方案，登录后可见；报告下载走一次性签名链接。</p>
+        <p class="sec-sub">静态站不再存放任何比赛数据。当期全部竞彩与 14 场传足的概率、λ、σ、伤停核查与复式方案，以及每队近 10 场机构欧赔的「线性回溯」K 线，登录后可见；报告下载走一次性签名链接。</p>
 
         <div class="member-grid">
           <div class="member-main">
             <div class="mm-badge"><i></i>Members only</div>
             <h2>先登录，<em>再看数据</em>。</h2>
-            <p>竞彩与传足共用同一套概率。数据中心会给出每场三选概率、λ 与 σ、比分分布、伤停来源与纪律层风险；传足另附 14 场复式覆盖表与任九方案。</p>
+            <p>竞彩与传足共用同一套概率。数据中心会给出每场三选概率、λ 与 σ、比分分布、伤停来源与纪律层风险；传足另附 14 场复式覆盖表与任九方案；<b>线性回溯</b>可查本期每支球队近 10 场赛前 12 家机构欧赔 K 线（红涨绿跌、可点开逐家报价）。</p>
             <div class="mm-points">
               <div class="mm-point"><b>接口鉴权</b><span>未登录 401，未订阅 402，前端拿不到概率</span></div>
               <div class="mm-point"><b>设备绑定</b><span>会话绑定浏览器指纹，复制 Cookie 即失效</span></div>
@@ -579,6 +580,7 @@ section{padding:46px 0}
             <tr><td class="feat">回测校准结论<small>四轮 62 场逐市场命中率</small></td><td class="yes">全部可见</td><td class="yes">全部可见</td><td class="yes">全部可见</td></tr>
             <tr><td class="feat">当期竞彩数据<small>16 场三选概率、λ、σ、比分分布</small></td><td class="no">需登录+订阅</td><td class="yes">完整查看</td><td class="no">不含</td></tr>
             <tr><td class="feat">传足复式方案<small>14 场选号、覆盖概率、任九</small></td><td class="no">需登录+订阅</td><td class="yes">完整查看</td><td class="no">不含</td></tr>
+            <tr><td class="feat">线性回溯<small>本期各队近 10 场 12 家机构赛前欧赔 K 线</small></td><td class="no">需登录+订阅</td><td class="yes">完整查看</td><td class="no">不含</td></tr>
             <tr><td class="feat">伤停来源与纪律层<small>逐场可点回的新闻链接</small></td><td class="no">需登录+订阅</td><td class="yes">完整查看</td><td class="yes">报告中含</td></tr>
             <tr><td class="feat">PDF 完整报告<small>11 页，含账号动态水印</small></td><td class="no">需单独购买</td><td class="no">需单独购买</td><td class="yes">1 次下载</td></tr>
             <tr><td class="feat">下载凭证<small>一次性链接，10 分钟有效</small></td><td class="no">—</td><td class="no">—</td><td class="yes">可用</td></tr>
@@ -658,6 +660,26 @@ section{padding:46px 0}
         <h2 class="sec-title">模型是怎么长成现在这样的。</h2>
         <p class="sec-sub">每一版都由一次具体的失败推动。下面是最近的几条关键改动。</p>
         <div class="log rv">
+          <div class="log-item">
+            <div class="log-d">2026-12-18 · v9.2</div>
+            <div class="log-t">平局校准、方向闸门与强热门保护</div>
+            <div class="log-p">12-09 轮 18 场出现 7 场平局（38.9%），模型仅给 25%：ρ 默认由 −0.10 调到 −0.15，且只对基准平局 ≥22% 的均衡场把对角元放大 ×1.15（强弱悬殊场不加压）；44 场池 1X2 logloss 1.0881→1.0753、Brier 0.6619→0.6530。新增方向闸门（模型与去水方向不一致且差 &lt;4pp 采信去水）与强热门保护（去水热门 ≥65% 时禁止推荐平局/冷门侧）。同期报告改为「投注建议 / 数据分析」两分区，联赛特调须过验证闸门；欧赔源切换为球探 1x2d 35 家 + Crown 全指数。</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-12-18 · 线性回溯</div>
+            <div class="log-t">会员数据中心新增：每队近 10 场机构欧赔 K 线</div>
+            <div class="log-p">本期每支球队最近 10 场正式比赛的赛前欧赔（12 家核心海外机构：Bet365 / 威廉 / 立博 / Bwin / Pinnacle / Crown / 澳门 / 香港马会 / Interwetten / 10BET / Sbobet / IBCBET），以股票 K 线展示：实体=初盘均值→即时均值，影线=机构间最低~最高，红涨绿跌（赔率升=机构降温，赔率降=机构加码）；可切换主胜/平局/客胜，点击蜡烛查看逐家初盘与即时赔率。自动剔除异常悬殊比赛（杯赛让球 ≥1.5 或热门 ≤1.30；任意赛事让球 ≥2 或热门 ≤1.15），保留顶级联赛对次级联赛、让球 ≤1 的杯赛。</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-12-07 · v9.1</div>
+            <div class="log-t">管理后台 /admin 与崩溃自愈</div>
+            <div class="log-p">深色玻璃管理控制台上线：总览 KPI 与图表、用户管理（建号 / 订阅 / 积分 / 改密 / 封禁）、订单处理（未支付可直接「通过」）、数据快照、审计日志；管理员登录后直达 /admin。服务侧新增 run.cmd 守护循环（退出后 5 秒内拉起）与崩溃堆栈日志。</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-12-02 · v9.0</div>
+            <div class="log-t">会员页改版、收银台与比赛详情图表</div>
+            <div class="log-p">会员页切换为深色玻璃风格；收银台改为「纸收据 + 清晰支付区」；数据中心比赛行可点击展开详情弹层（1X2 / 让球 / 总进球 8 桶 / 比分 top-6 与 λ 标尺）；服务数据从 C 盘迁至 D 盘。</div>
+          </div>
           <div class="log-item">
             <div class="log-d">2026-11-25 · v8.1</div>
             <div class="log-t">静态站数据下线，接入会员服务</div>

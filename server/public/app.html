@@ -34,6 +34,31 @@
   .toast{position:fixed;left:50%;top:24px;transform:translateX(-50%);background:var(--ink);color:#F7F4EE;
     padding:10px 18px;border-radius:999px;font-size:13px;z-index:99;opacity:0;transition:opacity .2s}
   .toast.show{opacity:1}
+  /* 线性回溯 K 线面板 */
+  .lb-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
+  .lb-bar select{font-size:12.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);max-width:340px}
+  .lb-team-btns{display:inline-flex;gap:6px}
+  .lb-tbtn,.lb-seg button{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#41453F;cursor:pointer}
+  .lb-tbtn.on,.lb-seg button.on{background:var(--green);color:#F3F7F1;border-color:var(--green)}
+  .lb-seg{display:inline-flex;gap:4px}
+  .lb-bar2{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .lb-chart{position:relative;border:1px solid var(--line);border-radius:12px;background:#FCFBF7;padding:6px 6px 0;min-height:180px}
+  .lb-svg{width:100%;height:auto;display:block}
+  .lb-axis{font-size:10px;fill:#8E8878;font-family:ui-monospace,monospace}
+  .lb-res{font-size:10.5px;font-weight:600}
+  .lb-W{fill:#2FA36B}.lb-D{fill:#B08A2E}.lb-L{fill:#C13B2E}
+  .lb-tip{position:absolute;z-index:20;display:none;pointer-events:none;background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.55;box-shadow:0 8px 24px rgba(40,50,40,.12);max-width:240px}
+  .lb-empty{padding:30px 10px;text-align:center;color:var(--muted);font-size:13px}
+  .lb-tbl{margin-top:10px}
+  .lb-tbl tr[data-i]{cursor:pointer}
+  .lb-tbl tr.on td{background:#F1F6EE}
+  .lb-r{font-weight:600}
+  .lb-r.W{color:#2FA36B}.lb-r.D{color:#A8842B}.lb-r.L{color:#C13B2E}
+  .lb-h3{font-size:13px;margin:14px 0 6px;color:var(--ink)}
+  .lb-books-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .lb-books{margin-top:0}
+  .lb-books thead th{position:sticky;top:0;background:#FBFAF6;z-index:1}
   @media(max-width:900px){.stat{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -76,7 +101,7 @@
     </div>
 
     <div class="panel">
-      <h2>竞彩 16 场</h2>
+      <h2 id="jcTitle">竞彩 37 场</h2>
       <p class="desc">概率为模型三选结果，让球盘在「让」列；<b>点击任意一行</b>可展开该场的完整数据与图表。方案为空表示无单关可投。</p>
       <table class="tbl small" id="jcTable">
         <thead><tr><th>编号</th><th>对阵</th><th>开赛</th><th>让</th><th>λ</th><th>胜平负</th><th>级别</th><th>方案</th></tr></thead>
@@ -84,8 +109,29 @@
       </table>
     </div>
 
+    <div class="panel" id="lbPanel">
+      <h2>线性回溯 <span style="font-size:11px;font-weight:600;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:2px 8px;vertical-align:middle">NEW</span></h2>
+      <p class="desc">本期 37 场的球队，各自近 10 场正式比赛的赛前欧洲赔率（12 家核心海外机构：Bet365/威廉希尔/立博/Bwin/Pinnacle/Crown/澳门/香港马会/Interwetten/10BET/Sbobet/IBCBET，初盘 → 即时），以股票 K 线形式复盘。<b>红涨绿跌</b>：红=赔率上升（机构对押该项降温），绿=赔率下降（机构加码）；实体=初盘均值→即时均值，影线=机构间最低~最高。<b>已剔除异常悬殊比赛</b>：杯赛跨级别（让球 ≥1.5 球或热门赔率 ≤1.30）、任意赛事让球 ≥2 球或热门赔率 ≤1.15；顶级联赛对次级联赛、让球 1 球以内的杯赛仍保留。</p>
+      <p class="small-note" id="lbUpdated" style="margin-bottom:4px">—</p>
+      <div class="lb-bar">
+        <label class="muted" for="lbMatch">本期场次</label>
+        <select id="lbMatch"></select>
+        <div id="lbTeams" class="lb-team-btns"></div>
+      </div>
+      <div class="lb-bar2">
+        <div id="lbMarket" class="lb-seg">
+          <button data-m="h" class="on">主胜赔率</button><button data-m="d">平局赔率</button><button data-m="a">客胜赔率</button>
+        </div>
+        <div id="lbStat" class="muted"></div>
+      </div>
+      <div class="lb-chart"><div id="lbChart"><div class="lb-empty">正在加载线性回溯数据…</div></div><div id="lbTip" class="lb-tip"></div></div>
+      <div id="lbMatches"></div>
+      <div id="lbBooks"></div>
+      <p class="small-note">数据来源：球探 1x2d（12 家核心海外机构初盘/即时欧赔）+ 捷报比分近况与比分。K 线仅复盘赛前机构定价变动，不构成投注建议。</p>
+    </div>
+
     <div class="panel">
-      <h2>传足 26168 期</h2>
+      <h2 id="sfcTitle">传足 26187 期</h2>
       <p class="desc" id="sfcDesc">—</p>
       <table class="tbl small" id="sfcTable">
         <thead><tr><th>场次</th><th>对阵</th><th>3 / 1 / 0（%）</th><th>首选</th><th>分级</th></tr></thead>
@@ -123,6 +169,7 @@
 
 <script src="/assets/app.js"></script>
 <script src="/assets/match-detail.js"></script>
+<script src="/assets/lineback.js?v=2"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -178,6 +225,10 @@
     $('nJc').textContent = D.matches.length + ' 场';
     $('nSfc').textContent = D.sfc ? D.sfc.issue + ' 期' : '—';
     $('nModel').textContent = ((D.margin || 0) * 100).toFixed(1) + '% / ' + (D.model || '').slice(0, 12);
+    const jt = $('jcTitle'); if (jt) jt.textContent = '竞彩 ' + D.matches.length + ' 场';
+    const stt = $('sfcTitle'); if (stt && D.sfc) stt.textContent = '传足 ' + D.sfc.issue + ' 期';
+    // 线性回溯（K 线）
+    try { if (window.Lineback && D.lineback) window.Lineback.init(D.lineback); } catch (e) {}
 
     const tb = $('jcTable').querySelector('tbody');
     tb.innerHTML = D.matches.map((m, i) => {

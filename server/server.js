@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const http = require('http');
 const { execFile } = require('child_process');
 
-// 崩溃自愈：任何未捕获异常先写日志再退出，由 run.cmd 循环 5 秒内拉起
+// crash guard: log stack, exit; run.cmd loop restarts within 5s
 process.on('uncaughtException', (e) => {
   console.error('[FATAL] ' + new Date().toISOString() + ' ' + (e && e.stack ? e.stack : e));
   process.exit(1);

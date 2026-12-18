@@ -34,8 +34,10 @@
 //  6. 推荐层收紧：EV ≥ +3% 且 边际 ≥ 2.5pp 且 ρ 稳定；赔率 < 1.35 一律不推荐；
 //     单关关闭（single=0）的单场不产出「小注/主推」，只能标为串关腿并给出组合 EV 警告。
 
-const RHO = -0.10;      // Dixon-Coles 低比分相关修正
+const RHO = -0.15;      // Dixon-Coles 低比分相关修正（v9.2：-0.10→-0.15，44 场池平局校准）
 const RHO_SET = [0, -0.05, -0.10, -0.15];
+// v9.2 平局校准：44 场回测池 模型平局 25.0% vs 实际 31.8% → 对角元 ×1.08（保守档）+ rho=-0.15
+const DRAW_BOOST = 1.15;
 const MIN_ODDS = 1.35;  // 低于此赔率在 13.9% 抽水下结构性负 EV，不做单场推荐
 const MIN_EV = 0.03;    // 推荐最低模型 EV
 const MIN_EDGE = 0.025; // 推荐最低概率边际（模型 − 隐含）
@@ -82,7 +84,7 @@ function devigBoth(odds) {
 }
 
 // ---------- 2. 比分网格 ----------
-function grid(lambdaTotal, w, rho = RHO) {
+function grid(lambdaTotal, w, rho = RHO, drawBoost = 1) {
   const lh = lambdaTotal * w, la = lambdaTotal * (1 - w), N = 12;
   const ph = [], pa = [];
   for (let k = 0; k < N; k++) {
@@ -100,6 +102,17 @@ function grid(lambdaTotal, w, rho = RHO) {
       let p = ph[i] * pa[j] * t;
       if (p < 0) p = 0;
       cells.push([i, j, p]); s += p;
+    }
+  }
+  // v9.2 条件平局校准：仅当基准平局概率 ≥22%（均衡场次）才放大对角元；
+  // 强弱悬殊场不加压，避免把强热门的平局赔率（如 6.75）错估成 +EV
+  if (s > 0) {
+    let dsum = 0;
+    for (const c of cells) if (c[0] === c[1]) dsum += c[2];
+    const ratio = dsum / s;
+    if (ratio >= 0.22 && drawBoost !== 1) {
+      s = 0;
+      for (const c of cells) { if (c[0] === c[1]) c[2] *= drawBoost; s += c[2]; }
     }
   }
   cells.forEach((c) => (c[2] /= s));
@@ -529,7 +542,7 @@ function redScenario(lamH, lamA, pRedH, pRedA) {
 // ---------- 4.6 ρ 敏感性闸门（SKILL 铁律 14） ----------
 // 同一组 λ 在 ρ ∈ {0,-0.05,-0.10,-0.15} 复算；EV 必须全部同号且为正才可推荐
 function probAt(lamH, lamA, rho, market, sel, hc) {
-  const g = grid(lamH + lamA, lamH / (lamH + lamA), rho);
+  const g = grid(lamH + lamA, lamH / (lamH + lamA), rho, DRAW_BOOST);
   if (market === 'spf') {
     const s = summarize(g);
     return [s.H, s.D, s.A][sel];
@@ -622,7 +635,7 @@ function predictMatch(row) {
   const lamTotal = lamH + lamA, w = lamH / lamTotal;
   const rhoInfo = rhoEstimate(row.rhoSample);
   const rho = rhoInfo.rho;
-  const g = grid(lamTotal, w, rho);
+  const g = grid(lamTotal, w, rho, DRAW_BOOST);
   const s = summarize(g);
   const buckets = goalBuckets(g);
   const intervals = goalIntervals(g);
@@ -677,7 +690,7 @@ function predictMatch(row) {
     delta: eu && row.supSPF ? row.supSPF.map((x, i) => x - 100 * eu.p[i]) : null,
     scores: topScores(g, 6).map(([h, a, p]) => ({ h, a, p })),
     buckets, intervals,
-    forecast: buildForecast(s, buckets, intervals, g),
+    forecast: buildForecast(s, buckets, intervals, g, eu ? eu.p : null),
     verdict: verdictFromPrediction(row, s, eu, rq, g, buckets, bl.degraded),
     rec: buildRecommendation(row, s, eu, rq, buckets, {
       lamH, lamA, disc, degraded: !!bl.degraded, movement: move, sigma, confidence: conf, capped: !!bl.capped, rho,
@@ -687,14 +700,25 @@ function predictMatch(row) {
 }
 
 // 综合预测：按可靠度从高到低排列（胜平负 > 总进球区间 > 比分）
-function buildForecast(s, buckets, intervals, g) {
-  const spfPick = s.H >= s.D && s.H >= s.A ? '主胜' : s.D >= s.A ? '平局' : '客胜';
-  const spfP = Math.max(s.H, s.D, s.A);
+function buildForecast(s, buckets, intervals, g, euP) {
+  const names = ['主胜', '平局', '客胜'];
+  const modelP = [s.H, s.D, s.A];
+  let idx = s.H >= s.D && s.H >= s.A ? 0 : s.D >= s.A ? 1 : 2;
+  let spfSrc = '模型';
+  // v9.2 方向闸门：模型方向与去水方向不一致且概率差 <4pp 时采信去水（12-09 轮模型 22.2% vs 去水 27.8%）
+  if (euP) {
+    const devIdx = euP.indexOf(Math.max(...euP));
+    if (devIdx !== idx && Math.abs(modelP[idx] - euP[devIdx]) < 0.04) {
+      idx = devIdx; spfSrc = '去水（模型偏差<4pp采信定价）';
+    }
+  }
+  const spfPick = names[idx];
+  const spfP = modelP[idx];
   const ivMax = Object.entries(intervals).sort((a, b) => b[1] - a[1])[0];
   const ouLine = s.o25 >= 0.5 ? '大 2.5' : '小 2.5';
   const tops = topScores(g, 5);
   return {
-    spf: spfPick, spfP,
+    spf: spfPick, spfP, spfSrc,
     goals: ivMax[0], goalsP: ivMax[1],
     ou: ouLine, ouP: s.o25 >= 0.5 ? s.o25 : 1 - s.o25,
     btts: s.btts >= 0.5 ? '是' : '否', bttsP: s.btts >= 0.5 ? s.btts : 1 - s.btts,
@@ -824,7 +848,14 @@ function buildRecommendation(row, s, eu, rqP, buckets, ctx) {
 
   const fails = [];
   const sigma = ctx && ctx.sigma ? ctx.sigma : 0.2;
+  const devP = eu ? devigShin(row.spf).p : null;
+  const devFavIdx = devP ? devP.indexOf(Math.max(...devP)) : -1;
   const pass = cands.filter((c) => {
+    // v9.2 强热门场冷门侧回避：去水热门 ≥65% 时，平局/冷门侧的模型 EV 主要来自独立层对强队收缩偏差
+    if (devP && c.market === 'spf' && c.sel !== devFavIdx && devP[devFavIdx] >= 0.65) {
+      fails.push(`${c.play} ${c.pick}：强热门场（去水热门 ${SIDE3[devFavIdx]} ${(devP[devFavIdx] * 100).toFixed(1)}%）冷门侧不推荐`);
+      return false;
+    }
     if (c.odds < MIN_ODDS) { fails.push(`${c.play} ${c.pick} 赔率 ${c.odds.toFixed(2)} < ${MIN_ODDS}`); return false; }
     if (c.ev < MIN_EV) return false;
     if (c.edge < MIN_EDGE) return false;
@@ -1186,7 +1217,7 @@ if (typeof module !== 'undefined' && require.main === module) {
 }
 
 module.exports = {
-  RHO, RHO_SET, K_SHRINK, K_BLEND, K_SHRINK_BOOKS, SIDE, MIN_ODDS, MIN_EV, MIN_EDGE,
+  RHO, RHO_SET, DRAW_BOOST, K_SHRINK, K_BLEND, K_SHRINK_BOOKS, SIDE, MIN_ODDS, MIN_EV, MIN_EDGE,
   devig, devigShin, devigBoth, grid, summarize, topScores, goalBuckets, goalIntervals, rqProb, hafu,
   fitFromZJQ, fit2D, fitFromConsensus, adaptiveK, teamStrength, blendModels, disciplineLayer,
   redScenario, probAt, probBand, rhoGate, confidence, movementLayer, isCup,
