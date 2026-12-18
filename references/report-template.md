@@ -1,22 +1,26 @@
 # 报告结构与排版
 
-## 〇、两篇式结构（v3 起，数据分析与预测严格分离）
+## 〇、两分区结构（当前版本，2026-11-30 起固定）
 
-报告分为两篇：**第一篇只摆事实（数据怎么来的、盘口怎么动的），第二篇只给结论（买什么、买多少、为什么不买）。** 读者应该能只看第二篇做决策，只看第一篇核查依据。
+**顺序不能反：先建议，后分析。** 第一分区只回答「买什么」，第二分区才回答「为什么」。读者打开第一页就能决策，想核查再往后翻。
 
-| 篇 | 章节 | 内容 |
-|---|---|---|
-| 封面 | — | 标题、场次、margin、λ 来源、快照时间、免责 |
-| **第一篇 数据分析** | 1 回测校准 | 上一轮逐市场命中率 + 盘口隐含对照 + 待验证清单状态 |
-| | 2 定价引擎 | margin、去水、λ 三来源（市场/独立/伤停修正后）、比分矩阵、总进球逐桶 EV |
-| | 3 基本面情报 | 官方伤停表、历史交锋、盘路（主客分开）、天气场地 |
-| | 4 市场情报 | 初盘→即时（欧赔/亚盘/大小球）、竞彩 vs 国际偏离、人气税热冷两端 |
-| | 5 数据卫生 | 八条检查项、源清单（含访问时间）、缺失字段、伤停修正披露 |
-| **第二篇 预测与方案** | 6 逐场综合预测卡 | 每场：①胜平负 ②总进球（方向+8桶）③比分 top-5 分布 |
-| | 7 逐场购买方案 | 每场：级别（主推/小注/观察/回避）+ 玩法 + 选项 + 赔率 + 仓位 + 理由；焦点场加详 |
-| | 8 全量总表 | 每行：赔率/去水/支持率/λ/综合预测/级别/方案 |
-| | 9 执行层 | 串关测算（全部标 EV，结论固定单关优先）、资金管理、当日组合建议 |
-| | 10 风险披露 | 免责、复核时点（开赛前 60 分钟重跑） |
+| 页 | 分区 | 章节 | 内容 | 篇幅 |
+|---|---|---|---|---|
+| 1 | 封面 | — | 品牌行、日期/场次（竞彩 N 场 + 传足期号）、主张标题、快照时间/单关数/抽水/上轮回测 五行、三条结论、免责 | 1 页 |
+| 2 | **第一分区 投注建议** | 01 逐场建议 | KPI 三格（可单买场次数 / 显著错价处 / 传足注数）+ **逐场建议总表**（编号｜对阵｜级别 pill｜选项@赔率｜一句话理由）+ 串关 EV 表（结论固定「单关优先；单关关闭则默认不参与」） | 1 页 |
+| 3 | | 02 传足建议 | 十四场胆材表（共识 主/平/客｜级别｜推荐档选择）+ 复式档位表（贪心 vs DP 精确：注数/一等奖/≥13 场）+ 任九 + 杯赛轮换风险提示 | 1 页 |
+| 4 | **第二分区 数据分析** | 03 回测校准 | 市场命中率表（每项配「对照」列）+ 校准 callout（模型平均置信 vs 去水隐含）+ 逐场明细 | 1 页 |
+| 5 | | 04 定价引擎 | 三市场共识表（共识λ/独立λ/融合λ/w/k/ρ(n)/σ/庄家数/Shin z）+ 竞彩 vs 海外共识价差表（最大价差侧/价差/EV/ρ闸门） | 1 页 |
+| 6 | | 05 基本面情报 | 逐场：λ 修正值 + 伤停/动机/疲劳 + 双源链接 + 否决条件 | 1 页 |
+| 7 | | 06 市场与纪律 | 亚盘/大小（众数盘口均价）/裁判/P(主红)/P(客红)/摩擦指数 + 红牌风险 warnbox + 盘口位移 | 1 页 |
+| 8–9 | | 07/08 逐场综合预测 | 每场卡片：胜平负（含去水对照）→ 总进球 8 桶 → 比分 top-5（累计覆盖）→ 让球 → 判定 → 方案 | 每页 3 张 |
+| 10 | | 09 数据卫生与源 | 检查项逐条状态（✓/✗\\*）+ 源清单（含访问时间，分钟级）+ 缺失字段 + 风险披露 | 1 页 |
+
+**第一分区的硬约束：**
+- 一行一场，任何一场都不许缺席；级别用 pill（主推/小注/关注/观察/观望/回避），颜色与第二分区一致。
+- 「一句话理由」必须是可核对的数字句（`模型 47.3% vs 隐含 36.7%，EV +14.0%`），不写形容词。
+- 单关关闭（`single=0`）时，任何选项不得标「小注/主推」；只能写「仅串关腿」或「不参与」。
+- 第一分区不出现 λ、ρ、σ、Shin z 这类术语，全部留在第二分区。
 
 ## 〇.1 购买方案层（v3 核心新增）
 
@@ -58,9 +62,9 @@
 周三004 观望（没写等什么）
 ```
 
-## 一、章节结构（逻辑）
+## 一、内容检查表（七层，层数不可省略）
 
-按七层顺序，层数不可省略；页数随场次与数据可得性浮动，不写死页码。
+页序以第〇节为准（先建议后分析）；下表只用来核对「内容有没有漏」，不决定页码。页数随场次与数据可得性浮动，不写死。
 
 | 顺序 | 章节 | 必含内容 |
 |---|---|---|
@@ -153,35 +157,84 @@
 - 正文对比度 ≥ 4.5:1；表格不用斑马纹，只用细横线
 - 章节标题上边 2px 实线，标题与线之间留 7px
 - 数据说明放在表格下方，8px，颜色次级
-- 页边距：内容页 `14mm 14mm 12mm`；封面高 296mm，避免 297mm 溢出成两页
+- 页边距：内容页 `13mm 14mm 10mm`；封面高 **297mm**（写 296mm 会在实际渲染中留白，写 297mm 才能满页且不溢出成两页）
 - 每个 `.sec` 设 `page-break-after: always`，最后一节取消
 - 卡片、表格行设 `page-break-inside: avoid`，避免跨页断行
 - 总分进球桶用 8 格横向条形；比分分布用「比分 + 概率 + 细横条」三列，不用饼图
 
-## 七、HTML 骨架与渲染
+## 七、HTML 骨架与渲染（已验证管线，照抄即可）
+
+### 7.1 生成脚本骨架
+
+用 Python 生成 HTML（零依赖，`json` 读 preds/rows/backtest/sfc 输出），**不要手写 HTML 正文里的数字**，所有数值 `f-string` 从 JSON 取。
+
+```python
+CSS = open(PREV_REPORT_HTML, encoding='utf-8').read()
+CSS = CSS[CSS.index('<style>'):CSS.index('</style>') + 8]   # 直接复用上一版整段样式
+```
+
+`PREV_REPORT_HTML` 指上一期已交付的报告（如 `竞彩足球与传足分析报告_<上一日期>.html`）。**样式连续性是硬要求**：改结构时只动 `<body>` 的章节次序，不要重写 `<style>`，否则版式会一代比一代漂。只有在确需新增块时，才在末尾追加最小规则。
 
 ```html
 <style>
 @page{size:A4;margin:0}
-body{background:#F7F4EE;color:#17202A;font-family:sans-serif;font-size:10.5px;line-height:1.75}
-.cover{width:210mm;height:296mm;background:#101820;color:#E8E3D8;padding:26mm 20mm;display:flex;flex-direction:column;justify-content:space-between}
-.sec{width:210mm;padding:14mm 14mm 12mm;page-break-after:always}
-h2{font-family:serif;font-size:21px;padding-top:7px;border-top:2px solid #17202A}
-table.t{width:100%;border-collapse:collapse;font-size:8.4px}
-table.t th{border-bottom:1.5px solid #17202A}
-table.t td{border-bottom:1px solid #E2DACA}
-.mono{font-family:monospace;font-variant-numeric:tabular-nums}
-/* 综合预测卡片 */
-.fc{border:1px solid #D9D2C4;padding:9px 11px;margin:0 0 8px;page-break-inside:avoid}
-.fc .row{display:flex;gap:8px;align-items:baseline}
-.fc .label{width:64px;color:#6B6355;font-size:9px}
-.fc .bar{height:5px;background:#E2DACA;flex:1}
-.fc .bar>i{display:block;height:100%;background:#2FA36B}
+.cover{width:210mm;height:297mm;background:#101820;color:#E8E3D8;padding:22mm 20mm 18mm;
+  display:flex;flex-direction:column;page-break-after:always}
+.sec{width:210mm;height:274mm;padding:13mm 14mm 10mm;page-break-after:always;position:relative}
+.sec.last{page-break-after:auto}
+h2{font-size:18.5pt;font-weight:700;border-top:2px solid #17202A;padding-top:3mm}
+.kpi3{display:flex;border-top:1px solid #D9D2C4;border-bottom:1px solid #D9D2C4}
+.kpi3 b{display:block;font-size:16pt}
+.t{width:100%;border-collapse:collapse;font-size:7.4pt}
+.t.xs{font-size:6.9pt}
+.fc{border:1px solid #D9D2C4;background:#FFFDF8;padding:2.5px 6px 3px;margin-bottom:3px;page-break-inside:avoid}
+.bk{display:flex;align-items:flex-end;gap:1px;height:10px}
 </style>
 ```
 
-比分矩阵：6×6 表格，单元格背景 `rgba(47,163,107, α)`，α 与概率成正比（`α = p / maxP × 0.72`）。
+### 7.2 渲染命令
 
-渲染参数：`format: A4`、`printBackground: true`、`margin` 四边 `0px`。
+```powershell
+Start-Process -FilePath "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" `
+  -ArgumentList '--headless=new','--disable-gpu','--no-pdf-header-footer',
+    '--print-to-pdf=d:\足球数据\竞彩足球与传足分析报告_<日期>.pdf',
+    'file:///d:/足球数据/竞彩足球与传足分析报告_<日期>.html' -Wait
+```
 
-下载：`Invoke-WebRequest` 先存 ASCII 文件名，再 `Rename-Item` 改中文名，避免编码导致失败。
+- **不要**用 `&` 直接调用 exe 再用管道接输出：Edge 的 stderr 会被 PowerShell 当成错误流炸掉整条命令（`NativeCommandError`），必须 `Start-Process ... -Wait`。
+- 中文路径可以写，但 `file:///` 的盘符与分隔符必须正斜杠。
+- `--print-to-pdf` 参数**不能**带空格包裹的中文名以外的东西；标题页脚用 `--no-pdf-header-footer` 关掉。
+
+### 7.3 验收（程序化，唯一口径）
+
+```python
+import pymupdf
+d = pymupdf.open(pdf)
+print('pages:', d.page_count)
+for i, p in enumerate(d):
+    b = p.get_text('blocks')
+    print(i + 1, 'maxY=%.0f' % max(x[3] for x in b), 'maxX=%.0f' % max(x[2] for x in b))
+```
+
+判据：`maxY ≤ 842`、`maxX ≤ 595`（A4 点值）。越界说明表格列宽或字号超了，必须回头改 CSS 重渲染，**不允许交付出界页**。
+基准篇幅：封面 1 + 第一分区 2 + 第二分区 7 = **10 页**（6 场竞彩 + 14 场传足）。场次显著增多时按 3 场/页扩展逐场卡页。
+
+不要用「栅格化后人工看」代替上述检查——截图会因内容审查失败（彩报涉博彩），程序化边界检查才是可复现的自检。
+
+### 7.4 生成脚本字段口径（踩过的坑，别再踩）
+
+| 陷阱 | 正确做法 |
+|---|---|
+| `predictMatch()` 返回 `lambdaTotal/lamH/lamA`，不是 `lam` | 卡片与表格统一读 `lambdaTotal` |
+| 返回判定是 `verdict{level,pick,reason}`，方案是 `rec{level,summary,plays}` | 不要读 `verdictLevel/recSummary`（undefined） |
+| 胜平负未开售时 `devig === null` | 卡片写「胜平负未开售」，所有 `pct(p["devig"][0])` 都要先判空 |
+| 纪律层概率在 `discipline.pRedH / pRedA / friction / refName` | `redScenario` 只有 baseline/homeRed/awayRed/expected，没有概率字段 |
+| 位移在 `movement{moved, side, absMax}` | 不是 `triggered/shift` |
+| 亚盘符号：捷报「受半球」= 主队受让 = **正值** | `ah_line()` 里 `受` 前缀取 +，正盘口取 − |
+| `analysisJs` 的 `r[1]` 是联赛数字 ID（34=意甲） | `rhoSample` 取每队众数联赛并按 **字符串** 比对 |
+| 竞彩官方 `vote` 常为空 | 支持率规则停用，在数据卫生层写「vote 为空 → Δ 人气规则停用」 |
+| 传足欧赔页（`odds.500.com`）requests 被拦、浏览器批量抓 14 场会触发腾讯云人机验证 | 直接用 `trade.500.com/sfc/?expect=<期号>` 的 `<tr data-pjgl="59.64,21.37,19.00" data-asian="0.95,一球,0.89">`：`data-pjgl` 即多家平均概率，`data-asian` 即共识亚盘 |
+
+### 7.5 交付
+
+`computer://` 绝对路径链接（PDF + HTML 两个都给）+ 3 条核心结论（其中一条必须点明「今天几场可单买」）。
