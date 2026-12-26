@@ -1,8 +1,8 @@
 {
-  "name": "jc-paywall",
-  "version": "1.0.0",
+  "name": "jc-football-report",
+  "version": "2.0.0",
   "private": true,
-  "description": "jc-football-report 付费墙：登录、订阅、单次报告下载、支付宝网关",
+  "description": "jc-football-report 官网服务（全免费）：免登录数据中心、线性回溯 K 线、PDF 报告免费下载、管理后台；支付与下单已关闭",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

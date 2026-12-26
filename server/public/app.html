@@ -76,23 +76,14 @@
 
 <div class="wrap dash">
   <div class="topbar">
-    <div class="who">账号 <b id="whoEmail">—</b></div>
-    <div class="who" id="whoSub">会员状态 —</div>
+    <div class="who">全免费开放 · <b id="whoEmail">访客</b></div>
+    <div class="who" id="whoSub">全部功能免费 · 无需登录</div>
     <div class="spacer"></div>
-    <button class="btn btn-green btn-sm" id="btnSub">开通 / 续费 8.8/月</button>
+    <a class="btn btn-ghost btn-sm" href="/">首页</a>
+    <a class="btn btn-ghost btn-sm" id="logoutBtn" href="javascript:void 0" hidden>退出</a>
   </div>
 
-  <div id="locked" class="lock" hidden>
-    <h3>数据已上锁</h3>
-    <p>当期数据只对有效会员开放。开通 8.8 元会员（30 天）后可查看 16 场竞彩与 14 场传足的完整概率、λ、σ、伤停来源和复式方案。</p>
-    <div class="row" style="justify-content:center">
-      <button class="btn btn-green" id="btnSub2">开通会员 ¥8.80 / 30 天</button>
-      <button class="btn btn-ghost" id="btnPdf2">仅下载报告 ¥9.90</button>
-    </div>
-    <p class="small-note" style="margin-top:14px">支付走支付宝电脑网站支付；本地服务无公网回调时，返回页会自动向支付宝查单确认。</p>
-  </div>
-
-  <div id="content" hidden>
+  <div id="content">
     <div class="stat">
       <div><small>数据快照</small><b id="snap">—</b></div>
       <div><small>竞彩场次</small><b id="nJc">—</b></div>
@@ -146,21 +137,12 @@
 
     <div class="panel">
       <h2>报告下载</h2>
-      <p class="desc">9.9 元/次，支付后获得 1 次下载额度；每次下载自动写入账号与时间水印。</p>
+      <p class="desc">全部免费，无需登录、无需付费；下载链接 10 分钟有效、仅可使用一次，PDF 自动写入账号（或访客）与下载时间水印。</p>
       <div class="row">
-        <button class="btn btn-dark" id="btnPdf">购买报告 ¥9.90</button>
-        <button class="btn btn-green" id="btnDownload">下载报告</button>
-        <span class="muted" id="credits">剩余额度 —</span>
+        <button class="btn btn-green" id="btnDownload">下载报告 PDF（免费）</button>
+        <span class="muted" id="credits">免费下载</span>
       </div>
-      <p class="small-note">下载链接为一次性凭证（10 分钟内有效、只能使用一次），过期需重新生成。</p>
-    </div>
-
-    <div class="panel">
-      <h2>订单</h2>
-      <table class="tbl small" id="orderTable">
-        <thead><tr><th>订单号</th><th>类型</th><th>金额</th><th>状态</th><th>时间</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <p class="small-note">凭证过期或已使用可重新点击生成。</p>
     </div>
   </div>
 </div>
@@ -181,42 +163,20 @@
     clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  async function buy(plan) {
-    const r = await JC.api('/api/order', { method: 'POST', body: { plan } });
-    if (r.status === 401) { location.href = '/login.html'; return; }
-    if (!r.ok) {
-      toast(r.data.error === 'ALIPAY_NOT_CONFIGURED'
-        ? '支付宝未配置：请在 server/.env 填 APPID / 私钥 / 支付宝公钥后重启'
-        : '下单失败：' + (r.data.error || r.status));
-      return;
-    }
-    location.href = '/pay.html?order=' + encodeURIComponent(r.data.orderId);
-  }
-
-  document.querySelectorAll('#btnSub,#btnSub2').forEach((b) => b.addEventListener('click', () => buy('sub')));
-  document.querySelectorAll('#btnPdf,#btnPdf2').forEach((b) => b.addEventListener('click', () => buy('pdf')));
   $('btnDownload').addEventListener('click', async () => {
     const r = await JC.api('/api/pdf/ticket', { method: 'POST' });
-    if (r.status === 402) { toast('没有下载额度，请先购买报告'); return; }
     if (!r.ok) { toast('生成下载凭证失败：' + (r.data.error || r.status)); return; }
     location.href = r.data.url;
   });
   $('logoutBtn').addEventListener('click', async () => {
     await JC.api('/api/logout', { method: 'POST' });
-    location.href = '/';
+    location.reload();
   });
 
-  function renderUser(u, orders) {
-    $('whoEmail').textContent = u.email;
-    $('whoSub').textContent = u.subActive ? `会员有效 · 剩 ${JC.daysLeft(u.subUntil)} 天` : '未开通会员';
-    $('credits').textContent = '剩余额度 ' + u.pdfCredits;
-    const tb = $('orderTable').querySelector('tbody');
-    tb.innerHTML = (orders || []).map((o) => `<tr>
-      <td class="num">${o.id}</td>
-      <td>${o.plan === 'sub' ? '会员 30 天' : '报告下载'}</td>
-      <td class="num">${JC.money(o.amount)}</td>
-      <td>${o.status === 'paid' ? '已支付' : o.status === 'created' ? '待支付' : o.status}</td>
-      <td class="num">${JC.fmtTime(o.createdAt)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">暂无订单</td></tr>';
+  function renderUser(u) {
+    $('whoEmail').textContent = u ? u.email : '访客';
+    $('logoutBtn').hidden = !u;
+    $('credits').textContent = '免费下载';
   }
 
   function renderData(d) {
@@ -287,23 +247,14 @@
     $('sfcNote').textContent = `选号 3=主胜 / 1=平 / 0=客胜；注数 = 每场选择数乘积，每注 2 元。任九单选 ${S.ren9.picks.map((i) => i + 1).join('、')} 场，全中 ${(S.ren9.p9 * 100).toFixed(4)}%。`;
   }
 
-  function lock() { $('locked').hidden = false; $('content').hidden = true; }
-  function unlock() { $('locked').hidden = true; $('content').hidden = false; }
-
   async function boot() {
     const me = await JC.api('/api/me');
-    if (me.status === 401) { location.href = '/login.html?next=app'; return; }
-    if (!me.ok) { toast('会话异常：' + (me.data.error || me.status)); return; }
-    state.user = me.data.user;
-    renderUser(me.data.user, me.data.orders);
-
-    const q = new URLSearchParams(location.search);
-    if (q.get('paid') === '1') toast('支付已确认，权限已更新');
+    state.user = me.ok ? me.data.user : null;
+    renderUser(state.user);
 
     const d = await JC.api('/api/data');
-    if (d.status === 402) { lock(); return; }
-    if (!d.ok) { toast('数据加载失败：' + (d.data.error || d.status)); lock(); return; }
-    unlock();
+    if (!d.ok) { toast('数据加载失败：' + (d.data.error || d.status)); return; }
+    $('content').hidden = false;
     renderData(d.data);
   }
 

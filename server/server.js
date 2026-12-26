@@ -45,6 +45,9 @@ const BASE_URL = (process.env.BASE_URL || `http://${HOST}:${PORT}`).replace(/\/$
 const PRICE_PDF = Number(process.env.PRICE_PDF || 9.9);
 const PRICE_SUB = Number(process.env.PRICE_SUB || 8.8);
 const SUB_DAYS = 30;
+// 全免费模式（2026-12-26 起默认开启）：数据、传足方案、线性回溯 K 线与 PDF 报告全部免费开放，
+// 不再要求登录/订阅/下载额度；支付、下单与订单接口全部关闭。如需恢复付费墙，设置 FREE_MODE=0。
+const FREE_MODE = process.env.FREE_MODE !== '0';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const PRIVATE_DIR = path.join(__dirname, 'private');
 const REPORT_PDF = process.env.REPORT_PDF || path.join(PRIVATE_DIR, 'report-2026-11-22.pdf');
@@ -281,6 +284,15 @@ function contentType(ext) {
 }
 
 // ---------- 业务路由 ----------
+function sendData(res) {
+  const raw = fs.readFileSync(path.join(PRIVATE_DIR, 'data.js'), 'utf8');
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  let data;
+  try { data = JSON.parse(raw.slice(start, end + 1)); } catch (e) { return sendJson(res, 500, { error: 'DATA_BROKEN' }); }
+  return sendJson(res, 200, { data, issuedAt: nowIso() });
+}
+
 async function handleApi(req, res, url) {
   const p = url.pathname;
   const ip = ipOf(req);
@@ -302,8 +314,9 @@ async function handleApi(req, res, url) {
 
   if (req.method === 'GET' && p === '/api/config') {
     return sendJson(res, 200, {
-      alipay: alipay.configured(),
-      price: { pdf: PRICE_PDF, sub: PRICE_SUB },
+      free: FREE_MODE,
+      alipay: FREE_MODE ? false : alipay.configured(),
+      price: FREE_MODE ? { pdf: 0, sub: 0 } : { pdf: PRICE_PDF, sub: PRICE_SUB },
       base: BASE_URL,
       report: { name: REPORT_NAME, date: '2026-11-22' },
     });
@@ -374,6 +387,29 @@ async function handleApi(req, res, url) {
   if (req.method === 'POST' && p === '/api/logout') {
     auth.destroySession(req);
     return sendJson(res, 200, { ok: true }, { 'Set-Cookie': auth.clearCookieHeader() });
+  }
+
+  // ---- 全免费模式：数据与报告凭证无需登录、无需付费 ----
+  if (FREE_MODE && req.method === 'GET' && p === '/api/data') {
+    const rl = guard.hit(`data:${ip}`, 120, 60 * 1000);
+    if (!rl.ok) return sendJson(res, 429, { error: 'RATE_LIMIT' });
+    return sendData(res);
+  }
+  // 全免费模式：支付/下单接口统一返回 410
+  if (FREE_MODE && (p === '/api/order' || p === '/api/order/status')) {
+    return sendJson(res, 410, { error: 'FREE_MODE', message: '本软件已全免费，支付与订单功能已关闭' });
+  }
+  if (FREE_MODE && req.method === 'POST' && p === '/api/pdf/ticket') {
+    if (!guard.sameOrigin(req)) return sendJson(res, 403, { error: 'BAD_ORIGIN' });
+    const rl = guard.hit(`pdf:${ip}`, 30, 60 * 60 * 1000);
+    if (!rl.ok) return sendJson(res, 429, { error: 'RATE_LIMIT' });
+    const db = store.get();
+    const token = crypto.randomBytes(24).toString('hex');
+    const uid = session ? session.user.id : 'guest';
+    db.tickets.push({ token, uid, exp: Date.now() + 10 * 60 * 1000, used: false, createdAt: Date.now() });
+    store.save();
+    store.audit('PDF_TICKET', { uid, ip });
+    return sendJson(res, 200, { ok: true, url: `/download/${token}`, expiresIn: 600 });
   }
 
   // 以下全部需要登录
@@ -517,6 +553,7 @@ async function handleApi(req, res, url) {
       }
 
       if (p === '/api/admin/orders/approve') {
+        if (FREE_MODE) return sendJson(res, 410, { error: 'FREE_MODE', message: '全免费模式下已关闭订单/支付相关操作' });
         const o = db.orders.find((x) => x.id === b.id);
         if (!o) return sendJson(res, 404, { error: 'ORDER_NOT_FOUND' });
         if (o.status === 'paid') return sendJson(res, 200, { ok: true, already: true });
@@ -527,6 +564,7 @@ async function handleApi(req, res, url) {
       }
 
       if (p === '/api/admin/orders/close') {
+        if (FREE_MODE) return sendJson(res, 410, { error: 'FREE_MODE', message: '全免费模式下已关闭订单/支付相关操作' });
         const o = db.orders.find((x) => x.id === b.id);
         if (!o) return sendJson(res, 404, { error: 'ORDER_NOT_FOUND' });
         if (o.status === 'paid') return sendJson(res, 400, { error: 'ALREADY_PAID' });
@@ -587,8 +625,9 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { data, issuedAt: nowIso() });
   }
 
-  // ---- 下单 ----
+  // ---- 下单（全免费模式下已关闭）----
   if (req.method === 'POST' && p === '/api/order') {
+    if (FREE_MODE) return sendJson(res, 410, { error: 'FREE_MODE', message: '本软件已全免费，支付与下单功能已关闭' });
     if (!guard.sameOrigin(req)) return sendJson(res, 403, { error: 'BAD_ORIGIN' });
     const body = await guard.readJson(req);
     const plan = body.plan === 'sub' ? 'sub' : body.plan === 'pdf' ? 'pdf' : null;
@@ -629,6 +668,7 @@ async function handleApi(req, res, url) {
   }
 
   if (req.method === 'GET' && p === '/api/order/status') {
+    if (FREE_MODE) return sendJson(res, 410, { error: 'FREE_MODE', message: '本软件已全免费，支付与订单功能已关闭' });
     const id = url.searchParams.get('id') || '';
     const db = store.get();
     const o = db.orders.find((x) => x.id === id && x.uid === u.id);
@@ -664,23 +704,25 @@ function handleDownload(req, res, url) {
   guard.securityHeaders(res, { cache: 'no-store' });
   const token = url.pathname.split('/').pop();
   const session = auth.getSession(req);
-  if (!session) return send(res, 401, '请先登录');
+  if (!session && !FREE_MODE) return send(res, 401, '请先登录');
   const db = store.get();
   const t = db.tickets.find((x) => x.token === token);
-  if (!t || t.uid !== session.user.id) return send(res, 403, '无效的下载凭证');
+  if (!t || (!FREE_MODE && t.uid !== session.user.id)) return send(res, 403, '无效的下载凭证');
   if (t.used) return send(res, 410, '凭证已使用');
   if (t.exp < Date.now()) return send(res, 410, '凭证已过期');
   t.used = true;
   t.usedAt = Date.now();
   store.save();
-  store.audit('PDF_DOWNLOAD', { uid: session.user.id, ip: ipOf(req) });
+  const who = session && session.user ? session.user.id : (t.uid || 'guest');
+  const whoEmail = session && session.user ? session.user.email : '访客';
+  store.audit('PDF_DOWNLOAD', { uid: who, ip: ipOf(req) });
 
   if (!fs.existsSync(REPORT_PDF)) {
     return send(res, 404, '本期报告尚未上传，请联系管理员', 'text/plain; charset=utf-8');
   }
 
   const stamp = nowIso().slice(0, 16);
-  const mark = `${session.user.email} | ${stamp}`;
+  const mark = `${whoEmail} | ${stamp}`;
   const tmpOut = path.join(os.tmpdir(), 'jc-lic-' + crypto.randomBytes(6).toString('hex') + '.pdf');
   execFile(PYTHON, [path.join(__dirname, 'lib', 'watermark.py'), REPORT_PDF, tmpOut, mark], { timeout: 30000 }, (err) => {
     const file = err || !fs.existsSync(tmpOut) ? REPORT_PDF : tmpOut;
@@ -747,6 +789,10 @@ async function router(req, res) {
   const p = url.pathname;
 
   try {
+    if (FREE_MODE && (p.startsWith('/api/alipay/notify') || p === '/pay/return' || p === '/pay' || p === '/pay.html')) {
+      if (p.startsWith('/api/alipay/notify')) return send(res, 410, '本软件已全免费，支付已关闭');
+      return redirect(res, '/app.html');
+    }
     if (p.startsWith('/api/alipay/notify')) return await handleNotify(req, res);
     if (p === '/pay/return') return await handlePayReturn(req, res, url);
     if (p.startsWith('/download/')) return handleDownload(req, res, url);
@@ -775,9 +821,13 @@ async function router(req, res) {
 store.load();
 const server = http.createServer((req, res) => { router(req, res); });
 server.listen(PORT, HOST, () => {
-  console.log(`jc-football-report 付费墙已启动: http://${HOST}:${PORT}`);
-  console.log(`支付宝: ${alipay.configured() ? '已配置（真实收款）' : '未配置（.env 里填 ALIPAY_APP_ID / 私钥 / 支付宝公钥）'}`);
-  console.log(`定价: 报告 ${PRICE_PDF} 元/次 · 会员 ${PRICE_SUB} 元/30 天`);
+  console.log(`jc-football-report 服务已启动: http://${HOST}:${PORT}`);
+  if (FREE_MODE) {
+    console.log('模式: 全免费（数据/传足/K线/PDF 全部免登录免费开放；支付与下单接口已关闭）');
+  } else {
+    console.log(`支付宝: ${alipay.configured() ? '已配置（真实收款）' : '未配置（.env 里填 ALIPAY_APP_ID / 私钥 / 支付宝公钥）'}`);
+    console.log(`定价: 报告 ${PRICE_PDF} 元/次 · 会员 ${PRICE_SUB} 元/30 天`);
+  }
   console.log(`数据: private/data.js · 报告: ${REPORT_PDF}`);
 });
 server.on('error', (e) => {

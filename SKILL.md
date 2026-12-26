@@ -5,7 +5,7 @@ description: Build institutional-grade China sports lottery football analysis re
 
 # 竞彩足球机构级分析报告
 
-> **版本：v9.2（2026-12-18）**｜变更记录见 [README.md](https://github.com/laoyangnb666/jc-football-report#更新说明changelog)，模型校准见 `references/model-and-calibration.md` 第十二节。
+> **版本：v10.0（2026-12-26，全免费）**｜模型内核 v9.2｜变更记录见 [README.md](https://github.com/laoyangnb666/jc-football-report#更新说明changelog)，模型校准见 `references/model-and-calibration.md` 第十二节。
 
 产出一份可复算的 PDF 报告：把赔率还原成概率，用**盘口之外的独立信息**做出自己的概率，再把两者与公众资金流三方对照，并对**每一场**写出综合预测与判断。
 
@@ -146,19 +146,17 @@ description: Build institutional-grade China sports lottery football analysis re
 
 每腿 `p × odds` 恒等于 `1/(1+margin)`。margin 13.9% 时单腿 0.878，两串 0.771，三串 0.677。串关 EV 必然为负，倍率越高越负。报告必须列至少三组实测串关并给 EV，结论固定为「单关优先」。
 
-## 付费墙与会员站（v9.2）
+## 全免费官网与数据中心（v10.0，2026-12-26 起）
 
-静态 GitHub Pages 无法承载鉴权，数据与 PDF 一律迁到 `server/` 的本地 Node 服务（零依赖，Node ≥18）。
+静态 GitHub Pages 不承载当期数据，数据与 PDF 由 `server/` 的本地 Node 服务提供（零依赖，Node ≥18）。**2026-12-26 起全部付费功能关闭：不收款、不下单、无会员订阅、无下载额度。**
 
-- 启动：`cd server && node server.js`，默认 `http://127.0.0.1:8788`；线上用 `run.cmd` 守护循环（崩溃 5 秒内拉起，堆栈写日志）。
-- 配置：`server/.env`（从 `.env.example` 复制）。真实收款需 `ALIPAY_APP_ID`、应用私钥、支付宝公钥；本地无回调地址时，支付返回页用 `alipay.trade.query` 主动查单确认。
-- 定价：会员 `8.80` 元/30 天（看数据）；报告 `9.90` 元/次（下载 PDF，一次付费一次额度）。
-- 权限：未登录 `401`，未订阅 `402`，指纹不一致 `403`；`/api/data` 只从 `private/` 读取，`public/` 不含任何数据。
-- 管理后台：`/admin`（管理员登录直达）：总览 KPI 与 14 天图表、用户管理（建号/订阅/积分/改密/封禁）、订单人工通过（幂等落账 `markPaid`）、数据快照、审计日志；接口 `/api/admin/*`。
-- 报告：`/api/pdf/ticket` 生成 10 分钟一次性凭证 → `/download/:token` 输出带「账号 + 时间」水印的 PDF。
-- 反爬：浏览器 UA/语言校验、爬虫 UA 黑名单、IP 与账号双限流、设备指纹、注册/登录算术验证码、蜜罐字段、一次性签名下载、`no-store` + `noindex`、`robots.txt` 全禁。
-- 联调：`DEV_GRANT=1` + `DEV_GRANT_KEY` 可用 `/api/dev/grant` 给自己加会员/额度（**公网必须关闭**）。
-- 边界：任何公开网站都无法保证 100% 不可抓；付费用户本身有权查看数据，反爬只能提高成本并留下审计轨迹。
+- 启动：`cd server && node server.js`，默认 `http://127.0.0.1:8788`；线上用 `run.cmd`/计划任务守护循环（崩溃 5 秒内拉起，堆栈写日志）。
+- 免费模式：`FREE_MODE` 默认开启（`FREE_MODE=0` 才恢复旧付费墙，正常不设置）。`/api/config` 返回 `free:true, price:{pdf:0,sub:0}`。
+- 访问：`/api/data` 与 `/api/pdf/ticket` **无需登录、无需付费**，按 IP 限流；`/download/:token` 免费下载带「账号或访客 + 时间」水印的 PDF（一次性凭证 10 分钟有效）。
+- 已关闭：`/api/order`、`/api/order/status`、`/api/alipay/notify`、`/pay/return`、`/pay.html`（302 → `/app.html`）、后台 `/api/admin/orders/approve|close` 均返回 410 或跳转；`public/index.html` 与 `app.html` 展示全免费文案，不再有购买/会员按钮与订单面板。
+- 管理后台：`/admin`（管理员登录）保留：KPI、用户/封禁、数据快照、审计日志；历史订单只读。
+- 反爬与限制：浏览器 UA/语言校验、爬虫 UA 黑名单、IP 限流、一次性签名下载、`no-store` + `noindex`、`robots.txt` 全禁。
+- 本地 Skill 始终免费开源，只负责用自有数据生成预测 PDF，不提供实时数据与 K 线。
 
 ## 交付前自检
 

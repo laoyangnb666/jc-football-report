@@ -20,6 +20,7 @@
 
 | 日期 | 版本 | 更新内容 |
 |---|---|---|
+| 2026-12-26 | **v10.0 全免费** | **关闭全部付费功能，转为全免费软件**：支付、下单、会员订阅、单次报告购买与下载额度全部下线；官网数据中心（当期竞彩/传足数据、伤停核查、复式方案、**线性回溯 K 线**）与 PDF 报告下载**无需登录、无需付费**直接使用；本地 Skill 继续免费开源，仅本地生成预测 PDF。 |
 | 2026-12-18 | **v9.2** | **平局校准**：12-09 轮 18 场出现 7 场平局（38.9%），模型仅给 25%。ρ 默认 −0.10→−0.15，且仅对基准平局 ≥22% 的均衡场放大对角元 ×1.15（强弱悬殊场不加压）；44 场池 1X2 logloss 1.0881→1.0753、Brier 0.6619→0.6530。**方向闸门**：模型与去水方向不一致且差 <4pp 时采信去水。**强热门保护**：去水热门 ≥65% 时禁止推荐平局/冷门侧。报告改为「投注建议 / 数据分析」两分区；联赛特调须过验证闸门；欧赔源切换为球探 1x2d（35 家）+ Crown 全指数（亚盘/大小球）。**Skill 包（SKILL.md / references / scripts）同步至 v9.2**，克隆或本机安装即为最新版。 |
 | 2026-12-18 | **线性回溯** | 会员数据中心新增板块：本期每支球队近 10 场正式比赛的赛前欧赔（12 家核心海外机构），以股票 K 线展示（实体=初盘均值→即时均值，影线=机构间最低~最高，红涨绿跌；可切换主胜/平局/客胜，点击查看逐家初盘与即时赔率）。自动剔除杯赛跨级别（让球 ≥1.5 或热门 ≤1.30）与极端悬殊场（让球 ≥2 或热门 ≤1.15），保留顶级联赛 vs 次级联赛、让球 ≤1 的杯赛。 |
 | 2026-12-07 | **v9.1** | 深色玻璃管理后台 `/admin`：总览 KPI 与图表、用户管理（建号/订阅/积分/改密/封禁）、订单处理（未支付可「通过」）、数据快照、审计日志；管理员登录直达 `/admin`。服务端 `run.cmd` 守护循环（5 秒内拉起）+ 崩溃堆栈日志。 |
@@ -38,15 +39,16 @@
 
 核心立场：**目标是校准，不是预测。** 预测对错不重要，长期概率估准、看清抽水在哪里，才有意义。
 
-## 免费与付费边界
+## 全免费软件（2026-12-26 起）
 
-| | 本地 Skill（GitHub 下载，自备数据与 Agent） | 官网会员数据中心 |
+| | 官网数据中心（免费） | 本地 Skill（免费开源） |
 |---|---|---|
-| 费用 | **免费** | ¥8.80 / 30 天（报告单次 ¥9.90） |
-| 能做什么 | 按本仓库的方法论、脚本与报告模板，用你自己抓到的数据跑模型，生成当期预测 PDF 报告 | 当期全部竞彩与传足概率、伤停核查与纪律层、传足复式/任九方案、**线性回溯 K 线**（各队近 10 场 12 家机构欧赔）、比赛详情图表、水印 PDF 下载 |
-| 不包含 | 不提供实时数据、K 线/线性回溯、传足方案页、管理后台，也不会自动连上官网数据 | — |
+| 费用 | **¥0，永久免费** | **¥0，MIT 开源** |
+| 登录 / 支付 | **无需登录、无需付费**；支付、下单、订阅与单次购买接口已全部关闭 | 本地运行，不需要任何账号 |
+| 能做什么 | 当期全部竞彩与传足概率、伤停核查与纪律层、传足复式/任九方案、**线性回溯 K 线**（各队近 10 场 12 家机构欧赔）、比赛详情图表、免费水印 PDF 下载 | 按本仓库的方法论、脚本与报告模板，用自己抓到的数据跑模型，在本地生成当期预测 PDF 报告 |
+| 不包含 | 管理后台仅管理员登录使用 | 不提供实时数据，也不会自动连上官网数据 |
 
-仓库里的 `server/` 是官网自建付费站的参考源码，**不包含任何当期数据**（`server/private/`、`server/.env` 已被 `.gitignore` 忽略）。K 线、数据中心与后台这些复杂功能只在官网服务端开放；本地部署 Skill 只面向「生成预测 PDF」这一件事。
+仓库里的 `server/` 是全免费官网服务源码（`FREE_MODE` 默认开启，`server/private/` 数据不进仓库），如需恢复旧的付费墙可设 `FREE_MODE=0`；默认对外完全免费。
 
 ## 核心特征
 
@@ -61,8 +63,8 @@
 | **数据可溯源** | 每个进入模型的数字都要能追到源；追不到的不进模型，只进文字并标「待验证」 |
 | **多源交叉校验** | 赔率三源对齐、伤停双源确认、xG 单一口径 |
 | **只沉淀方法** | Skill 本身不含任何具体赔率、场次或结论，那些属于当次报告产出，用完即弃 |
-| **会员数据中心（付费官网）** | `/app.html`：竞彩 37 场逐场概率、传足复式方案、比赛点击展开详情图表、**线性回溯**（本期各队近 10 场 12 家机构欧赔 K 线，剔除悬殊杯赛）；仅官网订阅可见，免费 Skill 不提供 |
-| **管理后台（付费官网）** | `/admin`：KPI 与图表、用户/订阅/积分/封禁、订单人工通过（幂等落账 `markPaid`）、数据快照、审计日志 |
+| **会员数据中心（全免费）** | `/app.html`：竞彩 37 场逐场概率、传足复式方案、比赛点击展开详情图表、**线性回溯**（本期各队近 10 场 12 家机构欧赔 K 线，剔除悬殊杯赛）与 PDF 免费下载；**无需登录、无需付费** |
+| **管理后台（仅管理员）** | `/admin`：KPI 与图表、用户/封禁、数据快照、审计日志；历史订单只读，支付/下单/审批在 `FREE_MODE` 下已关闭 |
 
 ## 快速开始
 
@@ -135,10 +137,10 @@ jc-football-report/
 │   └── report-template.md          # 报告两分区结构与排版 token
 ├── scripts/
 │   └── analyze.js                  # 去水 / Dixon-Coles / 独立强度 / 融合 / 综合预测 / 回测 / v9.2 校准
-├── server/                         # 付费墙服务（Node 零依赖，默认 80 端口）
-│   ├── server.js                   # 登录、订阅、支付、管理接口 /api/admin/*、崩溃守护
+├── server/                         # 全免费官网服务（Node 零依赖，默认 80 端口，FREE_MODE 默认开启）
+│   ├── server.js                   # 免登录数据/报告接口、管理接口 /api/admin/*、崩溃守护；支付接口已关闭
 │   └── public/
-│       ├── app.html                # 会员数据中心（含「线性回溯」面板）
+│       ├── app.html                # 免费数据中心（含「线性回溯」面板与免费报告下载）
 │       └── assets/lineback.js      # 纯 SVG 机构欧赔 K 线
 ├── docs/                           # GitHub Pages 官网（方法论 + 更新日志）
 ├── LICENSE
@@ -251,6 +253,7 @@ jc-football-report/
 
 ### Changelog
 
+- **2026-12-26 · v10.0 — Free for all** — All paid features are disabled: payment, orders, subscriptions, per-report purchase and download credits are removed. The website data centre (current JC/SFC data, injury checks, SFC system plans, **Lineage Backtrack candlestick K-line**, match detail charts) and PDF report download are now **free with no login and no payment**. Local Skill stays free and open source.
 - **2026-12-18 · v9.2** — Draw calibration (ρ −0.10 → −0.15; diagonal cells ×1.15 only when the base draw probability ≥22%, i.e. balanced matches; 44-match pool logloss 1.0881→1.0753, Brier 0.6619→0.6530); direction gate (when model and de-vigged top directions differ and the gap is <4pp, the de-vigged direction is adopted); strong-favourite guard (no draw/underdog recommendation when the de-vigged favourite ≥65%). Two-part report (bets / analysis); league-specific tuning must pass a backtest gate; odds source switched to Titan007 1x2d (35 books) + Crown full index. The Skill package (SKILL.md / references / scripts) is synced to v9.2, so cloning or installing from this repo gives the latest version.
 - **2026-12-18 · Lineage Backtrack (线性回溯)** — Member data centre panel: for every team in the current issue, its last 10 official matches' pre-match odds from 12 core overseas bookmakers, drawn as a stock-style candlestick chart (body = mean opening → mean live; wick = min–max across books; red = odds up, green = odds down). Click a candle to see each bookmaker's opening/live prices. Automatically excludes mismatched cup ties (handicap ≥1.5 or favourite ≤1.30) and extreme mismatches (handicap ≥2 or favourite ≤1.15), while keeping top-flight vs second-tier cup games.
 - **2026-12-07 · v9.1** — Glassmorphism admin console `/admin` (KPI & charts, user/subscription/credit management, manual order approval, data snapshot, audit log; admins land on `/admin` after login); `run.cmd` watchdog loop (restarts within 5s) + crash-stack logging.
