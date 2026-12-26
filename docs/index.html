@@ -160,7 +160,7 @@ section{padding:46px 0}
       <a href="index.html" class="on">首页</a>
       <a href="skill.html">Skill 文档</a>
       <a href="simulator.html">模拟投注</a>
-      <a href="http://8.137.21.61" target="_blank" rel="noopener">数据中心（免费）</a>
+      <a href="app.html">数据中心（免费）</a>
       <a href="https://laoyangnb666.github.io/macau-casino-simulator/" target="_blank" rel="noopener">21 点</a>
       <a href="#backtest">回测</a>
       <a href="#formula">公式</a>
@@ -291,8 +291,8 @@ section{padding:46px 0}
               <div class="mm-point"><b>支付已关闭</b><span>不再下订单、不收款，购买入口已下线</span></div>
             </div>
             <div class="mm-cta">
-              <a class="btn btn-gold" href="http://8.137.21.61/">进入数据中心（免费）</a>
-              <a class="btn btn-line" href="http://8.137.21.61/app.html" target="_blank" rel="noopener">直接看当期数据</a>
+              <a class="btn btn-gold" href="app.html">进入数据中心（免费）</a>
+              <a class="btn btn-line" href="app.html" target="_blank" rel="noopener">直接看当期数据</a>
             </div>
             <div class="mm-foot"><span>¥0 永久</span><span>无需登录</span><span>无需付费</span></div>
           </div>
@@ -306,7 +306,7 @@ section{padding:46px 0}
                 <li>λ、σ、伤停来源、线性回溯 K 线</li>
                 <li>无需登录，打开即看</li>
               </ul>
-              <a class="btn btn-green btn-sm" href="http://8.137.21.61/app.html">立即查看</a>
+              <a class="btn btn-green btn-sm" href="app.html">立即查看</a>
             </div>
             <div class="price-card">
               <div class="pc-tag">PDF report</div>
@@ -316,7 +316,7 @@ section{padding:46px 0}
                 <li>免费下载，无需额度</li>
                 <li>一次性链接，10 分钟内有效</li>
               </ul>
-              <a class="btn btn-ghost btn-sm" href="http://8.137.21.61/app.html">前往下载</a>
+              <a class="btn btn-ghost btn-sm" href="app.html">前往下载</a>
             </div>
           </div>
         </div>
@@ -590,8 +590,8 @@ section{padding:46px 0}
           </tbody>
         </table>
         <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">
-          <a class="btn btn-green" href="http://8.137.21.61/app.html">进入数据中心（免费）</a>
-          <a class="btn btn-ghost" href="http://8.137.21.61/" target="_blank" rel="noopener">前往官网首页</a>
+          <a class="btn btn-green" href="app.html">进入数据中心（免费）</a>
+          <a class="btn btn-ghost" href="index.html">返回网站首页</a>
         </div>
       </div>
     </div>
@@ -665,7 +665,7 @@ section{padding:46px 0}
           <div class="log-item">
             <div class="log-d">2026-12-26 · v10.0 全免费</div>
             <div class="log-t">关闭全部付费功能，转为全免费软件</div>
-            <div class="log-p">所有付费功能已关闭：支付、下单、会员订阅、单次报告购买与下载额度全部下线，官网数据中心（当期竞彩/传足数据、伤停核查、复式方案、<b>线性回溯 K 线</b>与 PDF 报告下载）<b>无需登录、无需付费</b>直接使用；本地 Skill 继续免费开源，仅本地生成预测 PDF。</div>
+            <div class="log-p">所有付费功能已关闭：支付、下单、会员订阅、单次报告购买与下载额度全部下线，官网数据中心（当期竞彩/传足数据、伤停核查、复式方案、<b>线性回溯 K 线</b>与 PDF 报告下载）<b>无需登录、无需付费</b>直接使用；<b>整站已迁回 GitHub Pages 静态托管</b>（数据中心 <code>app.html</code>、当前数据快照与 PDF 随仓库发布），不再依赖阿里云服务器；本地 Skill 继续免费开源，仅本地生成预测 PDF。</div>
           </div>
           <div class="log-item">
             <div class="log-d">2026-12-18 · v9.2</div>
@@ -776,7 +776,7 @@ section{padding:46px 0}
         + '<h3>数据中心已全免费</h3>'
         + '<p>当期竞彩 + 14 场传足的三选概率、λ、σ、伤停核查与线性回溯 K 线，无需登录、无需付费。</p>'
         + '<div class="hl-price"><b>¥0</b><span>永久免费 · 报告也免费</span></div>'
-        + '<a class="btn btn-gold" href="http://8.137.21.61/app.html">进入数据中心</a>'
+        + '<a class="btn btn-gold" href="app.html">进入数据中心</a>'
         + '<div class="hl-foot">免登录 · 支付已关闭 · 一次性下载凭证</div>'
         + '</div>';
     }
@@ -870,8 +870,9 @@ section{padding:46px 0}
 
   render(idx);
 
-  // 本轮在售表
+  // 本轮在售表（首页若未挂表格则跳过）
   const tb = document.querySelector('#fixtureTable tbody');
+  if (tb) {
   tb.innerHTML = M.map(m => {
     const p = m.probs, pv = [p.H, p.D, p.A];
     const bi = pv.indexOf(Math.max(...pv));
@@ -897,6 +898,7 @@ section{padding:46px 0}
       document.getElementById('heroCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   });
+  }
 })();
 </script>
 </body>

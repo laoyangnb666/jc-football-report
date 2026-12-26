@@ -6,6 +6,7 @@ pnpm-lock.yaml
 
 # Generated reports & raw snapshots (belong to a single run, not the skill)
 *.pdf
+!docs/files/*.pdf
 data/
 snapshots/
 output/

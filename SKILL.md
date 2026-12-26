@@ -148,14 +148,11 @@ description: Build institutional-grade China sports lottery football analysis re
 
 ## 全免费官网与数据中心（v10.0，2026-12-26 起）
 
-静态 GitHub Pages 不承载当期数据，数据与 PDF 由 `server/` 的本地 Node 服务提供（零依赖，Node ≥18）。**2026-12-26 起全部付费功能关闭：不收款、不下单、无会员订阅、无下载额度。**
+**付费功能全部关闭：不收款、不下单、无会员订阅、无下载额度。整站现已迁回 GitHub Pages 静态托管**（`docs/index.html` 首页、`docs/app.html` 数据中心、`docs/assets/data.js` 当期快照、`docs/files/` PDF 报告），不再依赖阿里云服务器。
 
-- 启动：`cd server && node server.js`，默认 `http://127.0.0.1:8788`；线上用 `run.cmd`/计划任务守护循环（崩溃 5 秒内拉起，堆栈写日志）。
-- 免费模式：`FREE_MODE` 默认开启（`FREE_MODE=0` 才恢复旧付费墙，正常不设置）。`/api/config` 返回 `free:true, price:{pdf:0,sub:0}`。
-- 访问：`/api/data` 与 `/api/pdf/ticket` **无需登录、无需付费**，按 IP 限流；`/download/:token` 免费下载带「账号或访客 + 时间」水印的 PDF（一次性凭证 10 分钟有效）。
-- 已关闭：`/api/order`、`/api/order/status`、`/api/alipay/notify`、`/pay/return`、`/pay.html`（302 → `/app.html`）、后台 `/api/admin/orders/approve|close` 均返回 410 或跳转；`public/index.html` 与 `app.html` 展示全免费文案，不再有购买/会员按钮与订单面板。
-- 管理后台：`/admin`（管理员登录）保留：KPI、用户/封禁、数据快照、审计日志；历史订单只读。
-- 反爬与限制：浏览器 UA/语言校验、爬虫 UA 黑名单、IP 限流、一次性签名下载、`no-store` + `noindex`、`robots.txt` 全禁。
+- 发布当期数据：把 `server/private/data.js`（`window.JC_DATA={...}`，含 `lineback` 字段）复制到 `docs/assets/data.js`；把当期报告 PDF 复制到 `docs/files/jc-football-report-<date>.pdf` 并更新 `docs/app.html` 下载链接；`docs/app.html` 直接读取 `assets/data.js` 渲染比赛表、比赛详情、传足方案与线性回溯 K 线。
+- 静态资源（随 `docs/assets/`）：`app.js`（工具函数/格式化）、`match-detail.js`（详情弹层与图表）、`lineback.js`（纯 SVG K 线）。页面所有资源用相对路径，适配 GitHub Pages 子路径 `/jc-football-report/`。
+- `server/` 仅保留为可选自托管服务（Node 零依赖；`FREE_MODE` 默认开启，`FREE_MODE=0` 才恢复旧付费墙；`/api/data`、`/api/pdf/ticket` 免登录限流开放，`/api/order`、`/api/alipay/notify`、`/pay*` 返回 410 或跳到 `/app.html`；`/admin` 仅管理员登录）。
 - 本地 Skill 始终免费开源，只负责用自有数据生成预测 PDF，不提供实时数据与 K 线。
 
 ## 交付前自检
