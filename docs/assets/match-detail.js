@@ -14,6 +14,8 @@
   animation:mdIn .22s cubic-bezier(.2,.7,.2,1) both}
 @keyframes mdIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .md-head{display:flex;align-items:flex-start;gap:16px;padding-bottom:14px;border-bottom:1px solid #EAE5D8}
+.md-logo-box{width:46px;height:46px;border-radius:12px;background:#fff;border:1px solid #E4DED0;display:grid;place-items:center;padding:5px;flex:none;margin-top:2px}
+.md-logo-box img{width:100%;height:100%;object-fit:contain;display:block}
 .md-kicker{display:flex;align-items:center;gap:10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
   font-size:10.5px;letter-spacing:.1em;color:#8A8D80;text-transform:uppercase;margin-bottom:6px}
 .md-kicker i{width:4px;height:4px;border-radius:50%;background:#2F7A4F;display:block}
@@ -107,6 +109,17 @@
 .md-notes li{font-size:11.5px;color:#6E7168;line-height:1.7;padding-left:14px;position:relative}
 .md-notes li::before{content:'';position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:#C9C2B2}
 .md-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.md-fcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#EAE5D8;border:1px solid #EAE5D8;border-radius:12px;overflow:hidden;margin-bottom:10px}
+.md-fc{background:#fff;padding:10px 12px}
+.md-fc small{display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#8A8D80;margin-bottom:4px}
+.md-fc b{font-size:15px;color:#16191A;font-weight:600;display:block;line-height:1.25}
+.md-fc b s{text-decoration:none;font-family:ui-monospace,monospace;font-size:12px;color:#2F7A4F;margin-left:4px;font-weight:500}
+.md-fc i{display:block;font-style:normal;font-size:10px;color:#959889;margin-top:2px}
+.md-fc-score{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;color:#575C55}
+.md-fc-score b{font-weight:600;color:#41453F}
+.md-fc-score span{background:#FBFAF6;border:1px solid #EAE5D8;border-radius:8px;padding:3px 8px;font-family:ui-monospace,monospace;font-size:11px}
+.md-fc-score span.cum{background:#EDF3EA;border-color:#CBDEC7;color:#14532D}
+@media(max-width:760px){.md-fcgrid{grid-template-columns:repeat(2,1fr)}}
 .md-chip{font-size:10.5px;padding:3px 9px;border-radius:999px;border:1px solid #DED8C9;background:#FBFAF6;color:#575C55}
 .md-chip b{font-family:ui-monospace,monospace;color:#16191A;font-weight:600}
 .md-chip.warn{border-color:#E8D5AE;background:#FBF5E8;color:#92600A}
@@ -155,6 +168,7 @@
     back.innerHTML = `
       <div class="md-box" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
         <header class="md-head">
+          <span class="md-logo-box"><img id="mdLogo" alt="联赛 logo"></span>
           <div>
             <div class="md-kicker"><i></i><span id="mdNo"></span><span id="mdLg"></span><span id="mdKo"></span></div>
             <h3 id="mdTitle"></h3>
@@ -166,6 +180,7 @@
         </header>
         <div class="md-kpis" id="mdKpis"></div>
         <div class="md-grid">
+          <section class="md-card md-span2" id="mdForecastCard"><h4>综合预测结果</h4><div id="mdForecast"></div></section>
           <section class="md-card md-span2" id="mdSpfCard">
             <h4>胜平负 · 模型 vs 去水</h4>
             <div id="mdSpf"></div>
@@ -222,6 +237,11 @@
     const lp = box.querySelector('#mdLevel');
     lp.textContent = lv;
     lp.className = 'md-pill ' + (/主推/.test(lv) ? 'dark' : /小注/.test(lv) ? '' : /回避/.test(lv) ? 'warn' : 'gray');
+    const logoEl = box.querySelector('#mdLogo');
+    if (logoEl) {
+      logoEl.src = (window.LeagueLogo && window.LeagueLogo.url(m.lg)) || 'assets/logo.png';
+      logoEl.alt = (m.lg || '联赛') + ' logo';
+    }
 
     // KPI
     const k = m.blendK != null ? m.blendK : 0.35;
@@ -235,6 +255,26 @@
     ];
     box.querySelector('#mdKpis').innerHTML = kpi.map(([a, b, c]) =>
       `<div><small>${a}</small><b>${b}${c ? ` <s>${c}</s>` : ''}</b></div>`).join('');
+
+    // 综合预测结果（胜平负 / 总进球 / 大小球 / 双方进球 / 比分分布）
+    const fcCard = box.querySelector('#mdForecastCard');
+    const fcBox = box.querySelector('#mdForecast');
+    if (fcCard && fcBox) {
+      if (f && f.spf) {
+        const tiles = [
+          ['胜平负', esc(f.spf), f.spfP != null ? pct(f.spfP) + '%' : '', f.spfSrc ? '方向来源：' + esc(f.spfSrc) : '模型'],
+          ['总进球', esc(f.goals || '—') + ' 球', f.goalsP != null ? pct(f.goalsP) + '%' : '', f.ou ? esc(f.ou) + ' · ' + pct(f.ouP) + '%' : ''],
+          ['双方进球', esc(f.btts || '—'), f.bttsP != null ? pct(f.bttsP) + '%' : '', ''],
+          ['比分 top-5 累计', f.scoresCum != null ? pct(f.scoresCum) + '%' : '—', '', '只给分布，不给单值'],
+        ];
+        const scs = (f.scores || []).map((x) => `<span>${esc(x.s)} ${pct(x.p)}%</span>`).join('');
+        fcBox.innerHTML = `<div class="md-fcgrid">${tiles.map(([lab, val, s, note]) =>
+          `<div class="md-fc"><small>${lab}</small><b>${val}${s ? `<s>${s}</s>` : ''}</b>${note ? `<i>${note}</i>` : ''}</div>`).join('')}</div>`
+          + `<div class="md-fc-score"><b>比分 top-5：</b>${scs}${f.scoresCum != null ? `<span class="cum">累计 ${pct(f.scoresCum)}%</span>` : ''}</div>`;
+      } else {
+        fcCard.style.display = 'none';
+      }
+    }
 
     // 胜平负
     const spfBox = box.querySelector('#mdSpf');

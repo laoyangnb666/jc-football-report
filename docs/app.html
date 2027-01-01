@@ -59,7 +59,65 @@
   .lb-books-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
   .lb-books{margin-top:0}
   .lb-books thead th{position:sticky;top:0;background:#FBFAF6;z-index:1}
-  @media(max-width:900px){.stat{grid-template-columns:repeat(2,1fr)}}
+  /* ===== 数据中心 · 比赛选项卡布局 ===== */
+  .dash-head{position:relative;margin-bottom:16px}
+  .dash-head h1{font-size:clamp(28px,3.6vw,44px);line-height:1.12;letter-spacing:-.035em;font-weight:500;margin:8px 0 8px}
+  .dash-head h1 .serif{font-family:'Instrument Serif',Georgia,'Songti SC',serif;color:var(--green);letter-spacing:-.02em}
+  .dash-head p{color:var(--muted);font-size:13.2px;line-height:1.75;max-width:780px}
+  .dash-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .dash-meta span{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:11.5px;color:var(--muted)}
+  .dash-meta b{color:var(--ink);font-family:ui-monospace,monospace;font-size:11.5px;font-weight:600}
+  .jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .jump a{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#41453F;font-size:12px;text-decoration:none;transition:all .18s}
+  .jump a:hover{border-color:#BFD4BC;background:#EDF3EA;color:#14532D}
+  .jump a.on{background:var(--green);border-color:var(--green);color:#F3F7F1}
+  #matchPanel,#lbPanel,#sfcPanel,#dlPanel{scroll-margin-top:92px}
+  .mp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .mfilter{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+  .mf-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#41453F;font-family:inherit;font-size:12px;cursor:pointer;transition:all .16s}
+  .mf-btn img{width:21px;height:21px;object-fit:contain;display:block;flex:none}
+  .mf-btn span{font-family:ui-monospace,monospace;font-size:10.5px;color:#959889}
+  .mf-btn:hover{border-color:#BFD4BC;background:#F7FAF6}
+  .mf-btn.on{background:var(--green);border-color:var(--green);color:#F3F7F1}
+  .mf-btn.on span{color:#D9E7D6}
+  .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+  .mcard{appearance:none;text-align:left;font-family:inherit;color:inherit;background:linear-gradient(180deg,#fff,#FCFBF7);border:1px solid var(--line);border-radius:18px;padding:15px 15px 12px;cursor:pointer;display:flex;flex-direction:column;gap:9px;min-height:252px;transition:transform .18s,box-shadow .18s,border-color .18s;position:relative;width:100%}
+  .mcard:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(20,30,25,.10);border-color:#BFD4BC}
+  .mcard:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .mcard-top{display:flex;align-items:center;gap:8px}
+  .mcard-logo{width:40px;height:40px;border-radius:11px;background:#fff;border:1px solid #EAE5D8;display:grid;place-items:center;flex:none;padding:4px;overflow:hidden}
+  .mcard-logo img{width:100%;height:100%;object-fit:contain;display:block}
+  .mcard-lg{min-width:0;line-height:1.25}
+  .mcard-lg b{display:block;font-size:12px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mcard-lg small{display:block;font-size:10.5px;color:#8A8D80;font-family:ui-monospace,monospace;margin-top:2px}
+  .mcard-no{margin-left:auto;font-family:ui-monospace,monospace;font-size:10px;color:#8A6D2B;background:#FBF3E2;border:1px solid #EFE0BE;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:none}
+  .mcard-no.single{color:#14532D;background:#EDF3EA;border-color:#CBDEC7}
+  .mcard-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;margin-top:1px}
+  .mcard-teams .th{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--ink);line-height:1.24;overflow-wrap:anywhere}
+  .mcard-teams .ta{text-align:right}
+  .mcard-teams .vs{font-size:10px;color:#B0B3A6;font-family:ui-monospace,monospace}
+  .mtags{display:flex;flex-wrap:wrap;gap:5px}
+  .mtag{font-size:10.5px;padding:2px 8px;border-radius:999px;background:#F4F1E8;color:#575C55;font-family:ui-monospace,monospace;white-space:nowrap}
+  .mtag.hc{background:#EDF3EA;color:#14532D}
+  .mbar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:#F4F1E8}
+  .mbar i{display:block;height:100%}
+  .mbar .h{background:#14532D}.mbar .d{background:#A9B3A3}.mbar .a{background:#B08A3E}
+  .mprobs{display:flex;justify-content:space-between;gap:6px;font-family:ui-monospace,monospace;font-size:10.5px;color:#6E7168;margin-top:5px}
+  .mprobs b{color:var(--ink);font-weight:600}
+  .mpred{display:flex;flex-wrap:wrap;gap:5px}
+  .mchip{font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid #EAE5D8;background:#FBFAF6;color:#41453F;white-space:nowrap}
+  .mchip.main{border-color:#BFD4BC;background:#EDF3EA;color:#14532D;font-weight:600}
+  .mcard-plan{display:flex;align-items:center;gap:7px;border-top:1px dashed #EAE5D8;padding-top:9px;margin-top:auto;font-size:11.5px;color:#575C55;line-height:1.45}
+  .mlv{flex:none;font-size:10.5px;padding:2px 8px;border-radius:999px;font-weight:600;background:#EFECE3;color:#6E7168;white-space:nowrap}
+  .mlv.ok{background:#DCE8DA;color:#14532D}
+  .mlv.warn{background:#F6ECD9;color:#92600A}
+  .mlv.dark{background:#16191A;color:#F6F3EC}
+  .mcard-plan .ptxt{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .mcard-foot{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:#959889;font-family:ui-monospace,monospace}
+  .mcard-foot .go{color:var(--green);font-family:inherit;font-weight:600;white-space:nowrap}
+  .mempty{grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:16px;background:#fff}
+  @media(max-width:1040px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:680px){.mgrid{grid-template-columns:1fr}.mcard{min-height:0}.dash{padding-top:104px}}
 </style>
 </head>
 <body>
@@ -81,28 +139,38 @@
 </div>
 
 <div class="wrap dash">
-  <div class="topbar">
-    <div class="who">全免费开放 · <b id="whoEmail">访客</b></div>
-    <div class="who" id="whoSub">全部功能免费 · 无需登录</div>
-    <div class="spacer"></div>
-    <a class="btn btn-ghost btn-sm" href="index.html">首页</a>
+  <div class="dash-head">
+    <div class="kicker"><i></i>Data Center · All Free</div>
+    <h1>数据中心：<span class="serif">每一场都是一个选项卡。</span></h1>
+    <p>点击任意比赛卡片，进入该场完整详情：综合预测结果、胜平负 / 让球 / 总进球 / 比分分布、λ 拆解、伤停纪律与购买方案。每张卡片顶部为所属联赛 logo，全部免费、无需登录。</p>
+    <div class="dash-meta">
+      <span>全免费开放 · <b id="whoEmail">访客</b></span>
+      <span>数据快照 <b id="snap">—</b></span>
+      <span>竞彩场次 <b id="nJc">—</b></span>
+      <span>传足期号 <b id="nSfc">—</b></span>
+      <span>抽水/模型 <b id="nModel">—</b></span>
+    </div>
+  </div>
+
+  <div class="jump">
+    <a href="#matchPanel" class="on">比赛选项</a>
+    <a href="#lbPanel">线性回溯 K 线</a>
+    <a href="#sfcPanel">传足方案</a>
+    <a href="#dlPanel">报告下载</a>
   </div>
 
   <div id="content">
-    <div class="stat">
-      <div><small>数据快照</small><b id="snap">—</b></div>
-      <div><small>竞彩场次</small><b id="nJc">—</b></div>
-      <div><small>传足期号</small><b id="nSfc">—</b></div>
-      <div><small>抽水/模型</small><b id="nModel">—</b></div>
-    </div>
-
-    <div class="panel">
-      <h2 id="jcTitle">竞彩 37 场</h2>
-      <p class="desc">概率为模型三选结果，让球盘在「让」列；<b>点击任意一行</b>可展开该场的完整数据与图表。方案为空表示无单关可投。</p>
-      <table class="tbl small" id="jcTable">
-        <thead><tr><th>编号</th><th>对阵</th><th>开赛</th><th>让</th><th>λ</th><th>胜平负</th><th>级别</th><th>方案</th></tr></thead>
-        <tbody></tbody>
-      </table>
+    <div class="panel" id="matchPanel">
+      <div class="mp-head">
+        <div>
+          <h2 id="jcTitle">比赛选项 · 竞彩 37 场</h2>
+          <p class="desc">每场比赛是一张独立的选项卡，卡片上直接显示所属联赛 logo、对阵、模型胜平负概率与预测摘要；<b>点击卡片</b>可打开该场全部数据与图表，详情内可用 ← / → 连续切换场次。</p>
+        </div>
+        <span class="muted" id="filterCount">—</span>
+      </div>
+      <div class="mfilter" id="leagueFilter" role="tablist" aria-label="按联赛筛选"></div>
+      <div class="mgrid" id="matchGrid"></div>
+      <p class="small-note">概率为模型 v9.2 三选结果；卡片中的「预测」取综合预测首选方向，完整比分分布、总进球 8 桶、让球盘与方案见点开后的详情；方案为空表示本场不参与。</p>
     </div>
 
     <div class="panel" id="lbPanel">
@@ -126,7 +194,7 @@
       <p class="small-note">数据来源：球探 1x2d（12 家核心海外机构初盘/即时欧赔）+ 捷报比分近况与比分。K 线仅复盘赛前机构定价变动，不构成投注建议。</p>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="sfcPanel">
       <h2 id="sfcTitle">传足 26187 期</h2>
       <p class="desc" id="sfcDesc">—</p>
       <table class="tbl small" id="sfcTable">
@@ -140,7 +208,7 @@
       <p class="small-note" id="sfcNote">—</p>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="dlPanel">
       <h2>报告下载</h2>
       <p class="desc">全部免费，无需登录、无需付费；直接下载本期完整 PDF 报告（2026-12-18）。</p>
       <div class="row">
@@ -155,14 +223,15 @@
 <div class="toast" id="toast"></div>
 
 <script src="assets/data.js"></script>
+<script src="assets/leagues.js?v=20261226a"></script>
 <script src="assets/app.js"></script>
-<script src="assets/match-detail.js"></script>
+<script src="assets/match-detail.js?v=20261226a"></script>
 <script src="assets/lineback.js"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
   const P = (x) => (x * 100).toFixed(1);
-  let state = { user: null, data: null };
+  let state = { user: null, data: null, list: [], league: '' };
 
   function toast(t) {
     const el = $('toast'); el.textContent = t; el.classList.add('show');
@@ -174,48 +243,125 @@
     const cr = $('credits'); if (cr) cr.textContent = '静态托管 · 直接下载';
   }
 
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+  function logoHtml(lg) {
+    const u = (window.LeagueLogo && LeagueLogo.url(lg)) || 'assets/logo.png';
+    return `<img src="${u}" alt="${esc(lg)} logo" loading="lazy">`;
+  }
+  function verdictClass(v) {
+    if (/观望|回避/.test(v || '')) return 'warn';
+    if (/关注/.test(v || '')) return 'ok';
+    return '';
+  }
+  function cardHtml(m, i) {
+    const p = m.probs || {};
+    const f = m.forecast || {};
+    const vals = [p.H || 0, p.D || 0, p.A || 0];
+    const bi = vals.indexOf(Math.max(vals[0], vals[1], vals[2]));
+    const side = ['主胜', '平局', '客胜'][bi];
+    const fP = f.spfP != null ? f.spfP : vals[bi];
+    const hc = m.hc;
+    const hcTxt = hc == null ? '—' : (hc === 0 ? '平手' : ('主' + (hc > 0 ? '受让 ' : '让 ') + Math.abs(hc) + ' 球'));
+    const plans = (m.plays && m.plays.length)
+      ? m.plays.map((x) => `${x.pickLabel || x.pick || ''}${x.odds ? ' @' + Number(x.odds).toFixed(2) : ''}`).join('；')
+      : '本场不参与';
+    const top = (m.scores && m.scores[0]) ? `${m.scores[0].h}-${m.scores[0].a} ${P(m.scores[0].p)}%` : '—';
+    const btts = f.btts != null ? `${esc(f.btts)} ${f.bttsP != null ? P(f.bttsP) + '%' : ''}` : '—';
+    return `<button type="button" class="mcard" data-i="${i}" aria-label="${esc(m.home)} 对 ${esc(m.away)}，点击查看完整预测">
+      <div class="mcard-top">
+        <span class="mcard-logo">${logoHtml(m.lg)}</span>
+        <span class="mcard-lg"><b>${esc(m.lg)}</b><small>${esc(m.no || '')} · ${esc(String(m.kickoff || '').slice(5, 16))}</small></span>
+        <span class="mcard-no${m.single ? ' single' : ''}">${m.single ? '单关' : '仅串关'}</span>
+      </div>
+      <div class="mcard-teams">
+        <div class="th">${esc(m.home)}</div><div class="vs">VS</div><div class="th ta">${esc(m.away)}</div>
+      </div>
+      <div class="mtags">
+        <span class="mtag hc">${hcTxt}</span>
+        <span class="mtag">λ ${Number(m.lam).toFixed(2)}</span>
+      </div>
+      <div>
+        <div class="mbar"><i class="h" style="width:${vals[0] * 100}%"></i><i class="d" style="width:${vals[1] * 100}%"></i><i class="a" style="width:${vals[2] * 100}%"></i></div>
+        <div class="mprobs"><span>主胜 <b>${P(vals[0])}%</b></span><span>平 <b>${P(vals[1])}%</b></span><span>客胜 <b>${P(vals[2])}%</b></span></div>
+      </div>
+      <div class="mpred">
+        <span class="mchip main">预测 ${esc(f.spf || side)} ${P(fP)}%</span>
+        <span class="mchip">总进球 ${esc(f.goals || '—')} 球 ${f.goalsP != null ? P(f.goalsP) + '%' : ''}</span>
+        <span class="mchip">${esc(f.ou || '—')} ${f.ouP != null ? P(f.ouP) + '%' : ''}</span>
+      </div>
+      <div class="mcard-plan">
+        <span class="mlv ${verdictClass(m.verdictLevel)}">${esc(m.verdictLevel || '—')}</span>
+        <span class="ptxt">${esc(plans)}</span>
+      </div>
+      <div class="mcard-foot">
+        <span>比分 top1 ${top} · 双方进球 ${btts}</span>
+        <span class="go">查看完整信息 →</span>
+      </div>
+    </button>`;
+  }
+
+  function renderLeagueFilter(matches) {
+    const counts = {};
+    matches.forEach((m) => { counts[m.lg] = (counts[m.lg] || 0) + 1; });
+    const leagues = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+    const box = $('leagueFilter');
+    let html = `<button type="button" class="mf-btn on" data-lg="" role="tab" aria-selected="true">全部 <span>${matches.length}</span></button>`;
+    leagues.forEach((lg) => {
+      html += `<button type="button" class="mf-btn" data-lg="${esc(lg)}" role="tab" aria-selected="false">${logoHtml(lg)}${esc(lg)} <span>${counts[lg]}</span></button>`;
+    });
+    box.innerHTML = html;
+  }
+
+  function renderGrid() {
+    const D = state.data;
+    const list = state.league ? D.matches.filter((m) => m.lg === state.league) : D.matches.slice();
+    state.list = list;
+    const cnt = $('filterCount');
+    if (cnt) cnt.textContent = (state.league ? state.league + ' · ' : '全部联赛 · ') + list.length + ' 场';
+    const grid = $('matchGrid');
+    if (!list.length) { grid.innerHTML = '<div class="mempty">该联赛暂无比赛</div>'; return; }
+    grid.innerHTML = list.map(cardHtml).join('');
+  }
+
   function renderData(d) {
     const D = d.data;
+    state.data = D;
     $('snap').textContent = D.snapshot || '—';
     $('nJc').textContent = D.matches.length + ' 场';
     $('nSfc').textContent = D.sfc ? D.sfc.issue + ' 期' : '—';
     $('nModel').textContent = ((D.margin || 0) * 100).toFixed(1) + '% / ' + (D.model || '').slice(0, 12);
-    const jt = $('jcTitle'); if (jt) jt.textContent = '竞彩 ' + D.matches.length + ' 场';
+    const jt = $('jcTitle'); if (jt) jt.textContent = '比赛选项 · 竞彩 ' + D.matches.length + ' 场';
     const stt = $('sfcTitle'); if (stt && D.sfc) stt.textContent = '传足 ' + D.sfc.issue + ' 期';
     // 线性回溯（K 线）
     try { if (window.Lineback && D.lineback) window.Lineback.init(D.lineback); } catch (e) {}
 
-    const tb = $('jcTable').querySelector('tbody');
-    tb.innerHTML = D.matches.map((m, i) => {
-      const p = m.probs, best = Math.max(p.H, p.D, p.A);
-      const plan = (m.plays && m.plays.length)
-        ? m.plays.map((x) => (x.pickLabel || x.pick) + (x.odds ? ' @' + x.odds.toFixed(2) : '')).join('；')
-        : (m.recSummary || '不参与').split('：').pop();
-      return `<tr class="clickable" data-i="${i}" tabindex="0" title="点击查看该场详细数据">
-        <td class="num">${m.no}</td>
-        <td>${m.home} vs ${m.away}<br><span class="muted">${m.lg}</span></td>
-        <td class="num">${String(m.kickoff || '').slice(5, 16)}</td>
-        <td class="num">${m.hc > 0 ? '+' : ''}${m.hc}</td>
-        <td class="num">${Number(m.lam).toFixed(2)}</td>
-        <td class="num">${P(p.H)} / ${P(p.D)} / ${P(p.A)}</td>
-        <td>${m.recLevel || '—'}</td>
-        <td>${plan}</td></tr>`;
-    }).join('');
-
-    tb.onclick = (e) => {
-      const tr = e.target.closest('tr[data-i]');
-      if (!tr || !window.MatchDetail) return;
-      const i = +tr.dataset.i;
-      window.MatchDetail.open(D.matches[i], { list: D.matches, index: i });
-    };
-    tb.onkeydown = (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      const tr = e.target.closest('tr[data-i]');
-      if (!tr || !window.MatchDetail) return;
-      e.preventDefault();
-      const i = +tr.dataset.i;
-      window.MatchDetail.open(D.matches[i], { list: D.matches, index: i });
-    };
+    renderLeagueFilter(D.matches);
+    renderGrid();
+    const filter = $('leagueFilter');
+    if (filter) {
+      filter.onclick = (e) => {
+        const b = e.target.closest('.mf-btn');
+        if (!b) return;
+        state.league = b.dataset.lg || '';
+        filter.querySelectorAll('.mf-btn').forEach((x) => {
+          const on = x === b;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        renderGrid();
+      };
+    }
+    const grid = $('matchGrid');
+    if (grid) {
+      grid.onclick = (e) => {
+        const b = e.target.closest('.mcard');
+        if (!b || !window.MatchDetail) return;
+        const i = +b.dataset.i;
+        window.MatchDetail.open(state.list[i], { list: state.list, index: i });
+      };
+    }
 
     if (!D.sfc) return;
     const S = D.sfc;
