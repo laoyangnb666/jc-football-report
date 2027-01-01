@@ -41,6 +41,8 @@
 
 ## 全免费软件（2026-12-26 起）
 
+> **更新官网数据时**：先 `node scripts/site-status.js on` 并推送（数据中心只显示「正在更新」，不展示具体内容），替换 `docs/assets/data.js` 与 PDF 后再 `node scripts/site-status.js off` 并推送恢复正常。
+
 | | 官网数据中心（免费） | 本地 Skill（免费开源） |
 |---|---|---|
 | 费用 | **¥0，永久免费** | **¥0，MIT 开源** |
@@ -136,15 +138,19 @@ jc-football-report/
 │   ├── data-collection.md          # 数据源清单与采集口径
 │   └── report-template.md          # 报告两分区结构与排版 token
 ├── scripts/
-│   └── analyze.js                  # 去水 / Dixon-Coles / 独立强度 / 融合 / 综合预测 / 回测 / v9.2 校准
+│   ├── analyze.js                  # 去水 / Dixon-Coles / 独立强度 / 融合 / 综合预测 / 回测 / v9.2 校准
+│   └── site-status.js              # 官网数据中心「正在更新」开关：on / off / status
 ├── server/                         # 可选自托管服务（Node 零依赖，FREE_MODE 默认开启）；官网现由 GitHub Pages 静态托管，不再依赖它
 │   ├── server.js                   # 免登录数据/报告接口、管理接口 /api/admin/*、崩溃守护；支付接口已关闭
 │   └── public/
 │       ├── app.html                # 免费数据中心（含「线性回溯」面板与免费报告下载）
 │       └── assets/lineback.js      # 纯 SVG 机构欧赔 K 线
 ├── docs/                           # GitHub Pages 整站（首页 + 数据中心 + Skill 文档 + 模拟投注）
-│   ├── app.html                    # 静态数据中心（读取 assets/data.js，显示线性回溯 K 线与方案）
+│   ├── app.html                    # 静态数据中心（读取 assets/data.js，显示线性回溯 K 线与方案；更新中只显示「正在更新」）
+│   ├── 404.html                    # GitHub Pages 404 页面
 │   ├── assets/data.js              # 当期数据快照（window.JC_DATA）
+│   ├── assets/status.js            # 更新中开关（window.JC_STATUS，由 scripts/site-status.js 写入）
+│   ├── assets/leagues/             # 12 个联赛 logo
 │   ├── assets/lineback.js          # 线性回溯 K 线前端
 │   └── files/*.pdf                 # 当期完整 PDF 报告（免费下载）
 ├── LICENSE

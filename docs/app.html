@@ -118,6 +118,25 @@
   .mempty{grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:16px;background:#fff}
   @media(max-width:1040px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:680px){.mgrid{grid-template-columns:1fr}.mcard{min-height:0}.dash{padding-top:104px}}
+  /* ===== 正在更新 ===== */
+  .upd-screen{display:none;min-height:calc(100vh - 190px);align-items:center;justify-content:center;padding:20px 0 60px}
+  html:not(.site-ready) .dash-head,html:not(.site-ready) .jump,html:not(.site-ready) #content{display:none!important}
+  .site-updating .dash-head,.site-updating .jump,.site-updating #content{display:none!important}
+  .site-updating .upd-screen{display:flex}
+  .upd-card{position:relative;width:100%;max-width:560px;background:linear-gradient(160deg,#fff 0%,#F7FAF6 100%);border:1px solid var(--line);border-radius:28px;padding:44px 38px 34px;text-align:center;box-shadow:0 26px 64px rgba(12,36,23,.10);overflow:hidden}
+  .upd-card::after{content:"";position:absolute;right:-90px;top:-100px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(47,122,79,.14),transparent 68%);pointer-events:none}
+  .upd-spin{position:relative;width:64px;height:64px;margin:0 auto 22px;border-radius:50%;background:conic-gradient(from 0deg,rgba(47,122,79,.08),var(--green));display:grid;place-items:center;animation:updspin 1.15s linear infinite}
+  .upd-spin::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
+  .upd-spin i{position:relative;width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 0 6px rgba(47,122,79,.10)}
+  .upd-card .kicker{justify-content:center;margin-bottom:8px}
+  .upd-card h1{font-size:clamp(34px,5vw,48px);line-height:1.08;letter-spacing:-.04em;font-weight:500;margin:6px 0 14px}
+  .upd-card h1 .serif{font-family:'Instrument Serif',Georgia,'Songti SC',serif;color:var(--green)}
+  .upd-card p{color:var(--muted);font-size:13.8px;line-height:1.8;max-width:430px;margin:0 auto}
+  .upd-note{font-size:11.5px!important;color:#959889!important;margin-top:12px!important;font-family:ui-monospace,monospace}
+  .upd-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .upd-foot{margin-top:20px!important;font-size:11px!important;color:#B0B3A6!important}
+  @keyframes updspin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.upd-spin{animation:none}}
 </style>
 </head>
 <body>
@@ -139,6 +158,21 @@
 </div>
 
 <div class="wrap dash">
+  <div class="upd-screen" id="updateScreen" role="status" aria-live="polite">
+    <div class="upd-card">
+      <div class="upd-spin" aria-hidden="true"><i></i></div>
+      <div class="kicker"><i></i>Data Center · Updating</div>
+      <h1>正在<span class="serif">更新</span></h1>
+      <p id="updMsg">数据中心正在更新新一期比赛资料，暂时不展示具体内容，请稍后再来。</p>
+      <p class="upd-note" id="updNote">更新完成后本页会自动恢复正常显示。</p>
+      <div class="upd-actions">
+        <button type="button" class="btn btn-green" id="updReload">刷新页面</button>
+        <a class="btn btn-ghost" href="index.html">返回首页</a>
+      </div>
+      <p class="upd-foot">更新期间不显示任何比赛数据与预测内容。</p>
+    </div>
+  </div>
+
   <div class="dash-head">
     <div class="kicker"><i></i>Data Center · All Free</div>
     <h1>数据中心：<span class="serif">每一场都是一个选项卡。</span></h1>
@@ -222,7 +256,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="assets/data.js"></script>
 <script src="assets/leagues.js?v=20261226a"></script>
 <script src="assets/app.js"></script>
 <script src="assets/match-detail.js?v=20261226a"></script>
@@ -388,14 +421,51 @@
     $('sfcNote').textContent = `选号 3=主胜 / 1=平 / 0=客胜；注数 = 每场选择数乘积，每注 2 元。任九单选 ${S.ren9.picks.map((i) => i + 1).join('、')} 场，全中 ${(S.ren9.p9 * 100).toFixed(4)}%。`;
   }
 
+  function showUpdating(st) {
+    const s = st || {};
+    document.documentElement.classList.remove('site-ready');
+    document.documentElement.classList.add('site-updating');
+    document.title = '正在更新 · 数据中心 · jc-football-report';
+    const msg = $('updMsg');
+    if (msg && s.message) msg.textContent = s.message;
+    const note = $('updNote');
+    if (note) {
+      const t = s.startedAt || s.updatedAt || '';
+      note.textContent = (t ? '开始时间：' + t + ' · ' : '') + '更新完成后本页会自动恢复正常显示。';
+    }
+  }
+
+  function loadStatus() {
+    return fetch('assets/status.js?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((txt) => {
+        const m = txt.match(/window\.JC_STATUS\s*=\s*(\{[\s\S]*?\})\s*;?/);
+        return m ? JSON.parse(m[1]) : {};
+      })
+      .catch(() => ({}));
+  }
+
   function boot() {
     renderGuest();
-    if (window.JC_DATA && window.JC_DATA.matches && window.JC_DATA.matches.length) {
-      $('content').hidden = false;
-      renderData({ data: window.JC_DATA });
-    } else {
-      toast('数据尚未发布');
-    }
+    const rb = $('updReload'); if (rb) rb.addEventListener('click', () => location.reload());
+    loadStatus().then((st) => {
+      if (st && st.updating) { showUpdating(st); return; }
+      const s = document.createElement('script');
+      s.src = 'assets/data.js?t=' + Date.now();
+      s.onload = function () {
+        if (window.JC_DATA && window.JC_DATA.matches && window.JC_DATA.matches.length) {
+          document.documentElement.classList.add('site-ready');
+          $('content').hidden = false;
+          renderData({ data: window.JC_DATA });
+        } else {
+          showUpdating({ message: '数据中心正在更新新一期比赛资料，暂时不展示具体内容，请稍后再来。' });
+        }
+      };
+      s.onerror = function () {
+        showUpdating({ message: '数据中心正在更新新一期比赛资料，暂时不展示具体内容，请稍后再来。' });
+      };
+      document.body.appendChild(s);
+    });
   }
   boot();
 })();

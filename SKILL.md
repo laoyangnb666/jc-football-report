@@ -151,6 +151,8 @@ description: Build institutional-grade China sports lottery football analysis re
 **付费功能全部关闭：不收款、不下单、无会员订阅、无下载额度。整站现已迁回 GitHub Pages 静态托管**（`docs/index.html` 首页、`docs/app.html` 数据中心、`docs/assets/data.js` 当期快照、`docs/files/` PDF 报告），不再依赖阿里云服务器。
 
 - 发布当期数据：把 `server/private/data.js`（`window.JC_DATA={...}`，含 `lineback` 字段）复制到 `docs/assets/data.js`；把当期报告 PDF 复制到 `docs/files/jc-football-report-<date>.pdf` 并更新 `docs/app.html` 下载链接；`docs/app.html` 直接读取 `assets/data.js` 渲染比赛表、比赛详情、传足方案与线性回溯 K 线。
+- **更新中状态（必须遵守）**：每次上传/更新比赛资料前，先运行 `node scripts/site-status.js on "自定义提示"`（写入 `docs/assets/status.js` 的 `window.JC_STATUS.updating=true`）并推送，此时数据中心整页只显示「正在更新」、不加载也不展示任何具体内容；替换完 `docs/assets/data.js`、PDF 等文件后运行 `node scripts/site-status.js off` 并推送恢复正常。`app.html` 在更新中不加载 `data.js`，加载失败也会进入更新中状态。
+- 404 页面：`docs/404.html`（GitHub Pages 自动使用；用 `<base href="/jc-football-report/">` 适配子路径）；`scripts/site-status.js` 为零依赖开关脚本。
 - 静态资源（随 `docs/assets/`）：`app.js`（工具函数/格式化）、`match-detail.js`（详情弹层与图表）、`lineback.js`（纯 SVG K 线）。页面所有资源用相对路径，适配 GitHub Pages 子路径 `/jc-football-report/`。
 - `server/` 仅保留为可选自托管服务（Node 零依赖；`FREE_MODE` 默认开启，`FREE_MODE=0` 才恢复旧付费墙；`/api/data`、`/api/pdf/ticket` 免登录限流开放，`/api/order`、`/api/alipay/notify`、`/pay*` 返回 410 或跳到 `/app.html`；`/admin` 仅管理员登录）。
 - 本地 Skill 始终免费开源，只负责用自有数据生成预测 PDF，不提供实时数据与 K 线。
