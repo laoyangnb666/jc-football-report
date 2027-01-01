@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>jc-football-report · 把盘口还原成概率</title>
-<meta name="description" content="一个把中国竞彩足球盘口还原成概率、用独立强度模型给出自身概率、并以逐场回测校准的开源分析体系。">
-<meta property="og:title" content="jc-football-report · 把盘口还原成概率">
-<meta property="og:description" content="去水定价 · 独立强度模型 · 逐场回测校准 · 完整购买方案">
+<meta name="description" content="V14 竞彩足球开源分析体系：纯数字层 + 非数字情报层（社媒/裁判/踢法/体能伤病/战意/负面新闻/联盟针对），数字与信息各三路独立预测再动态融合，输出 5 页简洁最终预测 PDF、参与度 1–100、假球嫌疑评分 1–100 与每场要不要购买小框。">
+<meta property="og:title" content="jc-football-report · V14 六路独立预测 + 动态融合">
+<meta property="og:description" content="数字层 + 非数字情报层 · 六路独立预测 · 动态融合 · 参与度与假球嫌疑双评分 · 5 页简洁最终预测 PDF · 中英双语">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -182,14 +182,13 @@ html[lang="en"] .wf-fig .wf-en{display:block}
           <div class="kicker"><i></i>V14 · China Sports Lottery · Institutional Pricing</div>
           <h1>把盘口还原成概率。<span class="serif">再让概率说话。</span></h1>
           <p class="lead" data-i18n="idx.lead">
-            一个面向中国竞彩足球的开源分析体系。去水还原市场真实概率，用主客分离的得失球建立与盘口独立的强度模型，
-            再把两者与公众资金流三方对照，逐场给出可复算的预测与完整购买方案。
+            V14 把两类数据合成一套可复算的体系：纯数字层（33–35 家欧赔、Crown 亚盘/大小球、主客统计、裁判红黄牌、休息与伤停数字、竞彩官方）+ 非数字情报层（社媒/发布会兴奋度、裁判地区与家庭背景、踢法对位、体能与伤病复发/位置影响、战意与赛前形势、赛事重视度、负面新闻、是否被联盟针对、假球信号）。数字场景 3 路 × 信息场景 3 路独立预测后动态融合，逐场输出最终预测、参与度 1–100、假球嫌疑 1–100 与「要不要购买」小框。
           </p>
           <div class="cta-row">
             <a class="btn btn-green" href="simulator.html">打开模拟投注</a>
             <a class="btn btn-ghost" href="skill.html">阅读 Skill 文档</a>
           </div>
-          <div class="cta-note" data-i18n="idx.ctaNote">62 场实盘回测样本（四轮） · 全部数字可依 <span class="mono">scripts/analyze.js</span> 复算</div>
+          <div class="cta-note" data-i18n="idx.ctaNote">V14 六路 · 2027-01-02 首跑 34 场：12 要买（仅串关腿）/ 22 不买 · 全部数字与情报缺口可依 <span class="mono">scripts/analyze.js</span> 与六路 JSON 复算</div>
         </div>
 
         <div class="stage">
@@ -232,10 +231,10 @@ html[lang="en"] .wf-fig .wf-en{display:block}
   <section style="padding-top:26px">
     <div class="wrap">
       <div class="stats rv">
-        <div class="stat"><b>62</b><span>实盘回测样本（四轮）</span><em>Matches</em></div>
-        <div class="stat"><b>57.5%</b><span>模型方向命中（23/40，二~四轮）</span><em>Model hit</em></div>
-        <div class="stat"><b>5 / 5</b><span>判定层「关注」全部兑现</span><em>Verdict</em></div>
-        <div class="stat"><b>73.9%</b><span>超短赔区兑现（17/23，已降级小注）</span><em>Short odds</em></div>
+        <div class="stat"><b data-i18n="idx.st1b">6 路</b><span data-i18n="idx.st1">独立预测：数字 3 路 + 信息 3 路</span><em>Independent</em></div>
+        <div class="stat"><b>1–100</b><span data-i18n="idx.st2">参与度 + 假球嫌疑评分</span><em>Scores</em></div>
+        <div class="stat"><b data-i18n="idx.st3b">34 场</b><span data-i18n="idx.st3">2027-01-02 首跑：12 要买 / 22 不买</span><em>First run</em></div>
+        <div class="stat"><b data-i18n="idx.st4b">5 页</b><span data-i18n="idx.st4">简洁最终预测 PDF · 每场「要买/不买/停售」小框</span><em>Final report</em></div>
       </div>
     </div>
   </section>
@@ -260,28 +259,28 @@ html[lang="en"] .wf-fig .wf-en{display:block}
   <section id="why">
     <div class="wrap">
       <div class="rv">
-        <div class="kicker"><i></i>为什么不是又一个预测工具</div>
-        <h2 class="sec-title" data-i18n="idx.whyTitle">目标不是猜对结果，<br>而是把概率估准。</h2>
-        <p class="sec-sub" data-i18n="idx.whySub">博彩机构不关心谁会赢，只关心概率定得准不准、风险怎么对冲。这套体系按同一套逻辑搭起来：去水、独立建模、逐场回测。</p>
+        <div class="kicker"><i></i><span data-i18n="idx.whyKicker">V14 为什么不是又一个预测工具</span></div>
+        <h2 class="sec-title" data-i18n="idx.whyTitle">不只读盘口，<br>把情报、六路与纪律一起<em>定价</em>。</h2>
+        <p class="sec-sub" data-i18n="idx.whySub">传统工具只看赔率或只看状态。V14 同时建立纯数字层与赛前非数字情报层，用 6 路互不参考的独立预测和逐场动态权重，把「盘口、伤停、社媒、裁判、踢法、体能、战意、负面新闻、假球风险」放进同一套可复算流程。</p>
       </div>
       <div class="cards">
         <div class="card rv">
-          <div class="num">01 / DE-VIG</div>
-          <h3 data-i18n="idx.c1h">先去水，再谈价值</h3>
-          <p data-i18n="idx.c1p">竞彩胜平负与让球盘 margin 稳定在 13.8%–14.0%，返还率约 86%。任何概率比较都必须先剔除这层抽水，否则会把抽水误读成边际。</p>
-          <div class="foot" data-i18n="idx.c1foot">P(i) = (1/odds_i) / Σ(1/odds_j)</div>
+          <div class="num">01 / TWO DATA LAYERS</div>
+          <h3 data-i18n="idx.c1h">数字 + 非数字双层情报</h3>
+          <p data-i18n="idx.c1p">数字层：33–35 家欧赔、Crown 亚盘/大小球、主客统计、裁判红黄牌、休息与伤停数字；非数字层：社媒与发布会兴奋度、裁判地区/家庭背景、踢法对位、体能与伤病复发/位置影响、赛事地位与赛前形势、赛事重视度、负面新闻、是否被联盟针对、假球信号——每项附证据 URL 与 gaps。</p>
+          <div class="foot" data-i18n="idx.c1foot">数字优先 · 浏览器打开直播吧/懂球帝 · 搜不到才搜索</div>
         </div>
         <div class="card rv">
-          <div class="num">02 / OWN MODEL</div>
-          <h3 data-i18n="idx.c2h">模型不能只读盘口</h3>
-          <p data-i18n="idx.c2p">用总进球赔率反解胜平负，本质是复述盘口——偏差恒小于 3pp。本体系改用主客分离的得失球建立独立强度模型，再与市场按 k=0.35 融合。</p>
-          <div class="foot" data-i18n="idx.c2foot">λ = (1−k)·λ市场 + k·λ独立</div>
+          <div class="num">02 / SIX ROUTES + DYNAMIC</div>
+          <h3 data-i18n="idx.c2h">六路独立预测，动态融合</h3>
+          <p data-i18n="idx.c2p">数字场景 3 路（本地算法 predictMatch / DeepSeek V4.1 flash 1214 数字版 / TRAE 本地数字版）× 信息场景 3 路（infoLayer 公式 / DeepSeek 信息版 / TRAE 本地信息版），输入严格隔离；层内按置信度合成，层间 w_info 由信息一致性与情报可靠度逐场计算（8%–48%），不再固定 62/38。</p>
+          <div class="foot" data-i18n="idx.c2foot">w_info = 信息一致性×可靠度 ÷ (数字一致性×1.45 + …)</div>
         </div>
         <div class="card rv">
-          <div class="num">03 / BACKTEST</div>
-          <h3 data-i18n="idx.c3h">回测先于结论</h3>
-          <p data-i18n="idx.c3p">每轮先给上一轮打分，把「实际命中率」与「盘口隐含概率」对照，再用结果改规则。冷端价值、人气缺口都在回测里被证伪并删除。</p>
-          <div class="foot" data-i18n="idx.c3foot">实际兑现 vs 盘口隐含</div>
+          <div class="num">03 / DISCIPLINE &amp; DELIVERY</div>
+          <h3 data-i18n="idx.c3h">参与度、假球评分与购买小框</h3>
+          <p data-i18n="idx.c3p">逐场给参与度 1–100，&gt;30 必须写购买策略；假球嫌疑 1–100（先学习已确认案例，再评单一机构异常/整体变盘/锐利庄背离/清理后的异常新闻，≥40 扣分、≥60 禁投）；最终只交付 5 页简洁预测 PDF，每场小框写「要买（仅串关腿）/不买/停售」。</p>
+          <div class="foot" data-i18n="idx.c3foot">参与度 1–100 · 假球评分 1–100 · 5 页最终预测</div>
         </div>
       </div>
     </div>
@@ -291,25 +290,25 @@ html[lang="en"] .wf-fig .wf-en{display:block}
   <section id="fixtures" style="padding-top:20px">
     <div class="wrap" data-i18n="idx.fixtures">
       <div class="rv">
-        <div class="kicker"><i></i>数据中心 · 全免费</div>
-        <h2 class="sec-title">付费功能已全部关闭，<span class="serif">所有数据免费看。</span></h2>
-        <p class="sec-sub">2026-12-26 起本站转为全免费软件：当期全部竞彩与 14 场传足的概率、λ、σ、伤停核查与复式方案，以及每队近 10 场机构欧赔的「线性回溯」K 线，<b>无需登录、无需付费</b>，打开即看；PDF 报告同样免费下载。</p>
+        <div class="kicker"><i></i>数据中心 · 全免费 · V14</div>
+        <h2 class="sec-title">V14 全部信息与最终预测，<span class="serif">免费开放。</span></h2>
+        <p class="sec-sub">自 2026-12-26 起全免费：数据中心保留当期竞彩/传足快照与线性回溯 K 线；最新 <b>V14 最终预测</b>以 5 页简洁 PDF 发布——包含纯数字层 + 非数字情报层（社媒/裁判/踢法/体能伤病/战意/负面/联盟针对）、六路独立预测摘要、动态信息权重、参与度 1–100、假球嫌疑 1–100 与每场「要买（仅串关腿）/不买/停售」小框；<b>无需登录、无需付费</b>。</p>
 
         <div class="member-grid">
           <div class="member-main">
-            <div class="mm-badge"><i></i>Free access</div>
+            <div class="mm-badge"><i></i>Free access · V14</div>
             <h2>直接打开，<em>全部免费</em>。</h2>
-            <p>竞彩与传足共用同一套概率。数据中心会给出每场三选概率、λ 与 σ、比分分布、伤停来源与纪律层风险；传足另附 14 场复式覆盖表与任九方案；<b>线性回溯</b>可查本期每支球队近 10 场赛前 12 家机构欧赔 K 线（红涨绿跌、可点开逐家报价）。</p>
+            <p>V14 把“先数字、后非数字、全部落盘再预测”写进流程：33–35 家欧赔、Crown 亚盘/大小球、主客统计、裁判红黄牌、休息/伤停数字全部可追溯；情报层覆盖社媒兴奋度、裁判地区与家庭背景、踢法对位、体能与伤病复发、赛事地位与赛前形势、赛事重视度、负面新闻、是否被联盟针对与假球信号。最终只交付结论：每场一行预测 + 购买小框。</p>
             <div class="mm-points">
-              <div class="mm-point"><b>全免费</b><span>数据、K 线、传足方案与 PDF 报告一律免费</span></div>
-              <div class="mm-point"><b>免登录</b><span>无需注册账号，打开数据中心即可查看</span></div>
-              <div class="mm-point"><b>支付已关闭</b><span>不再下订单、不收款，购买入口已下线</span></div>
+              <div class="mm-point"><b>六路 + 动态融合</b><span>数字 3 路 × 信息 3 路独立预测；w_info 8%–48% 逐场计算</span></div>
+              <div class="mm-point"><b>双评分与可追溯</b><span>参与度 1–100（&gt;30 必写策略）、假球嫌疑 1–100、证据 URL 与 gaps</span></div>
+              <div class="mm-point"><b>购买纪律</b><span>单关关闭仅串关腿；已开赛/官网隐藏强制「停售不买」</span></div>
             </div>
             <div class="mm-cta">
               <a class="btn btn-gold" href="app.html">进入数据中心（免费）</a>
-              <a class="btn btn-line" href="app.html" target="_blank" rel="noopener">直接看当期数据</a>
+              <a class="btn btn-line" href="algorithm.html">查看 V14 算法</a>
             </div>
-            <div class="mm-foot"><span>¥0 永久</span><span>无需登录</span><span>无需付费</span></div>
+            <div class="mm-foot"><span>¥0 永久</span><span>无需登录</span><span>中英双语</span></div>
           </div>
 
           <div class="member-side">
@@ -317,19 +316,19 @@ html[lang="en"] .wf-fig .wf-en{display:block}
               <div class="pc-tag">Data center</div>
               <div class="pc-num">¥0 <small>/ 永久</small></div>
               <ul class="pc-list">
-                <li>当期全部竞彩与传足数据</li>
-                <li>λ、σ、伤停来源、线性回溯 K 线</li>
-                <li>无需登录，打开即看</li>
+                <li>当期竞彩/传足快照与 λ、σ、伤停来源</li>
+                <li>线性回溯 K 线 + 最新 V14 最终预测 PDF</li>
+                <li>六路摘要、双评分、证据/缺口全免费</li>
               </ul>
               <a class="btn btn-green btn-sm" href="app.html">立即查看</a>
             </div>
             <div class="price-card">
-              <div class="pc-tag">PDF report</div>
+              <div class="pc-tag">V14 PDF report</div>
               <div class="pc-num">¥0 <small>/ 永久</small></div>
               <ul class="pc-list">
-                <li>完整 PDF 报告</li>
-                <li>免费下载，无需额度</li>
-                <li>一次性链接，10 分钟内有效</li>
+                <li>5 页简洁最终预测（34 场全量）</li>
+                <li>参与度 · 假球评分 · 要买/不买/停售小框</li>
+                <li>数据卫生、Chrome 核对与串关警告</li>
               </ul>
               <a class="btn btn-ghost btn-sm" href="app.html">前往下载</a>
             </div>
@@ -341,27 +340,27 @@ html[lang="en"] .wf-fig .wf-en{display:block}
 
   <!-- SOURCES -->
   <section id="sources">
-    <div class="wrap">
+    <div class="wrap" data-i18n="idx.sources">
       <div class="rv">
-        <div class="kicker"><i></i>数据源</div>
-        <h2 class="sec-title" data-i18n="idx.srcTitle">四层源，<br>每条数字能追回原页。</h2>
-        <p class="sec-sub" data-i18n="idx.srcSub">同一字段多源冲突时，按「官方 &gt; 交易所成交 &gt; 锐利庄 &gt; 聚合均价 &gt; 媒体」取舍，并在报告里写明采用哪一源。</p>
+        <div class="kicker"><i></i>V14 数据源与情报源</div>
+        <h2 class="sec-title" data-i18n="idx.srcTitle">两类数据、数十个源，<br>每条数字与情报能追回原页。</h2>
+        <p class="sec-sub" data-i18n="idx.srcSub">同一字段多源冲突时，按「官方 &gt; 交易所成交 &gt; 锐利庄 &gt; 聚合均价 &gt; 媒体」取舍；非数字情报必须用 Chrome 打开直播吧/懂球帝逐场抓取，拿不到才联网搜索，并保留 evidence URL 与 gaps。</p>
       </div>
       <div class="chips rv">
-        <span class="chip a"><b>A</b>竞彩官网 · 全场次与全部玩法赔率、支持率、官方去水概率</span>
-        <span class="chip a"><b>A</b>竞彩官网 · 官方伤停停赛一览、近 5 次交锋</span>
-        <span class="chip a"><b>B</b>捷报 · 18 家初盘与即时亚盘 / 水位 / 大小球</span>
-        <span class="chip a"><b>B</b>捷报 · 主客分离得失球、联赛盘路、天气场地</span>
-        <span class="chip"><b>C</b>直播吧 · 伤停、首发、赛程、动机线索</span>
-        <span class="chip"><b>D</b>联网搜索 · 官方公告、换帅、预计首发</span>
-        <span class="chip"><b>+</b>球探 zq.titan007.com · 盘路与标准盘对照</span>
-        <span class="chip"><b>+</b>500 彩票网 · 赔率二次校验</span>
-        <span class="chip"><b>+</b>OddsPortal / Oddspedia · 跨庄变价方向</span>
-        <span class="chip"><b>+</b>Betfair / Smarkets · 真实成交</span>
-        <span class="chip"><b>+</b>FBref / Understat · xG / xGA</span>
-        <span class="chip"><b>+</b>Sofascore / FotMob · 首发</span>
-        <span class="chip"><b>+</b>Transfermarkt · 伤停与身价</span>
-        <span class="chip"><b>+</b>中国天气网 · 开赛地天气</span>
+        <span class="chip a"><b>A</b>竞彩官网 · 全场次/全部玩法/单关/赔率/支持率 + Chrome 核对停售</span>
+        <span class="chip a"><b>B</b>球探 1x2d · 33–35 家初盘/即时欧赔（原始数百家待扩）</span>
+        <span class="chip a"><b>B</b>捷报 Crown 全指数 · 亚盘让球/水位/大小球</span>
+        <span class="chip a"><b>B</b>捷报 analysisJs · 主客分离得失球/休息天数 + 裁判页红黄牌</span>
+        <span class="chip"><b>C</b>直播吧 · 浏览器抓取：社媒/发布会/伤停/首发/赛程</span>
+        <span class="chip"><b>C</b>懂球帝 · 浏览器抓取：伤停/首发/战术前瞻/发布会</span>
+        <span class="chip"><b>C</b>Chrome MCP · 竞彩官网/捷报官网直接核对（停售与 Crown 抽检）</span>
+        <span class="chip"><b>D</b>联网搜索 · 官方公告/换帅/预计首发（页面拿不到时兜底）</span>
+        <span class="chip"><b>+</b>DeepSeek V4.1 flash 1214 · qianfan CLI + arkcli Agent Plan 双通道</span>
+        <span class="chip"><b>+</b>TRAE 本地数字版 + 本地信息版 · 独立加权规则</span>
+        <span class="chip"><b>+</b>情报字段：社媒/裁判背景/踢法/体能伤病/战意/负面/联盟针对</span>
+        <span class="chip"><b>+</b>假球评分：已确认案例学习 + 逐家变盘/离散/锐利庄/异常新闻</span>
+        <span class="chip"><b>+</b>Betfair / OddsPortal · 真实成交与跨庄变价（扩展）</span>
+        <span class="chip"><b>+</b>FBref / Understat / FotMob / Transfermarkt / 天气（扩展）</span>
       </div>
     </div>
   </section>
@@ -416,8 +415,8 @@ html[lang="en"] .wf-fig .wf-en{display:block}
     <div class="wrap">
       <div class="band rv">
         <div>
-          <h3 data-i18n="idx.bandH">把这套方法，<span class="serif">变成你自己的模型。</span></h3>
-          <p data-i18n="idx.bandP">克隆仓库、装进 skills 目录，跑一行 <span class="mono">node scripts/analyze.js</span> 就能看到完整输出。不依赖任何付费数据。</p>
+          <h3 data-i18n="idx.bandH">把这套 V14 方法，<span class="serif">变成你自己的模型。</span></h3>
+          <p data-i18n="idx.bandP">克隆仓库、装进 skills 目录：V14 完整包含 20 条铁律、数据采集口径（33–35 家欧赔 + Crown + 主客统计 + 裁判 + 直播吧/懂球帝情报）、六路提示词与 qianfan/arkcli 命令、动态融合公式、假球评分与 5 页报告验收；跑 <span class="mono">node scripts/analyze.js</span> 可复算全部数字。</p>
         </div>
         <div class="cta-row">
           <a class="btn btn-dark" href="https://github.com/laoyangnb666/jc-football-report" target="_blank" rel="noopener">查看仓库</a>
@@ -431,30 +430,28 @@ html[lang="en"] .wf-fig .wf-en{display:block}
   <section id="access">
     <div class="wrap" data-i18n="idx.access">
       <div class="rv">
-        <div class="kicker"><i></i>全免费对照</div>
+        <div class="kicker"><i></i>全免费对照 · V14</div>
         <h2 class="sec-title">没有付费档位，<br><span class="serif">全部一视同仁。</span></h2>
-        <p class="sec-sub">2026-12-26 起付费功能全部关闭：官网数据中心与本地 Skill 都免费。无需登录、无需订阅、没有下载额度。</p>
+        <p class="sec-sub">2026-12-26 起付费功能全部关闭：V14 六路最终预测、算法页、非数字情报层文档与本地 Skill 都免费。无需登录、无需订阅、没有下载额度。</p>
         <div class="rv" style="margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--green);background:#F4F6F2;border-radius:10px;font-size:13.5px;line-height:1.8;color:#41453F">
-          <b>付费功能已全部关闭。</b>支付、下单、会员订阅与单份报告购买入口均已下线，官网数据中心对所有人免费开放：当期竞彩/传足概率、伤停核查、传足复式方案、<b>线性回溯 K 线</b>与 PDF 报告下载都不再收费；GitHub 上的本地 Skill 同样免费。
+          <b>付费功能已全部关闭。</b>支付、下单、会员订阅与单份报告购买入口均已下线；官网数据中心与最新 V14 最终预测 PDF 对所有人开放：纯数字层 + 非数字情报层（社媒/裁判/踢法/体能/战意/负面/联盟针对）、六路独立预测、动态权重、参与度 1–100、假球评分 1–100、每场要不要购买小框、证据 URL 与 gaps 全部免费查看；GitHub 上的本地 Skill 同样免费开源。
         </div>
         <table class="cmp rv">
-          <thead>
-            <tr><th>项目</th><th>官网数据中心（免费）</th><th>本地 Skill（免费开源）</th></tr>
-          </thead>
+          <thead><tr><th>项目</th><th>官网 / 文档（免费）</th><th>本地 Skill（免费开源）</th></tr></thead>
           <tbody>
             <tr><td class="feat">费用<small>无会员、无订阅、无单次购买</small></td><td class="yes">¥0 永久免费</td><td class="yes">¥0 开源免费</td></tr>
             <tr><td class="feat">登录要求<small>直接打开即可查看</small></td><td class="yes">无需登录</td><td class="yes">本地运行</td></tr>
-            <tr><td class="feat">当期竞彩数据<small>三选概率、λ、σ、比分分布、比赛详情图表</small></td><td class="yes">完整查看</td><td class="no">需自备数据</td></tr>
-            <tr><td class="feat">传足复式方案<small>14 场选号、覆盖概率、任九</small></td><td class="yes">完整查看</td><td class="no">需自备数据</td></tr>
-            <tr><td class="feat">线性回溯<small>本期各队近 10 场 12 家机构赛前欧赔 K 线</small></td><td class="yes">完整查看</td><td class="no">需自备数据</td></tr>
-            <tr><td class="feat">伤停来源与纪律层<small>逐场可点回的新闻链接</small></td><td class="yes">完整查看</td><td class="no">需自备数据</td></tr>
-            <tr><td class="feat">PDF 完整报告<small>点击即可生成下载凭证，带访客/账号与时间水印</small></td><td class="yes">免费下载</td><td class="yes">本地生成 PDF</td></tr>
+            <tr><td class="feat">V14 六路最终预测<small>5 页 PDF · 参与度 1–100 · 假球 1–100 · 买不买小框</small></td><td class="yes">免费查看 / 下载</td><td class="yes">本地运行（DeepSeek 需 qianfan/arkcli Key）</td></tr>
+            <tr><td class="feat">非数字情报层<small>社媒/裁判背景/踢法/体能伤病/战意/负面/联盟针对 + evidence/gaps</small></td><td class="yes">报告与文档披露</td><td class="yes">Skill 全量支持</td></tr>
+            <tr><td class="feat">线性回溯 K 线<small>近 10 场 12 家机构赛前欧赔</small></td><td class="yes">完整查看</td><td class="no">需自备数据</td></tr>
+            <tr><td class="feat">数据中心快照<small>λ、σ、伤停来源、传足复式（历史快照）</small></td><td class="yes">完整查看</td><td class="no">需自备数据</td></tr>
+            <tr><td class="feat">PDF 完整报告<small>V14 5 页简洁版 / 旧两分区兼容版</small></td><td class="yes">免费下载</td><td class="yes">本地生成 PDF</td></tr>
             <tr><td class="feat">管理后台<small>仅供运营者登录管理</small></td><td class="yes">仅管理员</td><td class="no">不含</td></tr>
           </tbody>
         </table>
         <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">
           <a class="btn btn-green" href="app.html">进入数据中心（免费）</a>
-          <a class="btn btn-ghost" href="index.html">返回网站首页</a>
+          <a class="btn btn-ghost" href="skill.html">阅读 V14 Skill 文档</a>
         </div>
       </div>
     </div>
@@ -484,31 +481,39 @@ html[lang="en"] .wf-fig .wf-en{display:block}
     <div class="wrap" data-i18n="idx.faq">
       <div class="rv">
         <div class="kicker"><i></i>常见问题</div>
-        <h2 class="sec-title">你大概会问的<span class="serif">六个问题。</span></h2>
+        <h2 class="sec-title">你大概会问的<span class="serif">八个问题。</span></h2>
         <div class="faq rv">
           <details>
-            <summary>为什么现在改成全免费？</summary>
-            <p>2026-12-26 起本项目转为全免费软件：付费档位、支付接口、下单与订单入口已全部关闭。官网数据中心（当期竞彩/传足概率、线性回溯 K 线、伤停核查与复式方案）和 PDF 报告无需登录、无需付费即可使用；GitHub 上的本地 Skill 也继续免费开源。</p>
+            <summary>V14 相比上一版新增了哪些信息？</summary>
+            <p>不再只有盘口数字：新增非数字情报层——赛前社媒/发布会兴奋度、裁判地区与家庭背景/执法风格、踢球方法与对位、球员休息/体能/伤病部位与位置影响/复发概率、球队赛事地位与赛前形势、赛事重视度与轮换、负面新闻、是否遭联盟针对、假球风险信号；并叠加纯数字层的 33–35 家欧赔、Crown 亚盘/大小球、主客统计、裁判红黄牌、休息天数与竞彩官方，每项带 evidence URL 与 gaps，缺失或推断如实披露并降权。</p>
           </details>
           <details>
-            <summary>还有会员订阅和单次报告购买吗？</summary>
-            <p>没有了。会员订阅与单次报告购买都已下线，官网不再收款；数据中心与报告下载一律免费，不再有额度或有效期限制。</p>
+            <summary>什么是六路独立预测与动态融合？</summary>
+            <p>数字场景 3 路：本地算法 predictMatch、DeepSeek V4.1 flash 1214 数字版（qianfan CLI，只喂数字）、TRAE 本地数字版；信息场景 3 路：本地 infoLayer 公式、DeepSeek 信息版（只喂清理后的 qual，不给赔率）、TRAE 本地信息版。输入严格隔离、互不参考；层内按置信度合成并计算一致性，层间 w_info 由信息一致性×情报可靠度 vs 数字一致性逐场计算（8%–48%，不再固定 62/38），再拟合回 λ 复算比分/总进球/让球。</p>
           </details>
           <details>
-            <summary>之后会自动扣款吗？</summary>
-            <p>不会。当前没有支付入口、没有订单创建、没有自动续费或代扣；所有功能直接免费使用。</p>
+            <summary>假球嫌疑评分 1–100 怎么算？</summary>
+            <p>先学习已确认/已裁决案例（CAS 2015/A/4351 单家亚盘 241% 偏离、学术异常单边成交量监测、中国足协 2026-01-29 处罚通报），再逐场对临场单一机构急跌/急升、机构分歧与异常报价、盘口与实力/战意不符、锐利庄与大众庄背离、清理后的异常新闻、成交量异动加分。≥20 关注扣分、≥40 可疑、≥60 高嫌疑禁止推荐；没有公开成交量时 volumeAnomaly=0 并披露。</p>
           </details>
           <details>
-            <summary>为什么很多场次结论是「不参与」？</summary>
-            <p>竞彩单场抽水约 13.9%，大部分场次在去水之后就已是负期望。模型要求同时满足 EV ≥ 3%、边际大于不确定性、ρ 四个取值下同号，才会给出推荐。正常日子的正确答案就是「0–2 场可小注，其余不推荐」，而不是每场都给个方向。</p>
+            <summary>参与度 1–100 与「要不要购买」小框怎么读？</summary>
+            <p>参与度综合 EV、概率边际、λ 置信、情报可靠度、数字/信息方向是否同候选、假球扣分与高赔惩罚；只有通过全部闸门（EV≥3%、边际≥2.5pp、ρ 同号等）的候选才有资格超过 30 分。<b>&gt;30 必须写出购买策略</b>；每场小框只有三种结论：要买（仅串关腿）、不买、停售。单关关闭时所有推荐只作串关腿；已开赛/官网隐藏强制停售不买。</p>
           </details>
           <details>
-            <summary>让球盘为什么有时和胜平负方向相反？</summary>
-            <p>让球盘看的是「让球后的结果」，不是谁赢球。主队让 1 球时，主队只赢 1 球算让球平；赢球但没赢够，买让球主胜就是输。所以报告一律写「球队 + 让球数」，比如「客胜（某队 +1）」，避免被读成胜平负。</p>
+            <summary>为什么很多场次结论仍是「不买」？</summary>
+            <p>竞彩单场抽水约 13.9%，大部分场次去水后已是负期望；六路与动态融合不是为了多推几场，而是用更严格闸门过滤噪声。2027-01-02 首跑 34 场：12 场要买（全部仅串关腿）、22 场不买（含周五008 已开赛停售）。正常日子的正确答案就是 0–2 场可小注，其余不推荐。</p>
+          </details>
+          <details>
+            <summary>为什么让球盘有时和胜平负方向相反？</summary>
+            <p>让球盘看的是「让球后的结果」，不是谁赢球。主队让 1 球时，只赢 1 球算让球平；赢球但没赢够，买让球主胜就是输。报告一律写「球队 + 让球数」，如「客胜（某队 +1）」；当价值侧与最可能方向相反时，策略前会标注「价值侧」，避免误读为自相矛盾。</p>
+          </details>
+          <details>
+            <summary>数据与情报是怎么采集、核对的？</summary>
+            <p>纯数字优先捷报比分/竞彩官网（欧赔 33–35 家、Crown 全指数、主客统计、裁判页、竞彩官方），拿不到才联网搜索；并用 Chrome MCP 打开竞彩官网与捷报官网直接核对（2027-01-02：在售 33 场中 31 场赔率/让球完全一致，2 场仅让球确认，发现周五 008 已开赛停售）。非数字情报要求 Chrome 打开直播吧、懂球帝逐场抓取，拿不到才搜索——首跑时如实披露仅以搜索摘要为主、直播吧链接仅 3 条与 105 条 gaps，并据此降低信息权重。</p>
           </details>
           <details>
             <summary>这些概率能保证赢钱吗？</summary>
-            <p>不能。概率是模型与盘口的推算值，误差由 σ 表达，σ 之内的一切差异都不构成投注理由。本项目的价值在于「把价格还原成概率、并诚实说出哪里没把握」，不是提供稳赢方案。</p>
+            <p>不能。概率是模型与盘口的推算值，误差由 σ 表达；V14 六路融合为 2027-01-02 新增，尚无赛后回测，先验系数待 30–50 场校准，不宣称优于旧版。本项目的价值在于把数字与情报还原为概率、诚实披露缺口与没把握之处，不承诺收益；请理性购彩，未满 18 岁禁止参与。</p>
           </details>
         </div>
       </div>
@@ -601,15 +606,15 @@ html[lang="en"] .wf-fig .wf-en{display:block}
       </div>
     </div>
     <p class="disclaimer" data-i18n="idx.disclaimer">
-      本项目是统计与定价方法论的开源实现，仅供研究与学习使用。所有概率均为模型与盘口的推算值，<b>不构成任何投注建议，不承诺任何收益</b>。
-      回测样本仅 62 场，标准误在 8–10pp，任何小于 15pp 的偏差都不具统计显著性。博彩具有极高风险，参与即可能损失全部本金；请遵守所在地区法律法规，未满 18 周岁禁止参与。
+      本项目是统计、情报与定价方法论的开源实现，仅供研究与学习使用。所有概率、参与度（1–100）、假球嫌疑评分（1–100）与购买小框均为模型与数据的推算值，<b>不构成任何投注建议，不承诺任何收益</b>。
+      V14 六路独立预测与动态融合于 2027-01-02 首跑，尚无赛后回测，先验系数待 30–50 场校准，不宣称优于旧版；数字核沿用 v9.2（回测 62 场，标准误 8–10pp，任何小于 15pp 的偏差都不具统计显著性）。非数字情报层存在缺口与来源差异，已在报告数据卫生逐场披露并据此降权。博彩具有极高风险，参与即可能损失全部本金；请遵守所在地区法律法规，未满 18 周岁禁止参与。
     </p>
   </div>
 </footer>
 
 <script src="assets/data.js"></script>
 <script src="assets/i18n.js?v=20270102a"></script>
-<script src="assets/i18n-index.js?v=20270102a"></script>
+<script src="assets/i18n-index.js?v=20270102b"></script>
 <script>
 (function(){
   // 滚动揭示：必须在任何 early return 之前执行，否则 .rv 会停在 opacity:0（整页空白）

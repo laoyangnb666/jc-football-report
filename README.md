@@ -4,8 +4,8 @@
 
 <h1 align="center">竞彩足球机构级分析报告</h1>
 
-> 一个把中国体育彩票「竞彩足球」盘口还原成概率、并与公众资金流对比、找出结构性定价偏离的分析 Skill。
-> 产出可复算的 PDF 报告，**每一场在售比赛都给出明确判断**。
+> 一个把中国体育彩票「竞彩足球」还原成概率的 V14 开源分析 Skill：**纯数字层 + 非数字情报层 → 数字/信息各三路独立预测 → 逐场动态融合 → 5 页简洁最终预测 PDF**。
+> 每场在售比赛都给出明确判断：最终预测、参与度 1–100、假球嫌疑评分 1–100，以及「要买（仅串关腿）/ 不买 / 停售」小框。
 >
 > **当前版本：V14（v14.6 六路独立预测 + 动态融合）** —— 已同步官网 [index.html](docs/index.html) / [algorithm.html](docs/algorithm.html) / [skill.html](docs/skill.html) 与中英双语。
 
@@ -233,21 +233,56 @@ jc-football-report/
 
 **串关的结构性事实**：每腿 `p × odds` 恒等于 `1/(1+margin)`，margin 为 13.9% 时单腿 0.878、两串 0.771、三串 0.677。串关 EV 必然为负，倍率越高越负。报告结论固定为**单关优先**。
 
-## 数据源
+## 数据源与情报源（V14）
 
-核心四层（默认必抓）：
+V14 分为**纯数字层**与**非数字情报层**，先收齐数字、再用浏览器抓非数字，全部落盘后才进入预测；拿不到才联网搜索，每项都保留来源、证据 URL 与缺口披露。
+
+### 一、纯数字层（默认必抓，拿不到才联网搜索）
 
 | 层 | 源 | 用途 |
 |---|---|---|
-| A | 中国竞彩网 `www.lottery.gov.cn/jc/jsq/zqspf/` | 在售场次、全部玩法赔率、支持率、官方去水概率（唯一法定价基准） |
-| A | 中国竞彩网 `www.sporttery.cn/jc/zqdz/` | **官方伤停与停赛一览、历史交锋近 5 次**（官方数据接口） |
-| B | 捷报 `cp.nowscore.com` + `live.nowscore.com` | **主客分离得失球、联赛盘路、18 家博彩公司初盘与即时亚盘/水位/大小球、天气场地** |
-| C | 直播吧 `www.zhibo8.com` | 伤停、首发、赛程、动机线索 |
-| D | 联网搜索 | 官方公告、xG/xGA、天气、裁判、联赛形势 |
+| A | 中国竞彩网 `www.lottery.gov.cn/jc/jsq/zqspf/` + 官方接口 `getMatchCalculatorV1.qry` | 在售场次、全部玩法赔率（胜平负/让球/总进球/半全场/比分）、单关开关、支持率、官方去水概率；**已开赛/隐藏场次判定停售** |
+| A | 中国竞彩网 `www.sporttery.cn/jc/zqdz/` | 官方伤停与停赛一览、历史交锋近 5 次（官方数据接口） |
+| B | 球探 `1x2d.titan007.com/{fid}.js` | **33–35 家博彩公司初盘/即时欧赔**（白名单机构；原始文件含数百条记录待扩），用于三市场共识 λ、机构离散度/异常报价、锐利庄与大众庄背离 |
+| B | 捷报 `live.nowscore.com/analysis/odds/{fid}.htm` | Crown 全指数：亚盘让球/水位/大小球初盘与即时盘（34/34 实抓） |
+| B | 捷报 `analysisJs` + `data{fid}.js` | 主客分离得失球、联赛盘路、休息天数、天气场地、历史 fid |
+| B | 捷报 `info/referee/{fid}.htm` | 裁判红黄牌、执法风格与纪律数据 |
+| C | 直播吧 `www.zhibo8.com`（Chrome 逐场打开） | 伤停、首发、赛程、动机线索、发布会与社媒 |
+| C | 懂球帝（Chrome 逐场打开） | 伤停、首发、战术前瞻、发布会与球队动态 |
+| D | 联网搜索（仅浏览器页面拿不到时兜底） | 官方公告、换帅、伤停复发、预计首发、裁判背景、联赛形势与赛前动机 |
+| 校验 | Chrome MCP 直接打开竞彩官网与捷报官网 | 核对在售场次、赔率/让球一致性与停售（2027-01-02：在售 33 场中 31 场完全一致、2 场仅让球确认，发现周五008 已开赛停售） |
 
-扩展源（按缺口启用）：球探 `zq.titan007.com`（盘路）、500 彩票网、OddsPortal / Oddspedia（跨庄变价方向）、Betfair / Smarkets（真实成交）、FBref / Understat（xG）、Sofascore / FotMob（首发）、Transfermarkt（伤停与身价）、中国天气网。
+### 二、非数字情报层（每场 `qual` 字段，带 `evidence` URL 与 `gaps`）
 
-**B 层是独立模型的命脉。** 没有主客分离得失球，模型退化为盘口复述——此时必须在数据卫生层写明「独立模型缺失，本报告仅为盘口分析」。完整口径与关键词模板见 [references/data-collection.md](references/data-collection.md)。
+| 字段类别 | 具体内容 |
+|---|---|
+| 社媒与发布会兴奋度 | 球迷/媒体热度、球员与主帅发布会情绪、客场氛围是否过热的反向指标 |
+| 裁判地区/家庭/执法 | 裁判籍贯与主客场地区关系、家庭背景、执法风格、红黄牌/点球倾向、与球队历史关系（语义清理：`leagueTarget` 只表示裁判/联盟是否针对球队，不再误填成联赛目标） |
+| 踢法与对位 | 双方阵型、压迫/反击/定位球风格克制、关键位置对位优劣 |
+| 体能与伤病复发 | 休息天数、连续客场/旅途、伤病部位与位置影响、复发概率、预计缺阵对 λ 的修正 |
+| 比赛背景与赛事地位 | 争冠/保级/欧战资格/德比/杯赛轮次、球队当前赛季地位与赛前形势 |
+| 赛事重视度 | 轮换倾向、是否战略放弃次级赛事、主帅表态 |
+| 负面新闻 | 更衣室矛盾、欠薪、转会风波、停赛/纪律问题（语义清理：`newsAnomaly` 只认真实异常，不再污染） |
+| 是否被联盟针对 | 判罚争议、赛程安排、纪律调查等外部敌意/针对信号 |
+| 假球信号 | 单一机构离群、跨机构离散/异常报价、盘口与实力/战意不符、锐利庄与大众庄背离、清理后的异常新闻、成交量异动（无公开成交量则 0 并披露） |
+
+### 三、模型与工具层
+
+| 角色 | 模型/工具 | 输入边界 |
+|---|---|---|
+| 数字场景 N1 | 本地算法 `predictMatch`（v9.2 数字核） | 竞彩赔率 + 33–35 家欧赔共识 + Crown + 主客统计 + 裁判纪律 + 数字伤停/休息 |
+| 数字场景 N2 | DeepSeek V4.1 flash 1214 数字版（qianfan CLI；arkcli Agent Plan 同模型仅做一致性复核） | 只喂数字层 + 算法输出，不读 `qual` |
+| 数字场景 N3 | TRAE 本地数字版 | 市场去水锚 + 主客得失球/状态/休息/红牌风险/位移 |
+| 信息场景 I1 | 本地 `infoLayer` 公式 | 只读清理后的 `qual` 与 `gaps`，不看赔率 |
+| 信息场景 I2 | DeepSeek V4.1 flash 1214 信息版 | 只喂清理后的 `qual`，不给赔率与数字模型输出 |
+| 信息场景 I3 | TRAE 本地信息版 | 仅基于情报层独立判断 |
+| 融合 | `ensembleRoutes` / `fuseSixRoutes` | 层内按置信度合成并计算一致性；层间 `w_info` 8%–48% 逐场动态，拟合回 λ 复算全部衍生盘 |
+
+### 四、扩展源（按缺口启用）
+
+OddsPortal / Oddspedia（跨庄变价方向）、Betfair / Smarkets（真实成交）、FBref / Understat（xG/xGA）、Sofascore / FotMob（首发）、Transfermarkt（伤停与身价）、500 彩票网（赔率二次校验）、中国天气网（开赛地天气）。
+
+**B 层是独立模型的命脉。** 没有主客分离得失球，模型退化为盘口复述——此时必须在数据卫生层写明「独立模型缺失，本报告仅为盘口分析」。完整口径与关键词模板见 [references/data-collection.md](references/data-collection.md)，V14 六路与 `qual` 结构见 [references/v14-six-route.md](references/v14-six-route.md)。
 
 ## 核心 API
 
@@ -437,11 +472,54 @@ Of 42 matches in the previous round, 33 had settled — enough to quantify how w
 
 Three findings changed the design: (1) following the price beats following the crowd by 9.4pp — in matches where price and money disagreed the pricing side went 3/3; (2) "small stake on the cold side" was falsified — cold options realised 30.0% vs. 26.3% implied, a 3.7pp gap inside an ~8pp standard error at n=30; (3) single-scoreline forecasts are useless (0/7), hence only a probability-ranked top-5 distribution is published.
 
-### Data sources
+### Data sources & intelligence (V14)
 
-Four core layers, always collected: China Sports Lottery (`lottery.gov.cn` — on-sale fixtures, all prices, public support, official de-vigged probabilities), the official injury/suspension and H2H feeds (`sporttery.cn`), Nowscore (`cp.nowscore.com` / `live.nowscore.com` — home/away split goals, 18 bookmakers' opening and live lines, weather and pitch), and Zhibo8 for line-ups and motivation. Extended sources are enabled per gap: Titan007, OddsPortal / Oddspedia, Betfair / Smarkets, FBref / Understat, Sofascore / FotMob, Transfermarkt.
+V14 has two separate collection layers: **numeric** first, **non-numeric** second (browser-first from Zhibo8 and Dongqiudi, web search only as fallback), both stored completely before any prediction, each match carrying source, `evidence` URLs and disclosed `gaps`.
 
-Nowscore is the lifeline of the independent model: without home/away split goal data the model degrades into restating the book, and layer 7 must then state "independent model unavailable — market analysis only".
+**1 · Numeric layer (always collected)**
+
+| Layer | Source | What it provides |
+|---|---|---|
+| A | China Sports Lottery `www.lottery.gov.cn/jc/jsq/zqspf/` + official `getMatchCalculatorV1.qry` | On-sale fixtures, all pools (1X2 / handicap / totals / HT-FT / correct score), single-bet flags, public support, official de-vigged probabilities; started or hidden matches are marked **Closed** |
+| A | `www.sporttery.cn/jc/zqdz/` | Official injury/suspension list and last-5 head-to-head feed |
+| B | Titan007 `1x2d.titan007.com/{fid}.js` | **33–35 bookmakers' opening and live 1X2 odds** (whitelisted books; raw payload has hundreds of records to expand) for three-market consensus λ, cross-book dispersion/outlier detection and sharp-vs-public divergence |
+| B | Nowscore `live.nowscore.com/analysis/odds/{fid}.htm` | Crown full index: Asian handicap, water levels and totals, opening and live (34/34 collected) |
+| B | Nowscore `analysisJs` + `data{fid}.js` | Home/away split goals, league cover trends, rest days, weather/venue, historical fids |
+| B | Nowscore `info/referee/{fid}.htm` | Referee cards, disciplinary record and style |
+| C | Zhibo8 `www.zhibo8.com` (opened in Chrome per match) | Injuries, line-ups, fixture congestion, motivation clues, pressers and social mood |
+| C | Dongqiudi (opened in Chrome per match) | Injuries, line-ups, tactical previews, press conferences and team news |
+| D | Web search (fallback only when pages are unavailable) | Official statements, managerial changes, injury recurrence, projected line-ups, referee background, table situation and motivation |
+| Check | Chrome MCP against the official JC site and Nowscore | Verifies on-sale list, odds/handicap agreement and sale closures (2027-01-02: 31/33 exact match, 2 handicap-only confirmations, 周五008 found already started and closed) |
+
+**2 · Non-numeric intelligence layer (per-match `qual`, with `evidence` URLs and `gaps`)**
+
+| Category | Content |
+|---|---|
+| Social & press excitement | Fan/media heat, player and manager presser mood, over-excited away atmosphere as a contrarian signal |
+| Referee region / family / discipline | Referee hometown vs. club region, family background, card/penalty tendencies, history with the clubs (`leagueTarget` means referee/league targeting only, never a league objective) |
+| Style match-up | Formations, pressing/counter/set-piece interactions, key positional duels |
+| Fitness & injury recurrence | Rest days, travel/away runs, injury site and positional impact, recurrence probability, λ adjustment for confirmed absences |
+| Context & competition status | Title race, relegation, European places, derby, cup round; season status and table situation |
+| Competition priority | Rotation tendency, strategic abandonment of secondary competitions, manager statements |
+| Negative news | Dressing-room conflict, unpaid wages, transfer turmoil, bans/discipline (`newsAnomaly` only records real anomalies) |
+| League targeting | Referee controversies, scheduling, disciplinary investigations and external hostility signals |
+| Match-fixing signals | Single-book outlier, cross-book dispersion/abnormal prices, line vs. strength/motivation mismatch, sharp-vs-public divergence, cleaned abnormal news, volume anomaly (0 and disclosed when no public volume) |
+
+**3 · Models & tools**
+
+| Role | Model / tool | Input boundary |
+|---|---|---|
+| Numeric N1 | Local `predictMatch` (v9.2 numeric core) | JC odds + 33–35 book consensus + Crown + team stats + referee + numeric rest/injury inputs |
+| Numeric N2 | DeepSeek V4.1 flash 1214 numeric (qianfan CLI; arkcli Agent Plan same model for consistency check only) | Numeric inputs + algorithm output only; never reads `qual` |
+| Numeric N3 | TRAE local numeric | Market de-vig anchor + home/away goals, form, rest, card risk, line movement |
+| Info I1 | Local `infoLayer` formula | Cleaned `qual` and `gaps` only; never sees odds |
+| Info I2 | DeepSeek V4.1 flash 1214 info-only | Cleaned `qual` only; no odds or numeric model outputs |
+| Info I3 | TRAE local info | Independent judgement from the intelligence layer only |
+| Fusion | `ensembleRoutes` / `fuseSixRoutes` | Confidence-weighted within layers + consensus; dynamic per-match `w_info` 8%–48% between layers, refit to λ and derived markets |
+
+**4 · Extended sources (per gap)** — OddsPortal / Oddspedia (cross-book moves), Betfair / Smarkets (real exchange fills), FBref / Understat (xG/xGA), Sofascore / FotMob (line-ups), Transfermarkt (injuries and values), 500.com (secondary odds check), China Weather (kick-off conditions).
+
+Nowscore is the lifeline of the independent model: without home/away split goal data the model degrades into restating the book, and layer 7 must then state "independent model unavailable — market analysis only". Full collection conventions are in [references/data-collection.md](references/data-collection.md); V14 six routes and the `qual` schema are in [references/v14-six-route.md](references/v14-six-route.md).
 
 ### Disclaimer
 

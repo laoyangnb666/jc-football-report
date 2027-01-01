@@ -269,7 +269,7 @@ I18N.extend({
           <div class="log-item">
             <div class="log-d">2027-01-02 · V14 six-route forecasts + dynamic fusion</div>
             <div class="log-t">Numeric + non-numeric layers, six independent forecasts, dynamic fusion</div>
-            <div class="log-p">① Data: 30–35 bookmaker odds (Titan007 1x2d), Crown full-index Asian handicap &amp; totals 34/34, official JC 34/34; Chrome cross-check matched 31 of 33 on-sale matches completely, confirmed 2 handicap-only matches, and caught that Friday 008 had kicked off and was closed. ② Non-numeric: social/press excitement, referee region &amp; family background, style match-ups, context &amp; importance, fitness/injury recurrence &amp; positional impact, competition priority, negative news, league targeting; evidence URLs and gaps disclosed; fixed misused <code>leagueTarget</code> semantics and polluted <code>newsAnomaly</code>; back-filled 9 referees. ③ Step 2: numeric scenario ×3 (local <code>predictMatch</code> / qianfan CLI DeepSeek V4.1 flash 1214 numeric / TRAE local numeric) + info scenario ×3 (local <code>infoLayer</code> formula / DeepSeek info / TRAE local info), strictly isolated inputs; confidence ensemble inside layers, per-match dynamic inter-layer <code>w_info</code> 8%–48% (28.5%–35.5% this round). ④ Step 3: participation 1–100 (&gt;30 requires a written strategy), Buy (parlay leg only) / No buy / Closed box per match, fix-suspicion score 1–100, concise 5-page final-prediction PDF. The full Skill package (SKILL.md / references / analyze.js) is synced to V14.</div>
+            <div class="log-p">① Data: 33–35 bookmaker odds (Titan007 1x2d), Crown full-index Asian handicap &amp; totals 34/34, official JC 34/34; Chrome cross-check matched 31 of 33 on-sale matches completely, confirmed 2 handicap-only matches, and caught that Friday 008 had kicked off and was closed. ② Non-numeric: social/press excitement, referee region &amp; family background, style match-ups, context &amp; importance, fitness/injury recurrence &amp; positional impact, competition priority, negative news, league targeting; evidence URLs and gaps disclosed; fixed misused <code>leagueTarget</code> semantics and polluted <code>newsAnomaly</code>; back-filled 9 referees. ③ Step 2: numeric scenario ×3 (local <code>predictMatch</code> / qianfan CLI DeepSeek V4.1 flash 1214 numeric / TRAE local numeric) + info scenario ×3 (local <code>infoLayer</code> formula / DeepSeek info / TRAE local info), strictly isolated inputs; confidence ensemble inside layers, per-match dynamic inter-layer <code>w_info</code> 8%–48% (28.5%–35.5% this round). ④ Step 3: participation 1–100 (&gt;30 requires a written strategy), Buy (parlay leg only) / No buy / Closed box per match, fix-suspicion score 1–100, concise 5-page final-prediction PDF. The full Skill package (SKILL.md / references / analyze.js) is synced to V14.</div>
           </div>
           <div class="log-item">
             <div class="log-d">2026-12-26 · v10.0 Free for all</div>
@@ -361,4 +361,141 @@ I18N.extend({
     /* 比分累积 */
     [/^\u6bd4\u5206\u7d2f\u79ef$/, 'Score coverage']
   ]
+});
+/* ===== V14 首页全量文案英文覆盖（2027-01-02） ===== */
+I18N.extend({
+  html: {
+    'idx.lead': 'V14 combines two data layers into one reproducible system: a numeric layer (33–35 bookmaker odds, Crown handicap & totals, home/away stats, referee cards, numeric rest/injury inputs, official JC) plus a non-numeric intelligence layer (social/press excitement, referee region & family background, style match-up, fitness and injury recurrence/positional impact, motivation and table situation, competition priority, negative news, league targeting, fixing signals). Three numeric routes × three info routes forecast independently, then fuse dynamically to output a final forecast, participation 1–100, fix-suspicion 1–100 and a Buy / No-buy box for every match.',
+    'idx.ctaNote': 'V14 six routes · first run 2027-01-02 with 34 matches: 12 Buy (parlay legs only) / 22 No buy · every number and intelligence gap reproducible via <span class="mono">scripts/analyze.js</span> and the six-route JSON',
+
+    'idx.st1': 'Independent forecasts: numeric ×3 + info ×3',
+    'idx.st1b': '6 routes',
+    'idx.st3b': '34 matches',
+    'idx.st4b': '5 pages',
+    'idx.st2': 'Participation + fix-suspicion scores',
+    'idx.st3': 'First run 2027-01-02: 12 Buy / 22 No buy',
+    'idx.st4': 'Concise final PDF · Buy / No-buy / Closed box per match',
+
+    'idx.whyKicker': 'V14 · Why this is not just another tipster tool',
+    'idx.whyTitle': 'Not just reading the line —<br>pricing intelligence, six routes and discipline together.',
+    'idx.whySub': 'Typical tools look only at odds or only at form. V14 builds both a numeric layer and a pre-match non-numeric intelligence layer, then uses six independent routes and per-match dynamic weights to put odds, injuries, social media, referees, style, fitness, motivation, negative news and fix risk into one reproducible workflow.',
+    'idx.c1h': 'Numeric + non-numeric dual intelligence',
+    'idx.c1p': 'Numeric: 33–35 bookmaker odds, Crown handicap & totals, home/away stats, referee cards, rest and injury numbers. Non-numeric: social & press excitement, referee region/family background, style match-up, fitness and injury recurrence/positional impact, competition status and table situation, competition priority, negative news, league targeting and fixing signals — each with evidence URLs and gaps.',
+    'idx.c1foot': 'Numeric first · open Zhibo8/Dongqiudi in a browser · search only as fallback',
+    'idx.c2h': 'Six independent forecasts, dynamic fusion',
+    'idx.c2p': 'Numeric scenario ×3 (local predictMatch / DeepSeek V4.1 flash 1214 numeric / TRAE local numeric) and info scenario ×3 (infoLayer formula / DeepSeek info-only / TRAE local info), with strictly isolated inputs. Confidence-weighted inside each layer; between layers w_info is computed per match from info consensus and intelligence reliability (8%–48%), no longer fixed 62/38.',
+    'idx.c2foot': 'w_info = info consensus × reliability ÷ (numeric consensus × 1.45 + …)',
+    'idx.c3h': 'Participation, fix score and the buy box',
+    'idx.c3p': 'Participation 1–100 per match; >30 requires a written buying strategy. Fix-suspicion score 1–100 learns from confirmed cases and scores single-book anomalies, market-wide drift, sharp/soft splits and cleaned news anomalies (≥40 penalty, ≥60 no bet). The final output is only a concise 5-page PDF with a Buy (parlay leg only) / No buy / Closed box for every match.',
+    'idx.c3foot': 'Participation 1–100 · Fix score 1–100 · 5-page final PDF',
+
+    'idx.sources': `
+      <div class="rv">
+        <div class="kicker"><i></i>V14 data & intelligence sources</div>
+        <h2 class="sec-title">Two data layers, dozens of sources,<br>every number and intelligence item traceable.</h2>
+        <p class="sec-sub">When sources conflict, precedence is official &gt; exchange fills &gt; sharp books &gt; aggregated prices &gt; media. Non-numeric intelligence must be collected by opening Zhibo8/Dongqiudi in Chrome per match, with web search only as fallback, keeping evidence URLs and gaps.</p>
+      </div>
+      <div class="chips rv">
+        <span class="chip a"><b>A</b>Official JC · all matches/pools/single flags/odds/support + Chrome kickoff &amp; closed check</span>
+        <span class="chip a"><b>B</b>Titan007 1x2d · 33–35 books opening/live odds (raw has hundreds; to expand)</span>
+        <span class="chip a"><b>B</b>Nowscore Crown full index · Asian handicap/water/totals</span>
+        <span class="chip a"><b>B</b>Nowscore analysisJs · home/away split goals/rest days + referee card page</span>
+        <span class="chip"><b>C</b>Zhibo8 · browser scrape: social/press/injuries/lineups/fixtures</span>
+        <span class="chip"><b>C</b>Dongqiudi · browser scrape: injuries/lineups/tactical preview/pressers</span>
+        <span class="chip"><b>C</b>Chrome MCP · direct check on JC/Nowscore (closed matches &amp; Crown sample)</span>
+        <span class="chip"><b>D</b>Web search · official news/coach change/projected lineups (fallback only)</span>
+        <span class="chip"><b>+</b>DeepSeek V4.1 flash 1214 · qianfan CLI + arkcli Agent Plan dual channels</span>
+        <span class="chip"><b>+</b>TRAE local numeric + local info versions · independent rule weights</span>
+        <span class="chip"><b>+</b>Intelligence fields: social/referee/style/fitness/motivation/negatives/targeting</span>
+        <span class="chip"><b>+</b>Fix score: confirmed-case learning + book drift/dispersion/sharp-split/news anomaly</span>
+        <span class="chip"><b>+</b>Betfair / OddsPortal · real fills and cross-book moves (extended)</span>
+        <span class="chip"><b>+</b>FBref / Understat / FotMob / Transfermarkt / weather (extended)</span>
+      </div>`,
+
+    'idx.fixtures': `
+      <div class="rv">
+        <div class="kicker"><i></i>Data Center · Free · V14</div>
+        <h2 class="sec-title">All V14 intelligence and final forecasts, <span class="serif">free and open.</span></h2>
+        <p class="sec-sub">Free since 2026-12-26: the data center keeps the current JC/SFC snapshot and Lineage Backtrack K-line; the latest <b>V14 final forecast</b> ships as a concise 5-page PDF — numeric layer + non-numeric intelligence layer (social/referee/style/fitness/motivation/negatives/targeting), six-route summary, dynamic info weight, participation 1–100, fix-suspicion 1–100 and a Buy (parlay leg only) / No buy / Closed box per match; <b>no login, no payment</b>.</p>
+        <div class="member-grid">
+          <div class="member-main">
+            <div class="mm-badge"><i></i>Free access · V14</div>
+            <h2>Open it, <em>all free</em>.</h2>
+            <p>V14 writes “numeric first, non-numeric second, store all before predicting” into the workflow: 33–35 bookmaker odds, Crown handicap &amp; totals, home/away stats, referee cards, numeric rest/injury inputs are all traceable; the intelligence layer covers social excitement, referee region &amp; family background, style match-up, fitness/injury recurrence, competition status and table situation, competition priority, negative news, league targeting and fixing signals. The output is only the conclusion: one forecast per match plus a buy box.</p>
+            <div class="mm-points">
+              <div class="mm-point"><b>Six routes + dynamic fusion</b><span>Numeric ×3 × info ×3 independent forecasts; w_info computed per match at 8%–48%</span></div>
+              <div class="mm-point"><b>Dual scores &amp; traceability</b><span>Participation 1–100 (>30 needs a strategy), fix-suspicion 1–100, evidence URLs and gaps</span></div>
+              <div class="mm-point"><b>Buying discipline</b><span>Singles closed → parlay legs only; started / hidden on official site → Closed / No buy</span></div>
+            </div>
+            <div class="mm-cta">
+              <a class="btn btn-gold" href="app.html">Open Data Center (free)</a>
+              <a class="btn btn-line" href="algorithm.html">View V14 algorithms</a>
+            </div>
+            <div class="mm-foot"><span>¥0 forever</span><span>No login</span><span>Bilingual</span></div>
+          </div>
+          <div class="member-side">
+            <div class="price-card hot">
+              <div class="pc-tag">Data center</div>
+              <div class="pc-num">¥0 <small>/ forever</small></div>
+              <ul class="pc-list"><li>Current JC/SFC snapshot with λ, σ, injury sources</li><li>Lineage Backtrack K-line + latest V14 final PDF</li><li>Six-route summary, dual scores, evidence/gaps all free</li></ul>
+              <a class="btn btn-green btn-sm" href="app.html">Open now</a>
+            </div>
+            <div class="price-card">
+              <div class="pc-tag">V14 PDF report</div>
+              <div class="pc-num">¥0 <small>/ forever</small></div>
+              <ul class="pc-list"><li>Concise 5-page final forecast (all 34 matches)</li><li>Participation · fix score · Buy / No-buy / Closed box</li><li>Data hygiene, Chrome check and parlay warning</li></ul>
+              <a class="btn btn-ghost btn-sm" href="app.html">Go to download</a>
+            </div>
+          </div>
+        </div>
+      </div>`,
+
+    'idx.bandH': 'Turn this V14 method <span class="serif">into your own model.</span>',
+    'idx.bandP': 'Clone the repo and drop it into your skills folder: V14 includes 20 hard rules, collection rules (33–35 bookmaker odds + Crown + home/away stats + referees + Zhibo8/Dongqiudi intelligence), six-route prompts and qianfan/arkcli commands, dynamic fusion formulas, fix score and 5-page report validation; run <span class="mono">node scripts/analyze.js</span> to reproduce every number.',
+
+    'idx.access': `
+      <div class="rv">
+        <div class="kicker"><i></i>Free access · V14</div>
+        <h2 class="sec-title">No paid tiers,<br><span class="serif">everyone gets the same.</span></h2>
+        <p class="sec-sub">All paid features were switched off on 2026-12-26: V14 six-route final forecasts, the algorithms page, intelligence-layer docs and the local Skill are free — no login, no subscription, no download quota.</p>
+        <div class="rv" style="margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--green);background:#F4F6F2;border-radius:10px;font-size:13.5px;line-height:1.8;color:#41453F">
+          <b>Paid features are all off.</b> Payments, orders, subscriptions and per-report purchases are removed; the website data center and the latest V14 final-prediction PDF are open to everyone: numeric + non-numeric intelligence (social/referee/style/fitness/motivation/negatives/targeting), six independent forecasts, dynamic weights, participation 1–100, fix-suspicion 1–100, a buy box per match, evidence URLs and gaps are all free to view; the local Skill on GitHub remains free and open source.
+        </div>
+        <table class="cmp rv">
+          <thead><tr><th>Item</th><th>Website / docs (free)</th><th>Local Skill (free &amp; open source)</th></tr></thead>
+          <tbody>
+            <tr><td class="feat">Cost<small>No membership, subscription or one-off purchase</small></td><td class="yes">¥0 forever</td><td class="yes">¥0 open source</td></tr>
+            <tr><td class="feat">Login<small>Just open and view</small></td><td class="yes">No login</td><td class="yes">Runs locally</td></tr>
+            <tr><td class="feat">V14 six-route final forecast<small>5-page PDF · participation 1–100 · fix 1–100 · buy box</small></td><td class="yes">Free view / download</td><td class="yes">Run locally (DeepSeek needs qianfan/arkcli key)</td></tr>
+            <tr><td class="feat">Non-numeric intelligence layer<small>social/referee/style/fitness/motivation/negatives/targeting + evidence/gaps</small></td><td class="yes">Disclosed in reports &amp; docs</td><td class="yes">Fully supported by Skill</td></tr>
+            <tr><td class="feat">Lineage Backtrack K-line<small>last-10 pre-match odds from 12 books</small></td><td class="yes">Full access</td><td class="no">Bring your own data</td></tr>
+            <tr><td class="feat">Data center snapshot<small>λ, σ, injury sources, SFC systems (historical snapshot)</small></td><td class="yes">Full access</td><td class="no">Bring your own data</td></tr>
+            <tr><td class="feat">PDF reports<small>V14 concise 5-page / legacy two-part edition</small></td><td class="yes">Free download</td><td class="yes">Generate PDF locally</td></tr>
+            <tr><td class="feat">Admin console<small>For the operator only</small></td><td class="yes">Admin only</td><td class="no">Not included</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-green" href="app.html">Open Data Center (free)</a>
+          <a class="btn btn-ghost" href="skill.html">Read V14 Skill docs</a>
+        </div>
+      </div>`,
+
+    'idx.faq': `
+      <div class="rv">
+        <div class="kicker"><i></i>FAQ</div>
+        <h2 class="sec-title">Eight questions<span class="serif"> you probably have.</span></h2>
+        <div class="faq rv">
+          <details><summary>What information did V14 add over the previous version?</summary><p>Not just market numbers: it adds a non-numeric intelligence layer — pre-match social/press excitement, referee region/family background/whistle style, playing-style match-ups, player rest/fitness/injury site &amp; positional impact/recurrence, club status and table situation, competition priority and rotation, negative news, league targeting and fixing-risk signals — on top of the numeric layer (33–35 bookmaker odds, Crown handicap &amp; totals, home/away stats, referee cards, rest days, official JC). Each item carries evidence URLs and gaps; missing or inferred values are disclosed and down-weighted.</p></details>
+          <details><summary>What are the six independent forecasts and dynamic fusion?</summary><p>Numeric scenario ×3: local predictMatch, DeepSeek V4.1 flash 1214 numeric (qianfan CLI, numbers only), TRAE local numeric. Info scenario ×3: local infoLayer formula, DeepSeek info-only (cleaned qual only, no odds), TRAE local info. Inputs stay strictly isolated and never peek at each other; within each layer forecasts are confidence-weighted with a consensus score, and between layers w_info is computed per match from info consensus × reliability versus numeric consensus (8%–48%, no longer fixed 62/38), then fitted back to λ for scorelines/totals/handicap.</p></details>
+          <details><summary>How does the 1–100 fix-suspicion score work?</summary><p>It first learns from confirmed/adjudicated cases (CAS 2015/A/4351 single-book Asian line 241% deviation, academic abnormal one-sided volume monitoring, Chinese FA 2026-01-29 sanctions), then adds points per match for late single-book crash/spike, cross-book dispersion and outlier books, line vs strength/motivation mismatch, sharp/soft split, cleaned news anomalies and volume anomalies. ≥20 Watch penalty, ≥40 suspicious, ≥60 high suspicion and no bet; with no public volume data volumeAnomaly=0 and is disclosed.</p></details>
+          <details><summary>How to read participation 1–100 and the Buy / No-buy box?</summary><p>Participation combines EV, probability edge, λ confidence, info reliability, whether numeric and info layer directions match the candidate, fix-score penalties and a high-odds penalty. Only candidates passing every gate (EV ≥3%, edge ≥2.5pp, consistent EV sign across ρ, etc.) can score above 30. <b>Above 30 requires a written buying strategy</b>; each match box has only three states: Buy (parlay leg only), No buy, Closed. When singles are closed all picks are parlay legs only; started or hidden matches are forced Closed / No buy.</p></details>
+          <details><summary>Why do many matches still say "No buy"?</summary><p>China Sports Lottery single-match vig is about 13.9%, so most matches are negative-EV after de-vigging; six routes and dynamic fusion exist to filter noise with stricter gates, not to force more tips. In the first V14 run on 2027-01-02: 12 of 34 Buy (all parlay legs only) and 22 No buy (including Friday 008 already started and closed). On a normal day the right answer is 0–2 small stakes and the rest no bet.</p></details>
+          <details><summary>Why does the handicap sometimes point opposite to 1X2?</summary><p>The handicap judges the result after applying the handicap, not who wins. If the home team gives 1 goal, winning by exactly 1 is a handicap draw; a win without covering loses the handicap home bet. Reports always write “team + handicap”, e.g. “Away win (Team +1)”; when the value side opposes the most likely direction, the strategy is prefixed with “Value side” to avoid apparent self-contradiction.</p></details>
+          <details><summary>How are data and intelligence collected and verified?</summary><p>Numeric data comes from Titan007/Nowscore and official JC first (33–35 bookmaker odds, Crown full index, home/away stats, referee page, official pools), web search only as fallback; Chrome MCP opens the official JC calculator and Nowscore to cross-check directly (2027-01-02: 31 of 33 on-sale matches exact, 2 handicap-only confirmed, Friday 008 caught as started and closed). Non-numeric intelligence requires opening Zhibo8/Dongqiudi in Chrome per match, search only as fallback — the first run honestly disclosed it relied mainly on search summaries (only 3 Zhibo8 links, 105 gaps) and reduced info weight accordingly.</p></details>
+          <details><summary>Do these probabilities guarantee profit?</summary><p>No. Probabilities are model and market estimates; uncertainty is expressed by σ. V14 six-route fusion is new on 2027-01-02 and has no post-result backtest yet; prior coefficients await calibration over 30–50 matches and are not claimed to beat the old version. The value here is turning numbers and intelligence into probabilities and honestly disclosing gaps and uncertainty — no promised returns; gamble rationally, under-18s forbidden.</p></details>
+        </div>
+      </div>`,
+
+    'idx.disclaimer': 'This project is an open-source implementation of statistical pricing and intelligence methodology, for research and study only. All probabilities are model and market estimates. <b>Nothing here is betting advice, and no returns are promised.</b> V14 six-route dynamic fusion is new on 2027-01-02 and has no post-result backtest yet; v9.2 historical backtests cover only a small sample with standard errors of 8–10pp, so deviations below 15pp are not statistically significant. Gambling carries extreme risk — you may lose your entire stake. Follow the laws of your jurisdiction; under-18s may not participate.'
+  }
 });
