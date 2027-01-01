@@ -617,22 +617,27 @@ html[lang="en"] .wf-fig .wf-en{display:block}
 <script src="assets/i18n-index.js?v=20270102b"></script>
 <script>
 (function(){
-  // 滚动揭示：必须在任何 early return 之前执行，否则 .rv 会停在 opacity:0（整页空白）
+  // 滚动揭示：i18n 在 DOMContentLoaded 会整块替换 data-i18n 内容，
+  // 因此替换后必须重新对当前 .rv 节点绑定观察与兜底，否则英文版大块内容停在 opacity:0。
   function reveal(){
-    const items = document.querySelectorAll('.rv');
+    const items = document.querySelectorAll('.rv:not(.in)');
+    if (!items.length) return;
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(es => es.forEach(e => {
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       }), { threshold: .08, rootMargin: '0px 0px -30px 0px' });
       items.forEach(n => io.observe(n));
       document.querySelectorAll('.hero .rv').forEach(n => n.classList.add('in'));
-      // 兜底：1.2s 后仍未揭示的一律显示，避免 IO 未触发导致整页空白
-      setTimeout(() => items.forEach(n => n.classList.add('in')), 1200);
+      // 兜底：1.2s 后仍未揭示的一律显示，避免 IO 未触发或节点被替换后整页空白
+      setTimeout(() => document.querySelectorAll('.rv:not(.in)').forEach(n => n.classList.add('in')), 1200);
     } else {
       items.forEach(n => n.classList.add('in'));
     }
   }
   reveal();
+  document.addEventListener('DOMContentLoaded', reveal);
+  window.addEventListener('load', reveal);
+  setTimeout(reveal, 500);
 
   const D = window.JC_DATA;
   const M = D.matches;
