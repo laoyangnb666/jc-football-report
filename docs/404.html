@@ -8,71 +8,115 @@
 <base href="/jc-football-report/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="stylesheet" href="assets/site.css?v=20261226b">
 <style>
-  .err-wrap{min-height:calc(100vh - 120px);display:flex;align-items:center;justify-content:center;padding:126px 0 64px}
-  .err-card{position:relative;width:100%;max-width:680px;background:linear-gradient(160deg,#fff 0%,#F7FAF6 100%);border:1px solid var(--line);border-radius:28px;padding:42px 40px 34px;text-align:center;box-shadow:0 26px 64px rgba(12,36,23,.10);overflow:hidden}
-  .err-card::after{content:"";position:absolute;right:-100px;top:-110px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(47,122,79,.14),transparent 68%);pointer-events:none}
-  .err-card .kicker{justify-content:center;margin-bottom:4px}
-  .err-code{position:relative;font-family:'Instrument Serif',Georgia,'Songti SC',serif;font-size:clamp(96px,17vw,168px);line-height:.92;letter-spacing:-.05em;color:var(--green);margin:2px 0 2px}
-  .err-card h1{position:relative;font-size:clamp(24px,3vw,34px);line-height:1.18;letter-spacing:-.03em;font-weight:500;margin-bottom:12px}
-  .err-card h1 .serif{font-family:'Instrument Serif',Georgia,'Songti SC',serif;color:var(--green)}
-  .err-card p{position:relative;color:var(--muted);font-size:13.8px;line-height:1.8;max-width:480px;margin:0 auto}
-  .err-path{font-family:ui-monospace,monospace;font-size:11px!important;color:#959889!important;margin-top:14px!important;word-break:break-all}
-  .err-actions{position:relative;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px}
-  .err-foot{position:relative;margin-top:22px!important;padding-top:16px;border-top:1px dashed #EAE5D8;font-size:11.5px!important;color:#959889!important}
-  .err-foot a{color:var(--green);text-decoration:none;border-bottom:1px solid #CBDEC7}
-  @media(max-width:560px){.err-card{padding:32px 22px 26px;border-radius:22px}.err-wrap{padding-top:108px}}
+  .err-shell{min-height:100vh;display:flex;flex-direction:column;font-family:'Inter','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,-apple-system,sans-serif}
+  .err-top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1120px;width:100%;margin:0 auto;padding:26px 24px 0}
+  .err-top .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+  .err-top .brand b{display:block;font-size:14.5px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+  .err-top .brand small{display:block;font-size:9.5px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
+  .lang-btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#41453F;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:all .18s}
+  .lang-btn:hover{border-color:#BFD4BC;background:#EDF3EA;color:#14532D}
+  .err-main{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 24px 52px}
+  .err-card{width:100%;max-width:620px;text-align:center;padding:12px 0}
+  .err-kicker{display:inline-flex;align-items:center;gap:8px;font-family:ui-monospace,monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#959889;margin-bottom:10px}
+  .err-kicker i{width:5px;height:5px;border-radius:50%;background:var(--green);display:block}
+  .err-code{font-family:'Inter','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;font-size:clamp(96px,17vw,156px);font-weight:700;line-height:.95;letter-spacing:-.065em;color:var(--ink);margin:0 0 8px}
+  .err-code span{color:var(--green)}
+  .err-card h1{font-family:'Inter','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;font-size:clamp(22px,3vw,30px);line-height:1.25;letter-spacing:-.02em;font-weight:600;color:var(--ink);margin:0 0 12px}
+  .err-card p{color:var(--muted);font-size:13.8px;line-height:1.8;max-width:440px;margin:0 auto}
+  .err-path{font-family:ui-monospace,monospace;font-size:11px!important;color:#A3A699!important;margin-top:12px!important;word-break:break-all}
+  .err-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:28px}
+  .err-actions .btn{height:40px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .err-foot{text-align:center;padding:0 24px 26px;font-family:ui-monospace,monospace;font-size:10.5px;letter-spacing:.08em;color:#B0B3A6}
+  @media(max-width:560px){
+    .err-top{padding-top:20px}
+    .err-main{padding-bottom:34px}
+    .err-code{font-size:clamp(88px,28vw,130px)}
+  }
 </style>
 </head>
 <body>
-<div class="nav-wrap">
-  <nav class="nav">
+<div class="err-shell">
+  <header class="err-top">
     <a class="brand" href="index.html">
       <img class="logo-mark" src="assets/logo.png" alt="jc-football-report" width="32" height="32">
       <span><b>jc-football-report</b><small>Free · Open source</small></span>
     </a>
-    <div class="nav-links">
-      <a href="index.html">首页</a>
-      <a href="app.html">数据中心</a>
-      <a href="algorithm.html">算法</a>
-      <a href="simulator.html">模拟投注</a>
-      <a href="skill.html">Skill 文档</a>
-    </div>
-    <a class="btn btn-dark" href="https://github.com/laoyangnb666/jc-football-report" target="_blank" rel="noopener">GitHub</a>
-  </nav>
-</div>
+    <button class="lang-btn" id="langBtn" type="button">EN</button>
+  </header>
 
-<main id="top">
-  <div class="wrap">
-    <div class="err-wrap">
-      <div class="err-card">
-        <div class="kicker"><i></i>Error 404 · Not Found</div>
-        <div class="err-code" aria-hidden="true">404</div>
-        <h1>这个页面<span class="serif">不存在。</span></h1>
-        <p>链接可能已经失效、被迁移，或者地址输错了。可以返回首页，或者直接进入数据中心查看当期比赛。</p>
-        <p class="err-path" id="errPath"></p>
-        <div class="err-actions">
-          <a class="btn btn-green" href="index.html">返回首页</a>
-          <a class="btn btn-dark" href="app.html">进入数据中心</a>
-          <a class="btn btn-ghost" href="algorithm.html">查看算法</a>
-        </div>
-        <p class="err-foot">如果你跟着旧链接来到这里：全站已迁回 GitHub Pages，数据中心地址是 <a href="app.html">/jc-football-report/app.html</a>。</p>
+  <main class="err-main">
+    <div class="err-card">
+      <div class="err-kicker"><i></i><span id="kicker">Error 404 · Page not found</span></div>
+      <div class="err-code" aria-hidden="true">4<span>0</span>4</div>
+      <h1 id="title">页面不存在</h1>
+      <p id="desc">这个地址没有对应的页面，可能是链接已经失效，或者页面已经搬家。</p>
+      <p class="err-path" id="errPath"></p>
+      <div class="err-actions">
+        <a class="btn btn-green" id="btnHome" href="index.html">返回首页</a>
+        <a class="btn btn-ghost" id="btnData" href="app.html">前往数据中心</a>
       </div>
     </div>
-  </div>
-</main>
+  </main>
+
+  <footer class="err-foot">JC-FOOTBALL-REPORT · ERROR 404</footer>
+</div>
 
 <script>
-(function(){
-  try {
-    var p = decodeURIComponent(location.pathname || '');
-    if (p && p !== '/') {
-      document.getElementById('errPath').textContent = '找不到的路径：' + p;
+(function () {
+  var T = {
+    zh: {
+      htmlLang: 'zh-CN',
+      title: '404 · 页面不存在 · jc-football-report',
+      kicker: 'Error 404 · Page not found',
+      h1: '页面不存在',
+      desc: '这个地址没有对应的页面，可能是链接已经失效，或者页面已经搬家。',
+      home: '返回首页',
+      data: '前往数据中心',
+      path: '找不到的路径：',
+      btn: 'EN'
+    },
+    en: {
+      htmlLang: 'en',
+      title: '404 · Page not found · jc-football-report',
+      kicker: 'Error 404 · Page not found',
+      h1: 'Page not found',
+      desc: 'There is no page at this address. The link may be broken, or the page has moved.',
+      home: 'Back to home',
+      data: 'Open data center',
+      path: 'Requested path: ',
+      btn: '中文'
     }
-  } catch (e) {}
+  };
+  var path = '';
+  try { path = decodeURIComponent(location.pathname || ''); } catch (e) {}
+  var saved = '';
+  try { saved = localStorage.getItem('jc_lang') || ''; } catch (e) {}
+  var lang = (saved === 'en' || saved === 'zh') ? saved : ((navigator.language || '').toLowerCase().indexOf('en') === 0 ? 'en' : 'zh');
+
+  function render() {
+    var t = T[lang];
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.title;
+    document.getElementById('kicker').textContent = t.kicker;
+    document.getElementById('title').textContent = t.h1;
+    document.getElementById('desc').textContent = t.desc;
+    document.getElementById('btnHome').textContent = t.home;
+    document.getElementById('btnData').textContent = t.data;
+    var ep = document.getElementById('errPath');
+    ep.textContent = (path && path !== '/' && path !== '/jc-football-report/') ? (t.path + path) : '';
+    document.getElementById('langBtn').textContent = t.btn;
+  }
+
+  document.getElementById('langBtn').addEventListener('click', function () {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    try { localStorage.setItem('jc_lang', lang); } catch (e) {}
+    render();
+  });
+  render();
 })();
 </script>
 </body>
