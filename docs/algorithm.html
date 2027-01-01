@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>算法 · jc-football-report</title>
+<meta name="description" content="jc-football-report 的全部算法、公式、工作流程与回测校准：去水定价、三市场共识 λ、独立强度模型、Dixon-Coles 比分矩阵、EV 闸门、传足复式覆盖与线性回溯 K 线。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css?v=20261226a">
+<style>
+.doc-hero h1{font-size:clamp(30px,4.2vw,52px);line-height:1.1;letter-spacing:-.04em;font-weight:500;margin-bottom:12px}
+.doc-hero .lead{color:#41453F;font-size:15px;max-width:720px;line-height:1.78}
+.chips a.chip{text-decoration:none;color:inherit}
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 26px}
+.arch-step{position:relative;background:linear-gradient(160deg,#fff,#F7FAF6);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px}
+.arch-step .l{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#959889}
+.arch-step b{display:block;font-size:13.6px;margin:6px 0 5px;font-weight:600}
+.arch-step p{font-size:11.8px;color:var(--muted);line-height:1.6}
+.arch-step .m{position:absolute;right:14px;top:14px;font-family:ui-monospace,monospace;font-size:10px;color:#B3B7A9}
+.formula-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.f-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 24px 20px;transition:transform .2s,box-shadow .2s}
+.f-card:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(20,30,25,.08)}
+.f-tag{font-size:9.8px;letter-spacing:.16em;text-transform:uppercase;color:#959889;margin-bottom:9px}
+.f-eq{font-family:'Instrument Serif',Georgia,'Songti SC',serif;font-size:19px;line-height:1.62;color:var(--ink);margin:4px 0 11px}
+.f-eq sub,.f-eq sup{font-size:.6em;font-style:normal}
+.f-eq .mono{font-family:ui-monospace,monospace;font-size:.82em;font-style:normal}
+.f-note{font-size:12.2px;color:var(--muted);line-height:1.72}
+.f-note b{color:#41453F;font-weight:600}
+.params{width:100%;border-collapse:collapse;margin-top:20px;font-size:12.2px}
+.params th{text-align:left;font-size:9.8px;letter-spacing:.15em;text-transform:uppercase;color:#959889;padding:0 12px 9px 0;border-bottom:1.5px solid #17202A}
+.params td{padding:10px 12px 10px 0;border-bottom:1px solid #EAE5D8;color:#41453F;vertical-align:top}
+.params td:first-child{font-family:ui-monospace,monospace;color:var(--ink);white-space:nowrap}
+.params td:nth-child(2){font-family:ui-monospace,monospace;white-space:nowrap;color:var(--green)}
+.kv-list{display:grid;gap:10px;margin-top:18px}
+.kv{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px}
+.kv b{flex:none;font-family:ui-monospace,monospace;font-size:11px;color:var(--green);min-width:86px;padding-top:2px}
+.kv span{font-size:12.4px;color:var(--muted);line-height:1.7}
+.kv span em{font-style:normal;color:var(--ink);font-weight:600}
+.steps{max-width:860px}
+@media(max-width:980px){.arch{grid-template-columns:repeat(2,1fr)}.formula-grid{grid-template-columns:1fr}}
+@media(max-width:960px){section{padding:32px 0}.steps{max-width:none}}
+</style>
+</head>
+<body>
+<script>document.documentElement.className += ' js';</script>
+
+<div class="nav-wrap">
+  <nav class="nav">
+    <a class="brand" href="index.html">
+      <img class="logo-mark" src="assets/logo.png" alt="jc-football-report" width="32" height="32">
+      <span><b>jc-football-report</b><small>Free · Open source</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="app.html">数据中心</a>
+      <a href="algorithm.html" class="on">算法</a>
+      <a href="simulator.html">模拟投注</a>
+      <a href="skill.html">Skill 文档</a>
+    </div>
+    <a class="btn btn-dark" href="https://github.com/laoyangnb666/jc-football-report" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</div>
+
+<main id="top">
+  <header class="doc-hero" style="padding-bottom:10px">
+    <div class="wrap">
+      <div class="kicker"><i></i>Algorithms · Formulas · Workflow</div>
+      <h1>算法：<span class="serif" style="color:var(--green)">从盘口到概率。</span></h1>
+      <p class="lead">这一页集中说明 jc-football-report 的全部算法、公式、工作流程与回测校准。所有公式都对应 <code class="mono">scripts/analyze.js</code> 里的真实实现：把赔率还原成概率、用盘口之外的独立信息建立自己的概率，再用回测校准阈值。当前模型内核 <b>v9.2</b>，常量与回测口径同步到 2026-12-18。</p>
+      <div class="chips">
+        <a class="chip a" href="#workflow"><b>01</b> 工作流程</a>
+        <a class="chip a" href="#formulas"><b>02</b> 算法与公式</a>
+        <a class="chip a" href="#backtest"><b>03</b> 回测校准</a>
+        <a class="chip a" href="#kline"><b>04</b> 线性回溯</a>
+        <a class="chip a" href="#params"><b>05</b> 常量表</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKFLOW -->
+  <section id="workflow">
+    <div class="wrap">
+      <div class="rv">
+        <div class="kicker"><i></i>工作流程</div>
+        <h2 class="sec-title">七步，<span class="serif">从数据到方案。</span></h2>
+        <p class="sec-sub">顺序固定，不跳步：先回测上一轮，再取齐当期全部数据；每个数字都能追回脚本里的一个函数或一个源。取不到的项在数据卫生层列明并降级，不用估算值补位。</p>
+      </div>
+      <div class="steps rv" style="margin-top:26px;border-top:1px solid var(--line)">
+        <div class="step"><span class="n">01</span><div><h4>数据落盘</h4><p>竞彩官方在售场次与全部玩法赔率、支持率；捷报主客分离得失球、盘路与裁判纪律；球探 1x2d 35 家欧赔 + Crown 全指数亚盘/大小球；联网伤停双源；传足 14 场共识概率。</p></div><span class="m">A / B / C / D</span></div>
+        <div class="step"><span class="n">02</span><div><h4>回测上一轮</h4><p>拿到已完赛比分，用 <b>backtest()</b> 算逐市场命中率，与盘口隐含概率对照；偏差 &lt;15pp 只进待验证清单，不写进结论。</p></div><span class="m">backtest()</span></div>
+        <div class="step"><span class="n">03</span><div><h4>去水与三市场共识 λ</h4><p>35 家即时欧赔经 Shin 去水得到海外共识 1X2 概率，反解总进球 λ 与强弱份额 w；再用大小球修正 λ、亚盘修正 w，三市场共识输出 <b>consLambda / lam</b>。</p></div><span class="m">fitFromMarkets()</span></div>
+        <div class="step"><span class="n">04</span><div><h4>独立强度 λ</h4><p>用主客分离得失球建立与盘口无关的强度：近因半衰期 180 天加权、样本量收缩 K=8、近 6 场状态权重 0.15，得到 <b>teamLambda</b>。</p></div><span class="m">teamStrength()</span></div>
+        <div class="step"><span class="n">05</span><div><h4>融合 + 情报与纪律</h4><p>按 k 混合市场与独立两层 λ，并做位移封顶；叠加伤停修正 <b>injuryAdj</b>、裁判与球队纪律风险；最终产出 12×12 比分矩阵。</p></div><span class="m">blendModels()</span></div>
+        <div class="step"><span class="n">06</span><div><h4>全市场预测</h4><p>从同一张比分矩阵读出胜平负、让球、总进球 8 桶与区间、双方进球、半全场、比分 top-5；v9.2 加入条件平局校准、方向闸门与强热门保护。</p></div><span class="m">predictMatch()</span></div>
+        <div class="step"><span class="n">07</span><div><h4>判定、方案与报告</h4><p>EV、概率边际、ρ 敏感性、强热门保护同时通过才可推荐；输出主推/小注/观察/回避与传足复式/任九覆盖；报告固定「先投注建议、后数据分析」两分区。</p></div><span class="m">buildRecommendation()</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMULAS -->
+  <section id="formulas">
+    <div class="wrap">
+      <div class="rv">
+        <div class="kicker"><i></i>算法与公式</div>
+        <h2 class="sec-title">每一个数字，<br><span class="serif">都有公式。</span></h2>
+        <p class="sec-sub">从赔率到概率不是估计，是一串写死的算式。报告中的每个百分比都能追回下面某一条公式或脚本里的某一行。</p>
+
+        <div class="arch">
+          <div class="arch-step"><span class="l">Layer 1</span><span class="m">consensus</span><b>三市场共识 λ</b><p>35 家即时欧赔 Shin 去水 → 反解总进球与强弱；大小球修正 λ、亚盘修正 w。</p></div>
+          <div class="arch-step"><span class="l">Layer 2</span><span class="m">independent</span><b>独立强度 λ</b><p>主客分离得失球，近因半衰期 180 天加权，样本量收缩 K=8，近 6 场状态修正。</p></div>
+          <div class="arch-step"><span class="l">Layer 3</span><span class="m">blend</span><b>融合与封顶</b><p>按 k 混合两层 λ，并对位移封顶，跨赛事样本不得推翻市场。</p></div>
+          <div class="arch-step"><span class="l">Layer 4</span><span class="m">gates</span><b>情报、纪律与闸门</b><p>伤停修正、红牌风险；EV、边际、ρ 敏感性、方向闸门与强热门保护。</p></div>
+        </div>
+
+        <div class="formula-grid">
+          <div class="f-card">
+            <div class="f-tag">01 · De-vig</div>
+            <div class="f-eq">π<sub>i</sub> = (1/o<sub>i</sub>) ⁄ Σ<sub>j</sub> (1/o<sub>j</sub>)</div>
+            <div class="f-eq" style="font-size:17px">p<sub>i</sub> = [√(z² + 4(1−z)·π<sub>i</sub>²) − z] ⁄ 2(1−z)</div>
+            <div class="f-note">上行为比例去水，下行为 <b>Shin 去水</b>：把内幕交易比例 z 显式建模，校正「热门被高估、冷门被低估」。实测 z ≈ 0.070–0.075，与竞彩约 13.9% 的抽水一致；做价值判断时以低 margin 的海外共识价为基准。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">02 · Consensus λ</div>
+            <div class="f-eq">λ<sub>base</sub>, w<sub>base</sub> = argmin Σ<sub>i∈{H,D,A}</sub> (p<sub>i</sub><sup>model</sup> − p<sub>i</sub><sup>Shin</sup>)²</div>
+            <div class="f-eq" style="font-size:17px">ln λ = 0.45·ln λ<sub>12</sub> + 0.55·ln λ<sub>OU</sub></div>
+            <div class="f-eq" style="font-size:17px">w = 0.65·w<sub>12</sub> + 0.35·w<sub>AH</sub></div>
+            <div class="f-note">先用 1X2 反解总进球与强弱份额；大小球由逐家盘口解出隐含 λ 取中位数，对 λ 做对数混合并封顶在基准的 0.78–1.28 倍、总区间 1.2–5.8；亚盘解出强弱份额，偏离基准封顶 ±0.15 后按 0.65/0.35 混合，w 限定在 0.12–0.88。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">03 · Independent strength</div>
+            <div class="f-eq">att = (gf ⁄ gf̄)<sup>p/(p+K)</sup>, K = 8</div>
+            <div class="f-eq" style="font-size:17px">λ<sub>h</sub> = λ̄<sub>home</sub> · att<sub>H</sub> · def<sub>A</sub></div>
+            <div class="f-note">主客场分开统计，按有效场次 p 收缩到联赛均值，避免小样本被高估。每场按近因半衰期 180 天加权；近 6 场状态只温和修正总进球（权重 0.15）。这是模型「盘口之外的输入」，没有它模型就退化成复述盘口。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">04 · Blend &amp; cap</div>
+            <div class="f-eq">λ = λ<sub>市场</sub> + clamp[k·(λ<sub>独立</sub> − λ<sub>市场</sub>), ±cap<sub>λ</sub>]</div>
+            <div class="f-eq" style="font-size:17px">k = 0.35（联赛）/ 0.25（杯赛）</div>
+            <div class="f-note">联赛位移封顶 ±0.35 球 / ±0.04 份额；杯赛与国际赛 ±0.25 球 / ±0.02 份额。独立层只能温和修正市场，不能用跨赛事样本整体推翻定价；触发封顶会标记 blendCapped 并在报告披露。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">05 · Score grid &amp; Dixon-Coles</div>
+            <div class="f-eq">P(X = k) = e<sup>−λ</sup> · λ<sup>k</sup> ⁄ k!</div>
+            <div class="f-eq" style="font-size:17px">τ(0,0)=1−λ<sub>h</sub>λ<sub>a</sub>ρ；ρ = −0.15（v9.2）</div>
+            <div class="f-note">解出 12×12 比分矩阵，胜平负、让球、大小球、双方进球、比分分布全部从这张矩阵读出，不单独建模。v9.2 把 ρ 由 −0.10 调到 <b>−0.15</b>，并且只在<b>基准平局概率 ≥22% 的均衡场</b>把对角元（平局格）×<b>1.15</b>；强弱悬殊场不加压，避免把强热门平局错估成 +EV。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">06 · All markets</div>
+            <div class="f-eq">P(主胜) = Σ<sub>i&gt;j</sub> P(i,j)，net = i − j + hc</div>
+            <div class="f-note">让球盘用同一张矩阵重算：净胜球 net = i − j + hc（hc 为主队让球数）。因此「让球主胜」与「胜平负主胜」方向可以相反——强队赢 1 球仍可能输盘，报告必须写清「球队 + 让球数」。总进球 8 桶、4 区间、双方进球与半全场 9 项同样由矩阵求和得出。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">07 · Uncertainty σ</div>
+            <div class="f-eq">σ = σ<sub>market</sub> + σ<sub>team</sub></div>
+            <div class="f-eq" style="font-size:17px">σ<sub>market</sub>=0.10+离散度，σ<sub>team</sub>=0.30/√有效场次</div>
+            <div class="f-note">λ 的不确定性拆成市场噪声与独立层抽样误差两项，σ 越大，置信闸门要求的边际越高，越容易「不推荐」。σ 是模型诚实的一部分，不是可省略的修饰。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">08 · EV &amp; ρ gate</div>
+            <div class="f-eq">EV = p · o − 1 ≥ 3%</div>
+            <div class="f-eq" style="font-size:17px">edge &gt; ½(p<sub>max</sub> − p<sub>min</sub>)(σ)</div>
+            <div class="f-note">推荐必须同时通过：EV ≥ 3%、模型概率边际 ≥ 2.5pp 且大于 σ 带来的不确定性、EV 在 ρ ∈ {0, −0.05, −0.10, −0.15} 下全部同号且为正（ρ 闸门复算使用同一条件平局放大口径）。赔率 &lt;1.35 与单关关闭一律不产出单场推荐。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">09 · Direction gate &amp; favourite guard（v9.2）</div>
+            <div class="f-eq">|p<sub>model</sub> − p<sub>devig</sub>| &lt; 4pp → 采信去水方向</div>
+            <div class="f-eq" style="font-size:17px">p<sub>devig</sub>(fav) ≥ 65% → 禁止推荐平局/冷门侧</div>
+            <div class="f-note">方向闸门：模型首选与去水首选不一致且概率差 &lt;4pp 时，展示方向采信去水并标记 spfSrc。强热门保护：去水热门 ≥65% 时禁止推荐平局或冷门侧——独立层对强队收缩偏差会制造假 EV（例：曼城 1.12 时平局 6.75 被拦下）。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">10 · League tuning gate（v9.1）</div>
+            <div class="f-eq">LOO 验证：1X2 logloss ↓ 且进球 MAE 不升</div>
+            <div class="f-note">联赛习惯只允许两种形式入模：可溯源的赛事情境修正（轮换/新帅/疲劳/告别战等，量化到 <b>injuryAdj</b>、双源、设否决）与联赛先验披露（场均进球/主客/平局率/大 2.5 率，双源）。纯联赛进球环境缩放（经验 LOO 因子或外部赛季先验乘 λ）必须在回测池上稳定改善 1X2 与进球误差才允许启用；26 场池验证五方案全未过，默认因子 1。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">11 · Shengfucai coverage</div>
+            <div class="f-eq">T = Π |S<sub>i</sub>|，P(K=k) = 卷积</div>
+            <div class="f-note">传足 14 场复式：每场选择集合 Sᵢ 的注数为乘积；命中场次数 K 的分布用独立概率卷积求出，贪心把预算分配到边际提升最大的双选上，输出全中与 ≥13 场覆盖率；任九按单选项的概率乘积给出。复式只提高覆盖、不改变负期望，报告必须写明。</div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-tag">12 · Lineage backtrack K-line</div>
+            <div class="f-eq">open = 初盘均值，close = 即时均值；影线 = 机构最低~最高</div>
+            <div class="f-note">每队取最近 10 场正式比赛，逐场抓 12 家核心海外机构（Bet365 / William Hill / Ladbrokes / Bwin / Pinnacle / Crown / Macauslot / 香港马会 / Interwetten / 10BET / Sbobet / IBCBET）的初盘与即时欧赔；红涨绿跌（红=赔率升、绿=赔率降）。异常悬殊比赛剔除：杯赛且让球 ≥1.5 或热门 ≤1.30、任意赛事让球 ≥2 或热门 ≤1.15；保留顶级联赛对次级联赛、让球 ≤1 的杯赛。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BACKTEST -->
+  <section id="backtest">
+    <div class="wrap">
+      <div class="rv">
+        <div class="kicker"><i></i>回测校准</div>
+        <h2 class="sec-title">先承认不准，<br><span class="serif">再谈哪里准。</span></h2>
+        <p class="sec-sub">回测与公式合在本页：每轮先用已完赛场次量化「实际命中率 vs 盘口隐含」，再据此改阈值。单轮 30 场左右的样本标准误普遍在 8–10pp，任何小于 15pp 的偏差不写进结论，只进待验证清单。</p>
+
+        <h3 style="font-size:15px;margin:30px 0 4px">v9.2 平局校准（44 场池：11-29 20 场 + 11-30 6 场 + 12-09 18 场）</h3>
+        <p class="sec-sub" style="font-size:12.8px">池内实际平局率 <b>31.8%</b>，旧默认模型只给 25.0%；12-09 轮 18 场出现 7 场平局（38.9%）。扫描结果（<code class="mono">tmp/draw_cond_1218.js</code>）：</p>
+        <table class="tbl rv">
+          <thead><tr><th>方案</th><th>1X2 logloss</th><th>Brier</th><th>预测平局率</th><th>结论</th></tr></thead>
+          <tbody>
+            <tr><td>旧默认 ρ −0.10，无放大</td><td class="num">1.0881</td><td class="num">0.6619</td><td class="num">25.0%</td><td>对照</td></tr>
+            <tr><td>ρ −0.15，无放大</td><td class="num">1.0853</td><td class="num">0.6599</td><td class="num">26.1%</td><td>改善小</td></tr>
+            <tr><td>ρ −0.15，全量 ×1.15</td><td class="num">1.0792</td><td class="num">0.6547</td><td class="num">28.9%</td><td>强热门过度</td></tr>
+            <tr class="hl"><td>ρ −0.15，条件 ×1.15（基准平局 ≥22%）</td><td class="num">1.0753</td><td class="num">0.6530</td><td class="num">28.6%</td><td><span class="pill">采用</span></td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:15px;margin:34px 0 4px">12-09 轮逐市场命中（18 场）</h3>
+        <table class="tbl rv">
+          <thead><tr><th>口径</th><th>结果</th><th>结论</th></tr></thead>
+          <tbody>
+            <tr><td>模型方向 vs 去水方向</td><td class="num">22.2% vs 27.8%</td><td>模型方向不可靠 → v9.2 方向闸门</td></tr>
+            <tr><td>平局</td><td class="num">7 / 18（38.9%）</td><td>实际远超模型 25.0% → ρ + 条件平局校准</td></tr>
+            <tr class="hl"><td>大 / 小 2.5</td><td class="num">61.1%</td><td>衍生市场仍是方向判断最好的一项</td></tr>
+            <tr><td>让球盘</td><td class="num">61.1%</td><td>同一张比分矩阵派生</td></tr>
+            <tr><td>双方进球</td><td class="num">61.1%</td><td>派生市场</td></tr>
+            <tr><td>比分 top-5 覆盖</td><td class="num">38.9%</td><td>永不给单值比分</td></tr>
+            <tr><td>传足 26181 期</td><td class="num">9 / 14（64.3%），Brier 0.5115</td><td>单选基线</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:15px;margin:34px 0 4px">v9.1 联赛特调验证（26 场池）</h3>
+        <table class="tbl rv">
+          <thead><tr><th>方案</th><th>1X2 logloss</th><th>Brier</th><th>大 2.5 logloss</th><th>进球 MAE</th><th>结论</th></tr></thead>
+          <tbody>
+            <tr><td>基线</td><td class="num">1.0066</td><td class="num">0.6076</td><td class="num">0.6147</td><td class="num">1.275</td><td>对照</td></tr>
+            <tr><td>经验 LOO n≥4</td><td class="num">1.0132</td><td class="num">0.6121</td><td class="num">0.6141</td><td class="num">1.265</td><td>拒</td></tr>
+            <tr><td>外部先验 ±10%</td><td class="num">1.0069</td><td class="num">0.6080</td><td class="num">0.6108</td><td class="num">1.305</td><td>拒</td></tr>
+            <tr><td>外部先验 ±6%</td><td class="num">1.0064</td><td class="num">0.6076</td><td class="num">0.6145</td><td class="num">1.299</td><td>改善 ≤0.0002 噪声内，拒</td></tr>
+          </tbody>
+        </table>
+        <p class="sec-sub" style="margin-top:18px;font-size:12.8px">结论：纯联赛环境缩放无稳定改善 → 默认因子 1；特调只保留可溯源的赛事情境修正与先验披露。池扩到 60+ 场后重跑再评估。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- KLINE -->
+  <section id="kline">
+    <div class="wrap">
+      <div class="rv">
+        <div class="kicker"><i></i>线性回溯</div>
+        <h2 class="sec-title">每支球队的<br><span class="serif">机构欧赔 K 线。</span></h2>
+        <p class="sec-sub">数据中心里的「线性回溯」不是赔率记录截图，而是逐场抓取球队真实近 10 场正式比赛的赛前机构赔率，用股票 K 线形式复盘机构定价过程。</p>
+        <div class="kv-list rv">
+          <div class="kv"><b>数据抓取</b><span>捷报 analysisJs 近况 <code class="mono">h_data/a_data</code> 取每队真实近 10 场与历史 fid；逐场抓球探 <code class="mono">1x2d.titan007.com/{fid}.js</code>，按 12 家核心海外机构白名单提取初盘与即时欧赔。</span></div>
+          <div class="kv"><b>K 线定义</b><span>实体下沿 = 12 家初盘均值 <em>open</em>，实体上沿 = 即时均值 <em>close</em>；影线 = 机构间即时最低~最高。红涨绿跌：<em>红 = 赔率上升（机构降温）</em>，<em>绿 = 赔率下降（机构加码）</em>。可切换主胜/平局/客胜，点击蜡烛查看逐家初盘与即时报价。</span></div>
+          <div class="kv"><b>过滤规则</b><span>剔除异常悬殊比赛：杯赛（联赛名含「杯」）且 |让球| ≥ 1.5 或热门赔率 ≤ 1.30；任意赛事 |让球| ≥ 2 或热门赔率 ≤ 1.15。保留顶级联赛 vs 次级联赛、让球 ≤ 1 的杯赛。每队按时间倒序取最近 10 场。</span></div>
+          <div class="kv"><b>快照嵌入</b><span>结果写入 <code class="mono">data.js</code> 的 <code class="mono">lineback</code> 字段：<code class="mono">orders[{no,home,away,hid,aid}]</code> + <code class="mono">teams{teamId:{name,no,side,matches[]}}</code>，前端 <code class="mono">lineback.js</code> 用纯 SVG 自绘 K 线。</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARAMS -->
+  <section id="params">
+    <div class="wrap">
+      <div class="rv">
+        <div class="kicker"><i></i>常量表</div>
+        <h2 class="sec-title">所有阈值，<br><span class="serif">写死在代码里。</span></h2>
+        <table class="params rv">
+          <thead><tr><th>常量</th><th>取值</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td>RHO</td><td>−0.15</td><td>Dixon-Coles 低比分相关修正（v9.2 由 −0.10 调整），同时用于 ρ 敏感性检验</td></tr>
+            <tr><td>DRAW_BOOST</td><td>×1.15（条件）</td><td>仅当基准平局率 ≥22% 时放大平局对角元；强弱悬殊场不放大</td></tr>
+            <tr><td>RHO_SET</td><td>0 / −0.05 / −0.10 / −0.15</td><td>ρ 敏感性闸门取值：四个 ρ 下 EV 必须同号且为正</td></tr>
+            <tr><td>K_BLEND</td><td>0.35 / 0.25</td><td>独立层融合权重：联赛 0.35，杯赛与国际赛 0.25</td></tr>
+            <tr><td>cap</td><td>±0.35 球 / ±0.04 份额</td><td>联赛位移封顶（杯赛 ±0.25 / ±0.02），触发即标记 blendCapped</td></tr>
+            <tr><td>K_SHRINK</td><td>8</td><td>独立强度收缩常数，样本越少越靠近联赛均值</td></tr>
+            <tr><td>K_SHRINK_BOOKS</td><td>10</td><td>共识庄家数低于此值时融合权重向市场模型收缩</td></tr>
+            <tr><td>MIN_ODDS</td><td>1.35</td><td>低于此赔率在 13.9% 抽水下结构性负 EV，不做单场推荐</td></tr>
+            <tr><td>MIN_EV</td><td>3%</td><td>推荐所需的最低模型期望值</td></tr>
+            <tr><td>MIN_EDGE</td><td>2.5pp</td><td>模型概率与隐含概率的最低边际</td></tr>
+            <tr><td>half-life</td><td>180 天</td><td>近期得失球的时间衰减半衰期</td></tr>
+            <tr><td>状态权重</td><td>0.15</td><td>近 6 场状态对总进球的温和修正权重</td></tr>
+            <tr><td>σ_market</td><td>0.10 + 离散度</td><td>λ 不确定性的市场噪声项</td></tr>
+            <tr><td>σ_team</td><td>0.30 / √有效场次</td><td>独立层抽样误差项</td></tr>
+            <tr><td>方向闸门</td><td>4pp</td><td>模型与去水首选不一致且差 &lt;4pp 时采信去水方向</td></tr>
+            <tr><td>强热门保护</td><td>65%</td><td>去水热门 ≥65% 时禁止推荐平局/冷门侧</td></tr>
+          </tbody>
+        </table>
+        <p class="sec-sub" style="margin-top:22px;font-size:12.6px">实现源码：<a href="https://github.com/laoyangnb666/jc-football-report/blob/main/scripts/analyze.js" target="_blank" rel="noopener" style="color:var(--green);font-weight:500">scripts/analyze.js</a> ｜完整规则：<a href="skill.html" style="color:var(--green);font-weight:500">Skill 文档</a> ｜查看当期数据：<a href="app.html" style="color:var(--green);font-weight:500">数据中心</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="brand" style="gap:11px">
+        <img class="logo-mark" src="assets/logo.png" alt="jc-football-report" width="32" height="32">
+        <span><b>jc-football-report</b><small>Free · Open source</small></span>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/laoyangnb666/jc-football-report" target="_blank" rel="noopener">GitHub</a>
+        <a href="algorithm.html">算法</a>
+        <a href="skill.html">Skill 文档</a>
+        <a href="simulator.html">模拟投注</a>
+        <a href="https://github.com/laoyangnb666/jc-football-report/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      本项目是统计与定价方法论的开源实现，仅供研究与学习使用。所有概率均为模型与盘口的推算值，<b>不构成任何投注建议，不承诺任何收益</b>。
+      回测样本有限，标准误在 8–10pp，任何小于 15pp 的偏差都不具统计显著性。博彩具有极高风险，参与即可能损失全部本金；请遵守所在地区法律法规，未满 18 周岁禁止参与。
+    </p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  function reveal(){
+    var items = document.querySelectorAll('.rv');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .08, rootMargin: '0px 0px -30px 0px' });
+      items.forEach(function(n){ io.observe(n); });
+      setTimeout(function(){ items.forEach(function(n){ n.classList.add('in'); }); }, 1200);
+    } else {
+      items.forEach(function(n){ n.classList.add('in'); });
+    }
+  }
+  reveal();
+})();
+</script>
+</body>
+</html>
