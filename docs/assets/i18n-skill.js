@@ -355,7 +355,7 @@ I18N.extend({
       <table>
         <thead><tr><th>Route</th><th>Predictor</th><th>Inputs (strict isolation)</th><th>Rule / output</th></tr></thead>
         <tbody>
-          <tr><td><b>N1</b></td><td>Local algorithm <code>predictMatch(row)</code></td><td>JC odds, 33–35 bookmaker consensus, Crown, home/away stats, referee discipline, numeric rest/injury inputs</td><td>v9.2 tri-market consensus λ + independent strength + discipline / ρ / direction gate / favourite guard; output <code>[H,D,A]</code>, confidence <code>clip(0.82−σ×1.0, 0.45, 0.78)</code></td></tr>
+          <tr><td><b>N1</b></td><td>Local algorithm <code>predictMatch(row)</code></td><td>JC odds, 30–35 bookmaker consensus, Crown, home/away stats, referee discipline, numeric rest/injury inputs</td><td>v9.2 tri-market consensus λ + independent strength + discipline / ρ / direction gate / favourite guard; output <code>[H,D,A]</code>, confidence <code>clip(0.82−σ×1.0, 0.45, 0.78)</code></td></tr>
           <tr><td><b>N2</b></td><td>DeepSeek V4.1 flash 1214 numeric</td><td><code>buildNumericPrompt(row, base)</code>: numbers + algorithm output only, <b>no qual</b></td><td>qianfan CLI outputs JSON <code>{direction,probs,confidence,score,evPick,notes}</code></td></tr>
           <tr><td><b>N3</b></td><td>TRAE local numeric</td><td>Market de-vig anchor, independently weighted with home/away split goals, form, rest days, red-card risk and open→live drift</td><td>Local rule script <code>gen_trae_routes_20270102.py</code>; no external model; same output shape</td></tr>
           <tr><td><b>I1</b></td><td>Local info formula <code>formulaInfoRoute(info)</code></td><td><code>infoLayer(qual).adjH</code> (one-sided ±0.28)</td><td><code>norm([0.38·e<sup>1.8adj</sup>, 0.30, 0.32·e<sup>−1.8adj</sup>])</code>, confidence <code>clip(0.50+0.30·|adj|/0.28, 0.45, 0.72)</code></td></tr>
@@ -452,7 +452,7 @@ Authorization: Bearer &lt;Token Plan Personal dedicated key; env only, never sav
         <thead><tr><th>Pattern</th><th>Points</th><th>How it is computed</th></tr></thead>
         <tbody>
           <tr><td>Late single-book one-sided crash/spike <code>late_single_book_drop</code></td><td>+24</td><td>Max per-book open→live move minus market-average move (excess), capped then ×0.24</td></tr>
-          <tr><td>Cross-book dispersion / outliers <code>cross_book_outlier</code></td><td>+18</td><td>De-vig probability σ across 33–35 books; count of books deviating from consensus by &gt;max(5.5pp, 2.3σ)</td></tr>
+          <tr><td>Cross-book dispersion / outliers <code>cross_book_outlier</code></td><td>+18</td><td>De-vig probability σ across 30–35 books; count of books deviating from consensus by &gt;max(5.5pp, 2.3σ)</td></tr>
           <tr><td>Line vs strength/motivation mismatch <code>line_mismatch</code></td><td>+16</td><td>Handicap clearly inconsistent with team strength/motivation (qual/fundamental evidence)</td></tr>
           <tr><td>Sharp/soft split <code>sharp_soft_split</code></td><td>+14</td><td>Pinnacle/Betfair/Sbobet persistently opposite to the rest</td></tr>
           <tr><td>Abnormal news aligned with money <code>news_anomaly</code></td><td>+12</td><td>Only cleaned <code>newsAnomaly</code> (genuine fixing/outside-news anomaly); normal drift = 0</td></tr>
@@ -528,7 +528,7 @@ for x in pred:
       <h2 id="checklist" class="anchor">8 · Pre-delivery checklist (itemised)</h2>
       <ul>
         <li>Market snapshot, current time, kickoff times and official JC on-sale status verified; started/hidden matches forced “Closed / No buy”.</li>
-        <li>Numeric layer stored: 33–35 bookmaker odds, Crown handicap/totals 34/34, official JC 34/34, home/away stats, referee discipline; missing reasons explained; closed/handicap-only matches corrected.</li>
+        <li>Numeric layer stored: 30–35 bookmaker odds, Crown handicap/totals 34/34, official JC 34/34, home/away stats, referee discipline; missing reasons explained; closed/handicap-only matches corrected.</li>
         <li>Every qual entry has evidence URLs and gaps; leagueTarget not mis-used as league ambition; newsAnomaly not counting normal drift; empty referee names back-filled from the local referee page; browser vs WebSearch origin labelled.</li>
         <li>Numeric ×3 inputs contain no qual; info ×3 inputs contain no odds/model outputs; all 3+3 outputs complete per match; arkcli and qianfan not counted as two models.</li>
         <li><code>w_info</code> within 8%–48% and varying per match; <code>infoReliability</code> varies with gaps/referee/evidence.</li>
