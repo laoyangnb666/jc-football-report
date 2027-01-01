@@ -94,7 +94,7 @@
   var path = '';
   try { path = decodeURIComponent(location.pathname || ''); } catch (e) {}
   var saved = '';
-  try { saved = localStorage.getItem('jc_lang') || ''; } catch (e) {}
+  try { saved = localStorage.getItem('jc-lang') || ''; } catch (e) {}
   var lang = (saved === 'en' || saved === 'zh') ? saved : ((navigator.language || '').toLowerCase().indexOf('en') === 0 ? 'en' : 'zh');
 
   function render() {
@@ -113,7 +113,7 @@
 
   document.getElementById('langBtn').addEventListener('click', function () {
     lang = lang === 'zh' ? 'en' : 'zh';
-    try { localStorage.setItem('jc_lang', lang); } catch (e) {}
+    try { localStorage.setItem('jc-lang', lang); } catch (e) {}
     render();
   });
   render();

@@ -209,6 +209,9 @@
     dict: {
       /* 导航 */
       '首页': 'Home',
+      '数据中心': 'Data Center',
+      '数据中心（免费）': 'Data Center',
+      '算法': 'Algorithms',
       'Skill 文档': 'Skill Docs',
       '模拟投注': 'Simulator',
       '21 点': 'Blackjack',
