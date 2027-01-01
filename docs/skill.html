@@ -22,10 +22,48 @@ html[lang="en"] .wf-fig .wf-en{display:block}
 .v14card .l{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#959889}
 .v14card b{display:block;font-size:13.2px;margin:5px 0 6px}
 .v14card p{font-size:11.8px;color:var(--muted);line-height:1.65}
-.v14eq{margin-top:16px;background:#133C25;color:#EEF4EC;border-radius:14px;padding:14px 18px;font-size:12.2px;line-height:1.8}
-.v14eq b{color:#C6A867}
-.v14eq code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;color:#F3E3B3 !important;background:transparent !important;border:0 !important;padding:0 !important;box-shadow:none !important;white-space:normal;font-size:12px}
+.v14eq{margin:18px 0 22px;background:linear-gradient(160deg,#133C25,#0E2E1C);color:#EEF4EC;border:1px solid rgba(198,168,103,.35);border-radius:18px;padding:20px 24px;font-size:12.8px;line-height:2;box-shadow:0 14px 34px rgba(12,36,23,.16);overflow-wrap:anywhere}
+.v14eq b{color:#E8C766;font-weight:600}
+.v14eq code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;color:#F3E3B3 !important;background:transparent !important;border:0 !important;padding:0 !important;box-shadow:none !important;white-space:normal;font-size:12.2px;line-height:1.85;overflow-wrap:anywhere;word-break:break-word}
 @media(max-width:860px){.v14grid{grid-template-columns:1fr}}
+
+/* ===== Skill 文档版式整理：目录卡 + 表格滚动容器 + 可读性 ===== */
+.doc-hero{padding:126px 0 30px}
+.doc-layout{grid-template-columns:204px minmax(0,1fr);gap:38px}
+.toc{top:100px;background:rgba(255,255,255,.76);border:1px solid var(--line);border-left:3px solid var(--green-mid);border-radius:16px;padding:16px 12px 14px;box-shadow:0 14px 34px rgba(20,30,25,.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-height:calc(100vh - 124px);overflow-y:auto}
+.toc h5{margin:0 0 8px 8px;font-size:9.5px;letter-spacing:.18em;color:#8E9287}
+.toc a{padding:7px 10px;border-radius:9px;font-size:12.4px;color:#4A4F48;line-height:1.42;transition:background .16s,color .16s}
+.toc a:hover{background:#EDF3EA;color:var(--green)}
+.toc a.on{background:#14532D;color:#F6F9F4;font-weight:500}
+.doc{min-width:0;font-size:14px;color:#353A34}
+.doc p{font-size:14px;line-height:1.85;margin-bottom:13px}
+.doc ul,.doc ol{margin:0 0 14px 22px}
+.doc li{font-size:14px;line-height:1.8;margin-bottom:7px}
+.doc h2{font-size:25px;letter-spacing:-.025em;margin:52px 0 16px;padding-top:22px;border-top:1px solid var(--line);scroll-margin-top:104px}
+.doc>p:first-child+h2{margin-top:34px;padding-top:0;border-top:0}
+.doc h3{font-size:16.5px;margin:28px 0 10px;color:#1F2A23}
+.doc code{line-height:1.55;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+.doc pre{font-size:12px;border-radius:16px;padding:18px 20px;margin:0 0 18px}
+.doc pre code{white-space:pre;overflow-wrap:normal;word-break:normal}
+.doc .table-scroll{margin:12px 0 22px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow-x:auto;box-shadow:0 8px 24px rgba(20,30,25,.045);-webkit-overflow-scrolling:touch}
+.doc .table-scroll table{width:100%;min-width:760px;margin:0;border-collapse:collapse;font-size:12.7px;border-radius:0}
+.doc table th{background:#F7F4EE;padding:11px 13px;border-bottom:1px solid var(--line);font-size:9.8px;letter-spacing:.13em;font-weight:600;color:#6B7068;white-space:nowrap}
+.doc table td{padding:11px 13px;border-bottom:1px solid #EFEAE0;line-height:1.68;vertical-align:top;color:#3D423C}
+.doc table td:first-child{font-weight:500;color:#1F2A23}
+.doc table tbody tr:nth-child(even) td{background:#FBFCF9}
+.doc table tbody tr:last-child td{border-bottom:0}
+.doc table td code{font-size:11.4px;overflow-wrap:anywhere;word-break:break-word}
+.doc table a{color:var(--green);text-decoration:none;border-bottom:1px solid rgba(20,83,45,.25)}
+.doc blockquote,.doc .callout{border-radius:14px;line-height:1.8}
+.wf-fig{margin:20px 0 24px;border-radius:18px}
+@media(max-width:1120px){.doc-layout{grid-template-columns:190px minmax(0,1fr);gap:28px}}
+@media(max-width:960px){
+  .doc-hero{padding:112px 0 22px}
+  .doc-layout{grid-template-columns:1fr;gap:22px}
+  .doc h2{font-size:22px;margin-top:38px}
+  .doc .table-scroll table{min-width:700px}
+}
+@media(max-width:560px){.doc .table-scroll table{min-width:620px}}
 </style>
 </head>
 <body>
@@ -71,9 +109,11 @@ html[lang="en"] .wf-fig .wf-en{display:block}
       <a href="#six">二、六路与动态融合</a>
       <a href="#rules">三、V14 铁律</a>
       <a href="#data">四、数据口径与清理</a>
-      <a href="#report">五、简洁报告与验收</a>
-      <a href="#api">六、核心 API</a>
-      <a href="#checklist">七、交付前自检</a>
+      <a href="#fix">五、假球评分与参与度</a>
+      <a href="#report">六、简洁报告与验收</a>
+      <a href="#api">七、核心 API</a>
+      <a href="#checklist">八、交付前自检</a>
+      <a href="#faq">九、常见坑与 FAQ</a>
       <a href="#refs">参考文件</a>
     </aside>
 
@@ -360,6 +400,44 @@ for x in pred:
   </div>
 </footer>
 <script src="assets/i18n.js?v=20270102a"></script>
-<script src="assets/i18n-skill.js?v=20270102b"></script>
+<script src="assets/i18n-skill.js?v=20270102c"></script>
+<script>
+(function(){
+  function wrapTables(){
+    document.querySelectorAll('.doc table').forEach(function(t){
+      if (t.parentElement && t.parentElement.classList.contains('table-scroll')) return;
+      var w = document.createElement('div');
+      w.className = 'table-scroll';
+      t.parentNode.insertBefore(w, t);
+      w.appendChild(t);
+    });
+  }
+  function bindToc(){
+    if (window.__jcTocIO) { try { window.__jcTocIO.disconnect(); } catch(e){} window.__jcTocIO = null; }
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+    var map = {};
+    links.forEach(function(a){
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) map[id] = a;
+    });
+    if (!('IntersectionObserver' in window) || !Object.keys(map).length) return;
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        links.forEach(function(a){ a.classList.remove('on'); });
+        if (map[e.target.id]) map[e.target.id].classList.add('on');
+      });
+    }, { rootMargin: '-110px 0px -68% 0px', threshold: 0 });
+    Object.keys(map).forEach(function(id){ io.observe(document.getElementById(id)); });
+    window.__jcTocIO = io;
+  }
+  function init(){ wrapTables(); bindToc(); }
+  document.addEventListener('DOMContentLoaded', init);
+  window.addEventListener('load', init);
+  setTimeout(init, 120);
+  setTimeout(init, 450);
+})();
+</script>
 </body>
 </html>
