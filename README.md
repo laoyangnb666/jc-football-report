@@ -53,14 +53,14 @@
 
 ## 这是什么
 
-这不是「预测谁会赢」的工具，而是一套**定价与风险视角**的分析流程：
+这不是「预测谁会赢」的工具，而是 V14 的**双数据层 + 六路独立预测 + 动态融合**流程：
 
-- 把赔率去水（de-vig）还原成市场隐含概率
-- 用泊松 + Dixon-Coles 拟合出比分矩阵，一次性导出胜平负、让球、总进球、双方进球等市场的概率
-- 把「模型概率」「盘口去水概率」「公众支持率」三者对比，找出**结构性偏离**
-- 对每一场比赛写出可复算的判断，带具体选项、赔率和数字理由
+- **纯数字层**：33–35 家欧赔（球探 1x2d）、Crown 全指数亚盘/大小球、主客分离统计、裁判红黄牌、休息与伤停数字、竞彩官方全部玩法；拿不到才联网搜索
+- **非数字情报层**：社媒/发布会兴奋度、裁判地区与家庭背景、踢法对位、体能/伤病复发与位置影响、赛事地位与赛前形势、赛事重视度、负面新闻、是否被联盟针对、假球信号；要求用浏览器打开直播吧、懂球帝逐场抓取，每项带 `evidence` URL 与 `gaps`
+- **六路独立预测**：数字场景 3 路（本地算法 `predictMatch` / DeepSeek V4.1 flash 1214 数字版 / TRAE 本地数字版）× 信息场景 3 路（`infoLayer` 公式 / DeepSeek 信息版 / TRAE 本地信息版），输入严格隔离
+- **动态融合 + 双评分**：层内按置信度合成并计算一致性；层间 `w_info` 8%–48% 由信息一致性与情报可靠度逐场决定（不再固定 62/38）；参与度 1–100（>30 必写购买策略）、假球嫌疑 1–100（≥40 扣分、≥60 禁投）、每场小框「要买（仅串关腿）/ 不买 / 停售」
 
-核心立场：**目标是校准，不是预测。** 预测对错不重要，长期概率估准、看清抽水在哪里，才有意义。
+核心立场：**目标是校准，不是预测。** 预测对错不重要，长期概率估准、把情报与缺口诚实标出来、看清抽水在哪里，才有意义。
 
 ## 全免费软件（2026-12-26 起）
 
@@ -79,6 +79,9 @@
 
 | 特征 | 说明 |
 |---|---|
+| **V14 非数字情报层** | 社媒/发布会兴奋度、裁判地区/家庭背景、踢法对位、体能/伤病复发/位置影响、赛事重视度、负面新闻、是否被联盟针对、假球信号；语义清理（leagueTarget 只表示被针对、newsAnomaly 只认真实异常）+ evidence URL/gaps |
+| **V14 六路独立预测 + 动态融合** | 数字 3 路（本地算法 / DeepSeek V4.1 flash 1214 数字版 / TRAE 数字版）× 信息 3 路（公式 / DeepSeek 信息版 / TRAE 信息版）；层内置信度合成，层间 w_info 8%–48% 逐场动态 |
+| **双评分与购买小框** | 参与度 1–100（>30 必须写策略）；假球嫌疑 1–100（≥40 扣分、≥60 禁投）；每场「要买（仅串关腿）/不买/停售」；已开赛/官网隐藏停售不买 |
 | **逐场综合预测** | 每场按可靠度从高到低给出：胜平负 → 总进球（区间 + 8 桶）→ 比分 top-5 分布 |
 | **独立强度模型** | 用主客分离的得失球（比率法 + 样本量收缩）建立与盘口无关的概率，不再复述盘口 |
 | **市场映像融合** | 市场 λ 与独立 λ 按 k=0.35 融合，λ 三个来源全部披露 |
@@ -289,13 +292,13 @@ jc-football-report/
 
 ![V14 six-route independent forecasts and dynamic fusion](docs/assets/v14-workflow-en.svg)
 
-1. **Collect (numeric first, non-numeric second)** — numeric: official JC pools/odds/single flags, Titan007 1x2d 30–35 bookmaker odds, Crown full-index Asian handicap &amp; totals, home/away split stats, referee cards, numeric rest/injury inputs; web search only as fallback. Non-numeric: open Zhibo8 and Dongqiudi in a real browser per match (search only when pages do not exist) for social/press excitement, referee background, style match-ups, context, fitness/injury recurrence, competition priority, negative news and league targeting — evidence URLs and gaps disclosed, semantics cleaned.
+1. **Collect (numeric first, non-numeric second)** — numeric: official JC pools/odds/single flags, Titan007 1x2d 33–35 bookmaker odds, Crown full-index Asian handicap &amp; totals, home/away split stats, referee cards, numeric rest/injury inputs; web search only as fallback. Non-numeric: open Zhibo8 and Dongqiudi in a real browser per match (search only when pages do not exist) for social/press excitement, referee background, style match-ups, context, fitness/injury recurrence, competition priority, negative news and league targeting — evidence URLs and gaps disclosed, semantics cleaned.
 2. **Six independent forecasts + dynamic fusion** — numeric scenario ×3: local `predictMatch` / DeepSeek V4.1 flash 1214 numeric via qianfan CLI / TRAE local numeric. Info scenario ×3: local `infoLayer` formula / DeepSeek info-only / TRAE local info. Strict input isolation; confidence-weighted within layers + consensus; between layers `w_info = info consensus × info reliability ÷ (numeric consensus × 1.45 + …)` dynamic per match at 8%–48% (no longer fixed 62/38), then refit λ for scorelines/totals/handicap.
 3. **Concise final report (5 pages)** — participation 1–100 (>30 requires a written buying strategy), a Buy (parlay leg only) / No buy / Closed box per match, fix-suspicion 1–100 (≥40 penalty, ≥60 no bet), dark cover with buyable parlay legs and a final page for method, data hygiene and parlay maths.
 
 ### Changelog
 
-- **2027-01-02 · V14 (v14.6 six-route)** — Kernel V14 adds a non-numeric information layer (social/press excitement, referee region & family/disciplinary profile, style match-ups, match context & importance, fitness/injury recurrence & positional impact, competition priority/rotation, negative news, league targeting, match-fixing suspicion score 1–100) and a three-step workflow: numeric data first (Titan007 1x2d 30–35 books + Crown full index via `analysis/odds/{fid}.htm` + team stats + referee + official JC), then non-numeric data via browser-first collection from Zhibo8/Dongqiudi (WebSearch fallback, evidence URL + gaps per match), then six independent predictions: numeric scene = local algorithm + DeepSeek V4.1 flash 1214 (qianfan CLI) + TRAE local numeric; info scene = local formula `infoLayer` + DeepSeek info-only + TRAE local info. Inside each layer probabilities are confidence-weighted with a route-consensus score; between layers `w_info = scoreI/(scoreN×1.45+scoreI)` capped 8%–48% (dynamic per match, replacing fixed 62/38). Participation 1–100 (>30 requires a written purchase strategy; 34 matches all single-bet closed → parlay legs only); fixScore 1–100 with cleaned `newsAnomaly`; concise 5-page final-prediction PDF with per-match buy-box. Added `references/v14-six-route.md`; all references and the local `.trae` Skill copy synced. 2027-01-02 run: 34/34 qianfan CLI, 34/34 arkcli cross-check (33/34 direction agreement), 12 buy legs, 22 no-buy incl. 周五008 sale-closed.
+- **2027-01-02 · V14 (v14.6 six-route)** — Kernel V14 adds a non-numeric information layer (social/press excitement, referee region & family/disciplinary profile, style match-ups, match context & importance, fitness/injury recurrence & positional impact, competition priority/rotation, negative news, league targeting, match-fixing suspicion score 1–100) and a three-step workflow: numeric data first (Titan007 1x2d 33–35 books + Crown full index via `analysis/odds/{fid}.htm` + team stats + referee + official JC), then non-numeric data via browser-first collection from Zhibo8/Dongqiudi (WebSearch fallback, evidence URL + gaps per match), then six independent predictions: numeric scene = local algorithm + DeepSeek V4.1 flash 1214 (qianfan CLI) + TRAE local numeric; info scene = local formula `infoLayer` + DeepSeek info-only + TRAE local info. Inside each layer probabilities are confidence-weighted with a route-consensus score; between layers `w_info = scoreI/(scoreN×1.45+scoreI)` capped 8%–48% (dynamic per match, replacing fixed 62/38). Participation 1–100 (>30 requires a written purchase strategy; 34 matches all single-bet closed → parlay legs only); fixScore 1–100 with cleaned `newsAnomaly`; concise 5-page final-prediction PDF with per-match buy-box. Added `references/v14-six-route.md`; all references and the local `.trae` Skill copy synced. 2027-01-02 run: 34/34 qianfan CLI, 34/34 arkcli cross-check (33/34 direction agreement), 12 buy legs, 22 no-buy incl. 周五008 sale-closed.
 - **2026-12-26 · v10.0 — Free for all** — All paid features are disabled: payment, orders, subscriptions, per-report purchase and download credits are removed. The website data centre (current JC/SFC data, injury checks, SFC system plans, **Lineage Backtrack candlestick K-line**, match detail charts) and PDF report download are now **free with no login and no payment**. Local Skill stays free and open source.
 - **2026-12-18 · v9.2** — Draw calibration (ρ −0.10 → −0.15; diagonal cells ×1.15 only when the base draw probability ≥22%, i.e. balanced matches; 44-match pool logloss 1.0881→1.0753, Brier 0.6619→0.6530); direction gate (when model and de-vigged top directions differ and the gap is <4pp, the de-vigged direction is adopted); strong-favourite guard (no draw/underdog recommendation when the de-vigged favourite ≥65%). Two-part report (bets / analysis); league-specific tuning must pass a backtest gate; odds source switched to Titan007 1x2d (35 books) + Crown full index. The Skill package (SKILL.md / references / scripts) is synced to v9.2, so cloning or installing from this repo gives the latest version.
 - **2026-12-18 · Lineage Backtrack (线性回溯)** — Member data centre panel: for every team in the current issue, its last 10 official matches' pre-match odds from 12 core overseas bookmakers, drawn as a stock-style candlestick chart (body = mean opening → mean live; wick = min–max across books; red = odds up, green = odds down). Click a candle to see each bookmaker's opening/live prices. Automatically excludes mismatched cup ties (handicap ≥1.5 or favourite ≤1.30) and extreme mismatches (handicap ≥2 or favourite ≤1.15), while keeping top-flight vs second-tier cup games.
@@ -304,22 +307,30 @@ jc-football-report/
 
 ### What this is
 
-**jc-football-report** is an open-source Agent Skill for China Sports Lottery football (竞彩足球). It does not try to "pick the winner". It treats the market as a **pricing problem**: strip the bookmaker's margin out of the odds to recover implied probabilities, build a model that is independent of those odds, then compare model probability, de-vigged probability and public betting support to surface **structural mispricing** — and write that comparison up as a reproducible, per-match verdict plus a PDF report.
+**jc-football-report** is an open-source Agent Skill for China Sports Lottery football (竞彩足球). As of **V14** it is not a "pick the winner" tool but a **dual-layer intelligence + six-route independent forecasting + dynamic fusion** pipeline:
 
-Core stance: **calibration over prediction.** Being right on one match means nothing; estimating probabilities well over many matches and knowing exactly where the margin is taken is the whole point.
+- **Numeric layer** — 33–35 bookmaker 1X2 odds (Titan007 1x2d), Crown full-index Asian handicap &amp; totals, home/away split stats, referee cards, rest days and injury numbers, all official JC pools; web search only as fallback.
+- **Non-numeric information layer** — social/press excitement, referee region &amp; family background, style match-ups, fitness/injury recurrence and positional impact, match context and competition importance, competition priority, negative news, league targeting and match-fixing signals; collected browser-first from Zhibo8 and Dongqiudi per match, with `evidence` URLs and `gaps`, plus semantic cleanup (`leagueTarget` only means targeting, `newsAnomaly` only real anomalies).
+- **Six independent routes** — numeric scene ×3 (local `predictMatch` / DeepSeek V4.1 flash 1214 numeric via qianfan CLI / TRAE local numeric) and info scene ×3 (`infoLayer` formula / DeepSeek info-only / TRAE local info), with strict input isolation.
+- **Dynamic fusion + dual scores** — confidence-weighted within layers plus route consensus; between layers `w_info` is set per match between 8% and 48% from info consensus and info reliability (no longer fixed 62/38); participation 1–100 (>30 requires a written buying strategy), match-fixing suspicion 1–100 (≥40 penalty, ≥60 no bet), and a per-match Buy (parlay leg only) / No buy / Closed box.
+
+Core stance: **calibration over prediction.** Being right on one match means nothing; estimating probabilities well over many matches, honestly disclosing intelligence and gaps, and knowing exactly where the margin is taken is the whole point.
 
 ### Key ideas
 
+- **Two data layers, then two scoreboards.** Numeric market/team/referee facts and non-numeric context (social mood, referee background, style match-up, fitness/injury recurrence, importance, negative news, league targeting) are collected separately, all before any prediction; each match carries `evidence` URLs and disclosed `gaps`.
+- **Six routes, isolated inputs.** Numeric routes never read the qualitative layer; info routes never see odds or model outputs. Inside each scene the three routes are confidence-weighted with a consensus score; across scenes the weight of the information layer is dynamic per match (8%–48%).
+- **Dual scores decide action.** Participation 1–100 (above 30 must state a buying strategy) and fix-suspicion 1–100 (≥40 penalty, ≥60 banned) drive a per-match Buy / No buy / Closed verdict; a match already started or hidden by the official site is closed, never bought.
 - **De-vig everything.** Strip the 13%+ overround before comparing anything.
 - **Price against sharp books.** Use low-margin sharp lines as the probability benchmark, not the high-margin local book.
-- **Build an independent model.** Re-deriving probabilities from the odds is just restating the book. v2 fits a Dixon-Coles strength model from home/away split goal data, then blends it with the market at k=0.35.
-- **Injuries are a disclosed manual override.** v3 applies an explicit λ adjustment for confirmed absences — the basis must be stated in the report, never silently baked in.
-- **Two-part report.** Facts first (data analysis), conclusions second (forecast and stake plan). Read only part two to decide; read only part one to audit.
+- **Build an independent model.** Re-deriving probabilities from the odds is just restating the book. The numeric core fits a Dixon-Coles strength model from home/away split goal data, then blends it with the market at k=0.35.
+- **Injuries are a disclosed manual override.** Explicit λ adjustments for confirmed absences must be stated in the report, never silently baked in.
+- **Concise 5-page final report.** Cover with buyable parlay legs, per-match final forecast + participation + fix score + Buy/No buy box with strategy when participation >30, and a last page for method, data hygiene and parlay maths.
 - **Forecast in reliability order.** Every match gets 1X2 → total-goals band → top-5 correct-score distribution. **Never a single score** — top1 hit 0/7 in backtest, top5 hit 71.4%.
 - **Backtest first.** Every round starts by scoring the previous round and comparing hit rates against the book's implied probabilities before any new analysis.
 - **Δ is not a signal.** "Back the cold side" was falsified: cold options landed 30.0% vs 26.3% implied — inside an 8pp standard error.
 - **Traceable data.** Every number in the model must trace back to a source. Untraceable numbers stay in prose, marked "unverified".
-- **Parleys are structurally −EV.** Each leg's `p × odds` equals `1/(1+margin)`: with a 13.9% margin a single leg returns 0.878, a two-leg parley 0.771, a three-leg 0.677. The report therefore always concludes **singles first**.
+- **Parleys are structurally −EV.** Each leg's `p × odds` equals `1/(1+margin)`: with a 13.9% margin a single leg returns 0.878, a two-leg parley 0.771, a three-leg 0.677. The report therefore always concludes **singles first**; when all single bets are closed, only parlay legs are eligible and are labelled as such.
 - **Skill stores method only.** No specific odds, fixtures or conclusions are committed to this repo — those belong to a single report run.
 
 ### How a report is built (seven layers)
