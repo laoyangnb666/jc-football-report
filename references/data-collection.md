@@ -2,6 +2,31 @@
 
 核心四层（默认必抓）+ 扩展源（按缺口启用），按可信度排序。**每一份报告尾页必须列出实际用到的源、访问时间（到分钟）、以及哪些字段缺失。**
 
+## V14 采集口径（2027-01-02 起，优先于下文旧口径；完整细节见 [v14-six-route.md](v14-six-route.md)）
+
+**顺序硬约束（铁律 19）**：先收齐纯数字层并全部落盘 → 再收非数字层（**Chrome MCP 打开直播吧、懂球帝逐场抓原文；页面确实没有再 WebSearch/WebFetch**，可多 agent 并行）→ 全部 34 场齐了才进入第二步六路预测。
+
+### V14 数字源变更（旧文 A/B 节的当前替代）
+- **竞彩官网**：`https://webapi.sporttery.cn/gateway/jc/football/getMatchCalculatorV1.qry?poolCode=hhad,had,crs,ttg,hafu&channel=c`（`Referer: https://www.lottery.gov.cn/jc/jsq/zqspf/`）；Chrome MCP 再打开 `https://www.lottery.gov.cn/jc/jsq/zqspf/` 解析行 DOM 对照 `spf/rq/hc` 与停售状态。`single`/`bettingSingle` 不在 `had` 内。
+- **欧赔**：`https://1x2d.titan007.com/{fid}.js`（`var game=Array("f1|f2|公司名|初盘主平客 f3-f5|...|即时主平客 f10-f12|...")`，`min>1.01`、倒数和 1.00–1.35），白名单 `MAJOR` 35 家（V14 要求尽可能扩大，2027-01-02 实际只用 35 家，仍属待改进）。
+- **Crown 亚盘/大小球**：`https://live.nowscore.com/analysis/odds/{fid}.htm` 的 `Crown全指数` 表「全场」行；旧 `odds/match/{fid}.htm` 已变 JS 骨架不可用。Chrome 抽检地址同。
+- **主客统计**：`https://live.nowscore.com/analysisJs/data{fid}.js`（`h_data/a_data/teamNames`，按球队 ID 取主客分离）。
+- **裁判**：`https://live.nowscore.com/info/referee/{fid}.htm`（无数据页面 ~7.4KB 显示「本场暂无裁判分析数据」）；`disc` 有数据但 qual 空名时要回填。
+- **fid 映射**：Chrome MCP 打开 `https://live.nowscore.com/schedule.aspx?f=sc1/sc2` 读 `td[id^="mt_"]`，或 `livestatic.titan007.com/vbsxml/bfdata_ut.js`（`^` 分割：`p[0]=fid,p[2]=联赛,p[5]=主队,p[8]=客队,p[11]=时间,p[57]=竞彩编号`）。
+- **Chrome 必检**：在售 33 场（2027-01-02）中 31 场 SPF/RQ/让球完全一致、2 场仅让球确认；**`now > kickoff` 或官网已隐藏该场 → 强制「停售不买」**（周五008 01:30 开赛被隐藏）。禁止把已开赛场列“要买”。
+
+### V14 非数字源（旧 C/D 节的执行修正）
+- **必须浏览器打开直播吧 `https://www.zhibo8.com/` / `https://news.zhibo8.com/zuqiu/` 与懂球帝 `https://www.dongqiudi.com/` / `m.dongqiudi.com` 逐场抓取**，保存 URL/原文片段/抓取时间；拿不到才 `WebSearch/WebFetch`。禁止把 WebSearch 摘要说成浏览器抓取。
+- 2027-01-02 实况披露：5 组 agent 只用 WebSearch/WebFetch，170 条证据中懂球帝 47 条、直播吧仅 3 条、gaps 105 条；`social/style/background/rest/competition` 数值存在推断。**V14 要求后续必须补真实浏览器抓取，并把证据不足反映到 `infoReliability`（w_info 下调）。**
+- **`qual` schema 与语义清理**：见 [v14-six-route.md](v14-six-route.md) §1.2；重点：
+  - `leagueTarget` **只表示是否被联盟/裁判针对**，不是联赛目标（2027-01-02 原 34/34 被误填成保级/争冠目标，已全归 0）；
+  - `negativeNews` 只填场外负面（更衣室/欠薪/球迷抗议/转会/处罚），不混入连败/伤病；
+  - `fixSignals.newsAnomaly` 只填真实假球/盘外异常，正常变盘/基本面背离/伤停一致=0；
+  - 裁判 family/region 无公开就写 0/「无公开信息」，不猜；本地裁判页有数据的回填；
+  - 每个字段附 `evidence[{fact,url}]` 与 `gaps[]`。
+- **数字层与信息层输入隔离**：数字提示词 `buildNumericPrompt(row, predictMatch(row))` 不含 `qual`；信息提示词 `prompts_info_*.json` 不包含任何赔率/模型输出。
+- **非数字多模态未使用**：V14 允许 DeepSeek 多模态，但 2027-01-02 实际为纯文本调用（未喂首发图/伤停海报/视频）；要做需在数据采集层先落盘图片/视频并留出处。
+
 ## 一、源清单
 
 ### 核心四层（默认必抓）

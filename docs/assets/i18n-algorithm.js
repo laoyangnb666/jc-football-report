@@ -10,11 +10,30 @@ I18N.extend({
   },
   html: {
     'alg.main': `
+  <!-- V14 WORKFLOW -->
+  <section id="v14wf" style="padding-bottom:12px">
+    <div class="wrap">
+      <div class="kicker"><i></i>V14 · v14.6 · Workflow</div>
+      <h2 class="sec-title">V14 workflow: <span class="serif">two data layers, six forecasts, dynamic fusion.</span></h2>
+      <p class="sec-sub">The numeric layer and the information layer each run three independent forecasts before fusion. Numeric ×3 = local algorithm predictMatch / DeepSeek V4.1 flash 1214 numeric / TRAE local numeric. Info ×3 = local infoLayer formula / DeepSeek info-only / TRAE local info. Within each layer forecasts are confidence-weighted; between layers the info weight w_info is computed per match from route consensus and evidence quality (8%–48%), no longer fixed at 62/38.</p>
+      <figure class="wf-fig">
+        <img class="wf-zh" src="assets/v14-workflow-zh.svg" alt="V14 全新工作流程示意图" width="1200" height="760" loading="lazy">
+        <img class="wf-en" src="assets/v14-workflow-en.svg" alt="V14 workflow diagram" width="1200" height="760" loading="lazy">
+      </figure>
+      <div class="v14grid">
+        <div class="v14card"><div class="l">01 · DATA</div><b>Numeric first, non-numeric second</b><p>Numeric: 30–35 bookmaker odds, Crown Asian handicap &amp; totals, home/away stats, referee cards, official JC, numeric rest/injury inputs. Non-numeric: open Zhibo8 / Dongqiudi in a real browser for social &amp; pressers, referee background, style match-up, fitness/injury recurrence, motivation and negative news — evidence URLs + gaps disclosed; web search only as fallback.</p></div>
+        <div class="v14card"><div class="l">02 · SIX ROUTES</div><b>3 predictors × 2 scenarios</b><p>Numeric scenario: local algorithm / qianfan CLI DeepSeek numeric / TRAE numeric. Info scenario: infoLayer formula / DeepSeek info / TRAE info. Inputs stay strictly isolated: numeric routes never see qual; info routes never see odds or model outputs.</p></div>
+        <div class="v14card"><div class="l">03 · FUSION &amp; REPORT</div><b>Dynamic weights → concise final forecast</b><p>Within-layer confidence weighting + consensus; between layers w_info = info consensus × reliability ÷ (numeric consensus × 1.45 + …), 8%–48% per match. Participation 1–100 (>30 requires a written buying strategy); per-match box Buy (parlay leg only) / No buy / Closed; fix-suspicion score 1–100.</p></div>
+      </div>
+      <div class="v14eq"><b>Core formulas:</b> <code>P_layer = Σ(conf_i/Σconf)·p_i</code> · <code>consensus = 1 − 1.6×avgPairwiseTV</code> · <code>infoReliability = clamp(0.88−0.075×gaps + 0.06·[referee] + 0.04·[evidence≥5], 0.30, 0.90)</code> · <code>w_info = clamp(scoreI/(scoreN×1.45+scoreI), 0.08, 0.48)</code> · <code>P_final = (1−w_info)P_num + w_info P_info</code> → fitted λ recomputes scorelines, totals and handicaps. Fix-score 1–100 learns from confirmed cases + per-book open→live anomalies, cross-book dispersion, sharp/soft splits and cleaned news anomalies (≥40 penalty, ≥60 no bet).</div>
+    </div>
+  </section>
+
   <header class="doc-hero" style="padding-bottom:10px">
     <div class="wrap">
       <div class="kicker"><i></i>Algorithms · Formulas · Workflow</div>
       <h1>Algorithms: <span class="serif" style="color:var(--green)">from odds to probabilities.</span></h1>
-      <p class="lead">This page documents every algorithm, formula, workflow and backtest in jc-football-report. Every formula maps to a real implementation in <code class="mono">scripts/analyze.js</code>: odds are converted into probabilities, an independent model is built from information outside the price, and thresholds are calibrated by backtesting. Current model core: <b>v9.2</b>, with constants and backtest definitions synced to 2026-12-18.</p>
+      <p class="lead">This page documents every algorithm, formula, workflow and backtest in jc-football-report. Every formula maps to a real implementation in <code class="mono">scripts/analyze.js</code>: odds are converted into probabilities, an independent model is built from information outside the price, and thresholds are calibrated by backtesting. Current model core: <b>V14 (v14.6 six independent forecasts + dynamic fusion)</b>; the v9.2 numeric core keeps its 2026-12-18 backtest definitions, while the V14 six-route layer is new on 2027-01-02 and awaits post-match backtesting.</p>
       <div class="chips">
         <a class="chip a" href="#workflow"><b>01</b> Workflow</a>
         <a class="chip a" href="#formulas"><b>02</b> Algorithms &amp; Formulas</a>
@@ -29,8 +48,8 @@ I18N.extend({
     <div class="wrap">
       <div>
         <div class="kicker"><i></i>Workflow</div>
-        <h2 class="sec-title">Seven steps, <span class="serif">from data to plan.</span></h2>
-        <p class="sec-sub">The order is fixed and no step is skipped: backtest the previous round first, then collect all data for the current issue. Every number traces back to a function or a source. Fields that cannot be found are disclosed and downgraded in the data-hygiene layer — never filled with estimates.</p>
+        <h2 class="sec-title">Numeric core (v9.2): seven steps, <span class="serif">from line to plan.</span></h2>
+        <p class="sec-sub">The workflow below is the numeric core (<code class="mono">predictMatch</code>) that sits underneath the V14 six-route layer; V14 adds the non-numeric information layer and six-route dynamic fusion on top (see the top of this page). The order is still fixed and no step is skipped: backtest the previous round first, then collect all data for the current issue. Every number traces back to a function or a source. Fields that cannot be found are disclosed and downgraded in the data-hygiene layer — never filled with estimates.</p>
       </div>
       <div class="steps" style="margin-top:26px;border-top:1px solid var(--line)">
         <div class="step"><span class="n">01</span><div><h4>Data collection</h4><p>Official JC fixtures, all market odds and public support; Titan007 home/away split goals, handicap trends and referee discipline; 35-book 1x2d odds + Crown full-index Asian handicap / over-under; dual-source injury news; SFC consensus probabilities for all 14 matches.</p></div><span class="m">A / B / C / D</span></div>
@@ -39,7 +58,7 @@ I18N.extend({
         <div class="step"><span class="n">04</span><div><h4>Independent strength λ</h4><p>Home/away split goals build a strength model independent of the market: 180-day half-life weighting, shrinkage K=8, recent-6 form adjustment with weight 0.15, producing <b>teamLambda</b>.</p></div><span class="m">teamStrength()</span></div>
         <div class="step"><span class="n">05</span><div><h4>Blend + intel &amp; discipline</h4><p>Blend market and independent λ by k, then cap displacement; add injury adjustment <b>injuryAdj</b> and referee/team discipline risk; output the 12×12 score matrix.</p></div><span class="m">blendModels()</span></div>
         <div class="step"><span class="n">06</span><div><h4>All-market forecast</h4><p>Read 1X2, handicap, 8 total-goal buckets and intervals, BTTS, half/full-time and top-5 scores from the same matrix. v9.2 adds conditional draw calibration, the direction gate and the strong-favourite guard.</p></div><span class="m">predictMatch()</span></div>
-        <div class="step"><span class="n">07</span><div><h4>Verdict, plan &amp; report</h4><p>Recommendations require EV, probability edge, ρ stability and strong-favourite guard to pass together; output strong pick / small stake / watch / avoid plus SFC system and 9-pick coverage. Reports keep two parts: betting advice first, data analysis second.</p></div><span class="m">buildRecommendation()</span></div>
+        <div class="step"><span class="n">07</span><div><h4>Verdict, plan &amp; report</h4><p>Recommendations require EV, probability edge, ρ stability and strong-favourite guard to pass together; output strong pick / small stake / watch / avoid plus SFC system and 9-pick coverage. V14 reports default to the concise final-prediction edition (5 pages, per-match Buy (parlay leg only) / No buy / Closed box and participation score); the full two-part edition stays compatible when complete analysis or SFC is requested.</p></div><span class="m">buildRecommendation()</span></div>
       </div>
     </div>
   </section>
@@ -201,7 +220,7 @@ I18N.extend({
         <div class="kv-list">
           <div class="kv"><b>Data fetch</b><span>Titan007 analysisJs recent form <code class="mono">h_data/a_data</code> gives each team's real last 10 matches and historical fids; for each match, Titan007 <code class="mono">1x2d.titan007.com/{fid}.js</code> is fetched and opening/live 1X2 odds are extracted for the 12 core overseas books.</span></div>
           <div class="kv"><b>K-line definition</b><span>Body bottom = mean opening odds (<em>open</em>) across 12 books, body top = mean live odds (<em>close</em>); wick = min–max live odds across books. Red = odds up (market cooling), green = odds down (market backing). Switch between Home / Draw / Away and click a candle to see each book's opening and live prices.</span></div>
-          <div class="kv"><b>Filter rules</b><span>Exclude mismatched games: cup ties (competition name contains “杯”) with |handicap| ≥ 1.5 or favourite odds ≤ 1.30; any match with |handicap| ≥ 2 or favourite odds ≤ 1.15. Keep top-flight vs second-tier cup ties with handicap ≤ 1. Take each team's latest 10 matches in reverse chronological order.</span></div>
+          <div class="kv"><b>Filter rules</b><span>Exclude mismatched games: cup ties (competition name contains the Chinese cup character) with |handicap| ≥ 1.5 or favourite odds ≤ 1.30; any match with |handicap| ≥ 2 or favourite odds ≤ 1.15. Keep top-flight vs second-tier cup ties with handicap ≤ 1. Take each team's latest 10 matches in reverse chronological order.</span></div>
           <div class="kv"><b>Snapshot embed</b><span>Output is written into <code class="mono">data.js</code> under <code class="mono">lineback</code>: <code class="mono">orders[{no,home,away,hid,aid}]</code> + <code class="mono">teams{teamId:{name,no,side,matches[]}}</code>; front-end <code class="mono">lineback.js</code> draws the K-line in pure SVG.</span></div>
         </div>
       </div>
@@ -232,6 +251,11 @@ I18N.extend({
             <tr><td>σ_team</td><td>0.30 / √effective matches</td><td>Independent-layer sampling-error term</td></tr>
             <tr><td>Direction gate</td><td>4pp</td><td>If model and de-vig top picks differ by &lt;4pp, adopt the de-vig direction</td></tr>
             <tr><td>Favourite guard</td><td>65%</td><td>When de-vig favourite ≥65%, no draw or underdog recommendation</td></tr>
+            <tr><td>V14 weights</td><td>w_info 8%–48%</td><td>Six-route dynamic fusion: info-layer weight computed per match from info consensus × reliability vs numeric consensus (28.5%–35.5% this round; no fixed 62/38)</td></tr>
+            <tr><td>V14_INFO_MAX_ADJ</td><td>±0.28</td><td>Cap on one-sided infoLayer net adjustment; formula route tilts a 38/30/32 neutral prior by exp(1.8·adj)</td></tr>
+            <tr><td>V14_BUY_THRESHOLD</td><td>30 pts</td><td>Participation 1–100; only &gt;30 is a Buy, and a written strategy is mandatory; singles closed → parlay legs only</td></tr>
+            <tr><td>V14_INFO_REL</td><td>0.30–0.90</td><td>Info reliability = 0.88−0.075×gaps + 0.06 if referee named + 0.04 if evidence≥5 (new 2027-01-02)</td></tr>
+            <tr><td>fixScore</td><td>1–100</td><td>≥20 watch −10 / ≥40 suspicious −22 / ≥60 high suspicion capped at 15 and no bet; news anomaly only counts genuine anomalies</td></tr>
           </tbody>
         </table>
         <p class="sec-sub" style="margin-top:22px;font-size:12.6px">Source code: <a href="https://github.com/laoyangnb666/jc-football-report/blob/main/scripts/analyze.js" target="_blank" rel="noopener" style="color:var(--green);font-weight:500">scripts/analyze.js</a> ｜ Full rules: <a href="skill.html" style="color:var(--green);font-weight:500">Skill Docs</a> ｜ Current data: <a href="app.html" style="color:var(--green);font-weight:500">Data Center</a></p>

@@ -144,21 +144,185 @@ I18N.extend({
     'idx.srcSub': 'When sources conflict, precedence is official &gt; exchange fills &gt; sharp books &gt; aggregated prices &gt; media, and the report states which source was used.',
     'idx.srcTitle': 'Four source layers,<br>every number traceable to its page.',
 
-    'idx.repSub': 'Part one states facts only; part two gives conclusions only. Read part two to act, read part one to verify.',
-    'idx.repTitle': 'Facts and conclusions,<br>in two separate parts.',
-    'idx.rep1h': 'Data analysis & forecasts v3',
-    'idx.rep1p': 'Two-part report \u00b7 Sunday 22 matches \u00b7 small stake 1 / watch 6 / no bet 6 / avoid 9, each with 1X2, scoreline, goals and whether to bet.',
-    'idx.rep2h': 'Skill documentation',
-    'idx.rep2p': 'Hard rules, seven-step workflow, per-match verdict rules, betting-plan layer, source conventions and pre-delivery checklist.',
+    'idx.repSub': 'Defaults to only the final forecast and buying advice: participation, six-route summary and a Buy / No-buy / Closed box per match; full formulas, data hygiene and Skill docs stay one click away.',
+    'idx.repTitle': 'V14 final forecasts:<br>one page to decide, five pages to deliver.',
+    'idx.rep1h': 'V14 six-route final forecast (concise 5 pages)',
+    'idx.rep1p': 'Numeric + non-numeric layers \u2192 six independent forecasts and dynamic fusion; per-match Buy (parlay leg only) / No buy / Closed box, participation 1\u2013100 and fix-suspicion 1\u2013100.',
+    'idx.rep2h': 'Skill docs V14',
+    'idx.rep2p': '20 hard rules, V14 three-step workflow, six-route dynamic fusion formulas, semantic data cleanup, concise 5-page report layout and pre-delivery checklist.',
     'idx.rep3h': 'Model definition & calibration',
-    'idx.rep3p': 'Ratio method with sample shrinkage, four-round backtest results, short-odds downgrade rationale, open questions and calibration discipline.',
+    'idx.rep3p': 'Ratio method with sample shrinkage, four-round backtest results, v9.2 calibration and section 13 V14 six-route formulas (pending backtest); every threshold change is logged.',
     'idx.rep4h': 'Analysis core analyze.js',
-    'idx.rep4p': 'Zero-dependency single file: de-vig, Dixon-Coles, independent strength, blending, per-match forecast, betting plans, backtest.',
+    'idx.rep4p': 'Zero-dependency single file: de-vig, Dixon-Coles, independent strength, blending, V14 predictV14 + fuseSixRoutes six-route dynamic fusion, fixScore, backtest and SFC optimisation.',
 
     'idx.bandH': 'Turn this method <span class="serif">into your own model.</span>',
     'idx.bandP': 'Clone the repo, drop it into your skills folder, and run <span class="mono">node scripts/analyze.js</span> for the full output. No paid data required.',
 
-    'idx.disclaimer': 'This project is an open-source implementation of statistical pricing methodology, for research and study only. All probabilities are model and market estimates. <b>Nothing here is betting advice, and no returns are promised.</b> Backtest samples cover only 62 matches, with standard errors of 8\u201310pp; any deviation below 15pp is not statistically significant. Gambling carries extreme risk \u2014 you may lose your entire stake. Follow the laws of your jurisdiction; under-18s may not participate.'
+    'idx.disclaimer': 'This project is an open-source implementation of statistical pricing methodology, for research and study only. All probabilities are model and market estimates. <b>Nothing here is betting advice, and no returns are promised.</b> Backtest samples cover only 62 matches, with standard errors of 8\u201310pp; any deviation below 15pp is not statistically significant. Gambling carries extreme risk \u2014 you may lose your entire stake. Follow the laws of your jurisdiction; under-18s may not participate.',
+
+    'idx.wfKicker': 'V14 \u00b7 New workflow',
+    'idx.wfTitle': 'Three steps, <span class="serif">from two data layers to six forecasts.</span>',
+    'idx.wfSub': 'Collect all numeric data first, then open Zhibo8 and Dongqiudi in a real browser to gather non-numeric intelligence (search only as fallback). The numeric scenario and the info scenario each run three independent forecasts; within each layer they are confidence-weighted, and between layers the info weight is dynamic based on evidence quality. The output is only the final forecast plus a buy / no-buy box for every match.',
+    'idx.wfCap': '<b>Three steps:</b> \u2460 numeric data is stored completely before prediction starts (web search only as fallback); \u2461 numeric \u00d73 (local algorithm / DeepSeek numeric / TRAE numeric) and info \u00d73 (formula / DeepSeek info / TRAE info) keep strictly isolated inputs, confidence-weighted inside each layer with per-match dynamic w_info of 8%\u201348%; \u2462 participation 1\u2013100 per match (>30 requires a written buying strategy), a box reading Buy (parlay leg only) / No buy / Closed, and a match-fixing suspicion score 1\u2013100.',
+    'idx.v14Log': '<div class="log-d">2027-01-02 \u00b7 V14 six-route independent forecasts + dynamic fusion</div><div class="log-t">Numeric + non-numeric layers, six forecasts, then dynamic fusion</div><div class="log-p">\u2460 Data: 30\u201335 bookmaker odds (Titan007 1x2d), Crown full-index Asian handicap &amp; totals 34/34, official JC 34/34; Chrome cross-check matched 31 of 33 on-sale matches completely and 2 handicap-only matches, and caught that Friday 008 had already kicked off and was closed. \u2461 Non-numeric: social/press excitement, referee region &amp; family background, style match-ups, match context &amp; importance, fitness/injury recurrence &amp; positional impact, competition priority, negative news, league targeting; evidence URLs and gaps are disclosed; fixed misused <code>leagueTarget</code> semantics and polluted <code>newsAnomaly</code>, back-filled 9 referees. \u2462 Step 2: numeric scenario \u00d73 (local <code>predictMatch</code> / qianfan CLI DeepSeek V4.1 flash 1214 numeric / TRAE local numeric) + info scenario \u00d73 (local <code>infoLayer</code> formula / DeepSeek info / TRAE local info), strictly isolated inputs; confidence-weighted inside layers and per-match dynamic inter-layer <code>w_info</code> 8%\u201348% (28.5%\u201335.5% this round). \u2463 Step 3: participation 1\u2013100 (>30 requires a written strategy), a Buy (parlay leg only) / No buy / Closed box for every match, fix-suspicion score 1\u2013100, concise 5-page final-prediction PDF. The full Skill package (SKILL.md / references / analyze.js) is synced to V14.</div>',
+
+    'idx.fixtures': `
+      <div class="rv">
+        <div class="kicker"><i></i>Data Center · Free</div>
+        <h2 class="sec-title">All paid features are off, <span class="serif">every dataset is free.</span></h2>
+        <p class="sec-sub">Since 2026-12-26 this site is free: current JC and 14-match SFC probabilities, λ, σ, injury checks and system plans, plus the per-team last-10 <b>Lineage Backtrack</b> candlestick K-line — <b>no login, no payment</b>. PDF reports are free to download too.</p>
+        <div class="member-grid">
+          <div class="member-main">
+            <div class="mm-badge"><i></i>Free access</div>
+            <h2>Open it, <em>all free</em>.</h2>
+            <p>JC and SFC share the same probability engine. The data center shows 1X2 probabilities, λ and σ, score distributions, injury sources and the discipline layer; SFC comes with 14-match system coverage and 9-pick plans; <b>Lineage Backtrack</b> charts each team's last-10 pre-match odds from 12 core overseas books (green/red candlesticks, click to inspect each book).</p>
+            <div class="mm-points">
+              <div class="mm-point"><b>All free</b><span>Data, K-line, SFC plans and PDF reports are free</span></div>
+              <div class="mm-point"><b>No login</b><span>No account needed — open the data center and view</span></div>
+              <div class="mm-point"><b>Payments off</b><span>No orders or charges; purchase entry points are gone</span></div>
+            </div>
+            <div class="mm-cta">
+              <a class="btn btn-gold" href="app.html">Open Data Center (free)</a>
+              <a class="btn btn-line" href="app.html" target="_blank" rel="noopener">View current data</a>
+            </div>
+            <div class="mm-foot"><span>¥0 forever</span><span>No login</span><span>No payment</span></div>
+          </div>
+          <div class="member-side">
+            <div class="price-card hot">
+              <div class="pc-tag">Data center</div>
+              <div class="pc-num">¥0 <small>/ forever</small></div>
+              <ul class="pc-list"><li>All current JC and SFC data</li><li>λ, σ, injury sources, Lineage K-line</li><li>No login — open and read</li></ul>
+              <a class="btn btn-green btn-sm" href="app.html">Open now</a>
+            </div>
+            <div class="price-card">
+              <div class="pc-tag">PDF report</div>
+              <div class="pc-num">¥0 <small>/ forever</small></div>
+              <ul class="pc-list"><li>Full PDF report</li><li>Free download, no quota</li><li>One-time link valid for 10 minutes</li></ul>
+              <a class="btn btn-ghost btn-sm" href="app.html">Go to download</a>
+            </div>
+          </div>
+        </div>
+      </div>`,
+
+    'idx.access': `
+      <div class="rv">
+        <div class="kicker"><i></i>Free access</div>
+        <h2 class="sec-title">No paid tiers,<br><span class="serif">everyone gets the same.</span></h2>
+        <p class="sec-sub">All paid features were switched off on 2026-12-26: both the website data center and the local Skill are free — no login, no subscription, no download quota.</p>
+        <div class="rv" style="margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--green);background:#F4F6F2;border-radius:10px;font-size:13.5px;line-height:1.8;color:#41453F">
+          <b>Paid features are all off.</b> Payments, orders, subscriptions and per-report purchases are removed; the website data center is open to everyone: current JC/SFC probabilities, injury checks, SFC system plans, <b>Lineage Backtrack K-line</b> and PDF downloads are no longer charged; the local Skill on GitHub remains free and open source.
+        </div>
+        <table class="cmp rv">
+          <thead><tr><th>Item</th><th>Website data center (free)</th><th>Local Skill (free &amp; open source)</th></tr></thead>
+          <tbody>
+            <tr><td class="feat">Cost<small>No membership, subscription or one-off purchase</small></td><td class="yes">¥0 forever</td><td class="yes">¥0 open source</td></tr>
+            <tr><td class="feat">Login<small>Just open and view</small></td><td class="yes">No login</td><td class="yes">Runs locally</td></tr>
+            <tr><td class="feat">Current JC data<small>1X2 probabilities, λ, σ, score matrix, match detail charts</small></td><td class="yes">Full access</td><td class="no">Bring your own data</td></tr>
+            <tr><td class="feat">SFC system plans<small>14-match picks, coverage probability, 9-pick</small></td><td class="yes">Full access</td><td class="no">Bring your own data</td></tr>
+            <tr><td class="feat">Lineage Backtrack<small>Last-10 pre-match odds from 12 books per team</small></td><td class="yes">Full access</td><td class="no">Bring your own data</td></tr>
+            <tr><td class="feat">Injury sources &amp; discipline<small>Clickable news links per match</small></td><td class="yes">Full access</td><td class="no">Bring your own data</td></tr>
+            <tr><td class="feat">Full PDF report<small>Generate a download link with visitor/account and time watermark</small></td><td class="yes">Free download</td><td class="yes">Generate PDF locally</td></tr>
+            <tr><td class="feat">Admin console<small>For the operator only</small></td><td class="yes">Admin only</td><td class="no">Not included</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-green" href="app.html">Open Data Center (free)</a>
+          <a class="btn btn-ghost" href="index.html">Back to home</a>
+        </div>
+      </div>`,
+
+    'idx.report': `
+      <div class="rv">
+        <div class="kicker"><i></i>Report layout</div>
+        <h2 class="sec-title">Concise 5 pages,<br><span class="serif">from six forecasts to the buy box.</span></h2>
+        <p class="sec-sub">V14 delivers only the final forecast and buying advice by default; full formulas, calibration and backtests live on the Algorithms page and Skill docs. Every match gets a forecast and a Buy / No-buy / Closed box.</p>
+        <div class="toc rv">
+          <div class="toc-item"><span class="toc-n">P1</span><div><b>Cover &amp; summary</b><span>Date, match list, singles-closed note, three-step method, KPI, buyable parlay legs</span></div></div>
+          <div class="toc-item"><span class="toc-n">P2–5</span><div><b>Match cards (10 per page)</b><span>Most likely direction, totals/handicap, six-route summary, fix score, Buy / No-buy / Closed box and strategy</span></div></div>
+          <div class="toc-item"><span class="toc-n">P5</span><div><b>Method &amp; data hygiene</b><span>Six-route dynamic formulas, leagueTarget/newsAnomaly cleanup, Chrome check &amp; closed-match fix, dual-channel consistency</span></div></div>
+          <div class="toc-item"><span class="toc-n">P5</span><div><b>Parlay tip &amp; disclaimer</b><span>Only 2-leg examples, ≥3-leg compound-vig warning, risk disclosure</span></div></div>
+          <div class="toc-item"><span class="toc-n">★</span><div><b>Traceable &amp; reproducible</b><span>Every number comes from analyze.js and six-route JSON; PDF/HTML saved in workspace</span></div></div>
+          <div class="toc-item"><span class="toc-n">+</span><div><b>Legacy two-part report (compatible)</b><span>Only for full analysis or SFC: pricing engine → fundamentals → discipline → per-match → data hygiene</span></div></div>
+        </div>
+      </div>`,
+
+    'idx.faq': `
+      <div class="rv">
+        <div class="kicker"><i></i>FAQ</div>
+        <h2 class="sec-title">Six questions<span class="serif"> you probably have.</span></h2>
+        <div class="faq rv">
+          <details><summary>Why is it free now?</summary><p>Since 2026-12-26 the project is free software: paid tiers, payment APIs, orders and order entry points are all closed. The data center (current JC/SFC probabilities, Lineage K-line, injury checks and system plans) and PDF reports need no login and no payment; the local Skill on GitHub also stays free and open source.</p></details>
+          <details><summary>Are membership subscriptions or one-off report purchases still available?</summary><p>No. Subscriptions and single-report purchases are offline and the site no longer collects money; data center access and report downloads are free with no quota or expiry.</p></details>
+          <details><summary>Will I be charged automatically later?</summary><p>No. There is no payment entry, no order creation, no auto-renewal or direct debit; every feature is simply free.</p></details>
+          <details><summary>Why do many matches say "No bet"?</summary><p>China Sports Lottery single-match vig is about 13.9%, so most matches are negative-EV after de-vigging. The model only recommends when EV ≥ 3%, edge exceeds uncertainty and EV stays positive for all four ρ values. On a normal day the correct answer is "0–2 small-stake picks, the rest no bet", not a forced direction for every match.</p></details>
+          <details><summary>Why does the handicap sometimes point opposite to 1X2?</summary><p>The handicap market judges the result after the handicap, not who wins. If the home team gives 1 goal, winning by exactly 1 is a handicap draw; a win without covering loses the handicap home bet. Reports always write "team + handicap", e.g. "Away win (Team +1)", so it is not misread as 1X2.</p></details>
+          <details><summary>Do these probabilities guarantee profit?</summary><p>No. Probabilities are model and market estimates; uncertainty is expressed by σ, and any difference inside σ is not a betting reason. The value of this project is turning prices into probabilities and honestly stating where confidence is weak — not selling a sure-win system.</p></details>
+        </div>
+      </div>`,
+
+    'idx.log': `
+      <div class="rv">
+        <div class="kicker"><i></i>Changelog</div>
+        <h2 class="sec-title">How the model grew into what it is.</h2>
+        <p class="sec-sub">Every version was driven by a concrete failure. Here are the key recent changes.</p>
+        <div class="log rv">
+          <div class="log-item">
+            <div class="log-d">2027-01-02 · V14 six-route forecasts + dynamic fusion</div>
+            <div class="log-t">Numeric + non-numeric layers, six independent forecasts, dynamic fusion</div>
+            <div class="log-p">① Data: 30–35 bookmaker odds (Titan007 1x2d), Crown full-index Asian handicap &amp; totals 34/34, official JC 34/34; Chrome cross-check matched 31 of 33 on-sale matches completely, confirmed 2 handicap-only matches, and caught that Friday 008 had kicked off and was closed. ② Non-numeric: social/press excitement, referee region &amp; family background, style match-ups, context &amp; importance, fitness/injury recurrence &amp; positional impact, competition priority, negative news, league targeting; evidence URLs and gaps disclosed; fixed misused <code>leagueTarget</code> semantics and polluted <code>newsAnomaly</code>; back-filled 9 referees. ③ Step 2: numeric scenario ×3 (local <code>predictMatch</code> / qianfan CLI DeepSeek V4.1 flash 1214 numeric / TRAE local numeric) + info scenario ×3 (local <code>infoLayer</code> formula / DeepSeek info / TRAE local info), strictly isolated inputs; confidence ensemble inside layers, per-match dynamic inter-layer <code>w_info</code> 8%–48% (28.5%–35.5% this round). ④ Step 3: participation 1–100 (&gt;30 requires a written strategy), Buy (parlay leg only) / No buy / Closed box per match, fix-suspicion score 1–100, concise 5-page final-prediction PDF. The full Skill package (SKILL.md / references / analyze.js) is synced to V14.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-12-26 · v10.0 Free for all</div>
+            <div class="log-t">All paid features closed; the whole project is free</div>
+            <div class="log-p">All paid features are disabled: payment, ordering, membership subscriptions, per-report purchases and download credits are removed. The website data center (current JC/SFC data, injury checks, system plans, <b>Lineage Backtrack K-line</b> and PDF downloads) is <b>free without login</b>; the site moved back to <b>GitHub Pages static hosting</b> (data center <code>app.html</code>, data snapshot and PDFs shipped with the repo) and no longer relies on Alibaba Cloud; the local Skill stays free and open source.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-12-18 · v9.2</div>
+            <div class="log-t">Draw calibration, direction gate and strong-favourite guard</div>
+            <div class="log-p">Round 12-09 had 7 draws in 18 matches (38.9%) while the model gave 25%: ρ moved from −0.10 to −0.15, and only for balanced matches with base draw ≥22% are diagonal cells multiplied by ×1.15 (mismatched games get no boost). 44-match pool 1X2 logloss 1.0881→1.0753, Brier 0.6619→0.6530. Added direction gate (adopt de-vig direction when gap &lt;4pp) and strong-favourite guard (no draw/underdog pick when de-vig favourite ≥65%). Reports moved to two parts (bets / analysis); league tuning must pass a validation gate; odds source switched to Titan007 1x2d 35 books + Crown full index. The Skill package (SKILL.md / references / scripts) was synced to v9.2.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-12-18 · Lineage Backtrack</div>
+            <div class="log-t">Per-team last-10 bookmaker odds candlestick K-line</div>
+            <div class="log-p">For every team in the current issue, its last 10 official matches' pre-match odds from 12 core overseas books (Bet365 / William Hill / Ladbrokes / Bwin / Pinnacle / Crown / Macauslot / HK Jockey Club / Interwetten / 10BET / Sbobet / IBCBET) are drawn as a stock-style K-line: body = mean opening → mean live, wick = min–max across books, red = odds up, green = odds down; switch Home/Draw/Away and click a candle for each book's opening/live prices. Automatically excludes mismatched cup ties (handicap ≥1.5 or favourite ≤1.30) and extreme mismatches (handicap ≥2 or favourite ≤1.15).</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-12-07 · v9.1</div>
+            <div class="log-t">Admin console /admin and crash self-healing</div>
+            <div class="log-p">Dark-glass admin console: KPI and charts, user management (create / subscribe / credits / password / ban), order handling (unpaid orders can be approved), data snapshot, audit log; admins land directly on /admin. Server gets run.cmd watchdog loop (restarts within 5 seconds) and crash-stack logging.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-12-02 · v9.0</div>
+            <div class="log-t">Member page restyle, checkout and match detail charts</div>
+            <div class="log-p">Member page switched to dark-glass style; checkout changed to a paper-receipt + clear payment area; data-center match rows expand a detail modal (1X2 / handicap / goals 8 buckets / score top-6 and λ scale); server data moved from drive C to drive D.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-11-25 · v8.1</div>
+            <div class="log-t">Static data offline, member service added</div>
+            <div class="log-p">Match data and PDFs moved out of GitHub Pages to a dedicated service with login, subscription checks, one-time signed downloads and device fingerprint binding; the static site keeps methodology only.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-11-21 · v8</div>
+            <div class="log-t">Shin de-vig, σ decomposition, SFC optimiser</div>
+            <div class="log-p">De-vig switched to Shin (measured z≈0.07), removing the illusion of positive EV on short-odds favourites; σ split into market noise and sampling error; SFC 14-match coverage probability and greedy ticket allocation added.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-11-13 · v7.2</div>
+            <div class="log-t">Handicap wording fix + web-checked injuries</div>
+            <div class="log-p">Fixed "handicap away win" being misread as "away team wins"; all handicap selections now read "team + handicap". Injuries are no longer guessed from historical goals; each match is checked online with sources.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">2026-11-13 · v7.1</div>
+            <div class="log-t">Independent layer restored + displacement cap + dual gates</div>
+            <div class="log-p">Fixed an empty independent strength layer that had collapsed the model into replaying consensus; added the ρ sensitivity gate and confidence-interval gate — anything inside noise is never recommended.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-d">Earlier</div>
+            <div class="log-t">v5–v6: consensus λ and backtest calibration</div>
+            <div class="log-p">Introduced 16+ live 1X2 books as the overseas consensus benchmark and used four rounds / 62 matches to calibrate verdict thresholds; established that only strong picks / small stakes count in the record.</div>
+          </div>
+        </div>
+      </div>`
   },
 
   rules: [

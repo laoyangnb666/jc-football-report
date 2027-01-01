@@ -508,3 +508,34 @@ $$\sum_i \frac{\sqrt{z^2 + 4(1-z)\,\pi_i^2/S} - z}{2(1-z)} = 1,\quad \pi_i = 1/o
 强热门保护：`buildRecommendation` 的 pass 过滤：去水热门≥65% 时拒绝 spf 非热门侧（附 fail 说明）。
 其它：本期欧赔数据源换球探 1x2d（35 家）+ Crown 全指数（亚盘/大小球单家）；让球小注阈值维持 v8 口径不动。
 待验证：条件平局阈值 22% 与 1.15 倍率在 60+ 场池复跑；强热门保护阈值 65% 是否可下调至 60%；方向闸门对推荐命中无影响（只改展示）。
+
+## 十三、V14 六路独立预测 + 动态融合（v14.6，2027-01-02；未回测，待验证）
+
+**定位**：在 v9.2 `predictMatch` 之上新增信息层与多路融合，不改动 v9.2 的 λ 拟合、ρ/DRAW_BOOST、方向闸门与推荐闸门；`VERSION='v14'`，六路为 V14 内部 v14.6 修订。详细见 [v14-six-route.md](v14-six-route.md)。
+
+### 13.1 六路定义（3 执行方 × 2 场景）
+- 数字：N1 `predictMatch(row)`；N2 DeepSeek V4.1 flash 1214（qianfan CLI，只喂数字）；N3 TRAE 本地数字版（市场去水锚 + 主客分离得失球/状态/休息/红牌/位移，`gen_trae_routes_20270102.py`）。
+- 信息：I1 `formulaInfoRoute(info)`；I2 DeepSeek V4.1 flash 1214（qianfan CLI，只喂清理后 qual）；I3 TRAE 本地信息版（中性 38/30/32 + 积分差/氛围/踢法/伤停/疲劳/储备/负面，`gen_trae_routes_20270102.py`）。
+- 输入隔离：N 路不含 qual；I 路不含赔率/算法输出；arkcli 同模型仅复核不计权。
+
+### 13.2 公式
+- 单路输出 `probs=[H,D,A]`（归一化）、`confidence∈[0,1]`。
+- 层内（`ensembleRoutes`）：`p_layer = Σ (conf_i/Σconf) · p_i`；`consensus = clamp(1−1.6·avgPairwiseTV,0,1)`，`TV=0.5Σ|p−q|`。
+- 信息可靠性：`R_info = clamp(0.88 − 0.075·gaps_n + 0.06·[refName] + 0.04·[evidence≥5], 0.30, 0.90)`；`scoreN = consensus_num`；`scoreI = consensus_info · R_info · (0.55+0.45·coverage)`。
+- 层间动态：`w_info = clamp(scoreI / (scoreN·1.45 + scoreI), 0.08, 0.48)`；`p_final = (1−w_info)·p_num + w_info·p_info`；再 `_fitLambdasToProbs(p_final, base λH, base λA)`（±0.6 球步长 0.05 局部 SSE 最小）重算所有衍生盘。
+- 信息层公式路：`adj=infoLayer(qual).adjH`（±0.28），`p_formula = norm([0.38·exp(1.8adj), 0.30, 0.32·exp(−1.8adj)])`，`conf = clamp(0.50+0.30|adj|/0.28, 0.45, 0.72)`。
+- 参与度（六路）：`5 + clip(EV%·2.6,0,40) + clip(edge_pp·1.6,0,20) + σ置信×12 + R_info×8 + 单关4 + [数字方向同候选?+4:−2] + [信息方向同候选?+4:−2] + 位移2 − 方向不一致8 − clip((odds−2.5)·5,0,15)`；无候选封顶 30；fixScore 20/40/60 扣 10/22/cap15；`buy = 有候选 && score>30`。
+- 旧两路兼容：`pN=(1−w_llm)p_algo+w_llm p_LLM`，`w_llm=clip(0.15+0.25conf,0.15,0.40)`；`pI` 由数字 λ+adj 得；`pF=0.62pN+0.38pI`。仅在无 `sixRoutes` 时使用。
+
+### 13.3 2027-01-02 实跑（34 场）
+- qianfan CLI 数字 34/34、信息 34/34；arkcli 数字复核 34/34（两通道方向一致 33/34、概率均差 1.05pp）；TRAE 两路 34/34。
+- `w_info` 实际 28.5%–35.5%；fixScore 清理后最高 24（周六016 关注），无 40+。
+- 参与度 >30：12 场全部仅串关腿；前五 周日012 68、周六017 64、周日007 62、周六022 58、周六002 57；周五008 停售不买（参与度 12）。
+- 与旧固定 62/38 两路版（qianfan）相比：方向变化 2 场、购买结论变化 7 场（周六019/周六020 由买变不买；周六022/周日002/周日009/周日016 新进）。
+- **未完成**：六路方案尚无赛后结果回测（2027-01-02 期未完赛），故 `w_info` 系数（1.45、8–48% 上下限、R_info 公式）与 TRAE 两路权重均为先验设计，待 30–50 场池回测校准；不得宣称优于旧版。
+
+### 13.4 风险与注意事项
+- 信息层依赖情报质量：2027-01-02 非数字证据以 WebSearch 摘要为主（直播吧链接仅 3/170）、gaps 105 条，`R_info` 已下调 w_info，但仍可能在关键伤停/首发上失真。
+- 多路 DeepSeek 同一模型（qianfan + arkcli）不构成不同模型独立误差；只能算同模型双通道一致性检查。
+- 信息场景三个概率多数接近中性（公式先验 38/30/32、TRAE 信息权重轻），低权重时应确保不会误导购买闸门；需回测确认。
+- 待办：① 用 Chrome 真正逐页抓直播吧/懂球帝补齐 qual；② 补必发/成交量（volumeAnomaly）；③ 补多模态输入（首发图/伤停图）如果模型支持；④ 赛果出来后做六路 vs 旧两路回测对照。

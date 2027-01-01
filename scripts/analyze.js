@@ -1216,8 +1216,359 @@ if (typeof module !== 'undefined' && require.main === module) {
     '两串', JSON.stringify(combo([{ p: 0.6, odds: 1.46 }, { p: 0.55, odds: 1.6 }])));
 }
 
+// ===================== V14（2027-01-02 内核升级） =====================
+// 新增：非数字信息层（社媒兴奋度 / 裁判背景 / 踢法对位 / 比赛背景 / 体能休息与伤病复发 /
+// 球队赛事地位与赛前形势 / 赛事重视度 / 负面新闻 / 是否被联盟针对）+ 假球嫌疑评分 1–100
+// + 双模型独立预测（纯数字层由 DeepSeek V4.1 flash 1214 通过 qianfan CLI 产出，信息层由本模型/TRAE 产出）
+// + 融合 + 参赛程度 1–100 分（>30 必须给出购买策略）。
+const VERSION = 'v14';
+const V14_NUMERIC_W = 0.62;      // 数字层权重
+const V14_INFO_W = 0.38;         // 信息层权重
+const V14_INFO_MAX_ADJ = 0.28;   // 信息层单侧 λ 最大修正
+const V14_BUY_THRESHOLD = 30;    // 参赛程度 >30 才给购买策略
+
+// 从已确认的假球／异常盘案例中提炼的赔率与新闻模式（先学习再判断，规则化落盘）。
+// 历史案例学习要点：临场单一机构单边急跌最危险；跨机构离散度异常、盘口与战意/实力严重不符、
+// 赛前突发负面新闻与资金同向、锐利庄与大众庄持续背离、成交量与赔率同步异动，均显著提高嫌疑。
+const FIX_CASE_PATTERNS = [
+  { id: 'late_single_book_drop', name: '临场单一机构单边急跌/急升', weight: 24 },
+  { id: 'cross_book_outlier', name: '少数机构与市场共识严重背离', weight: 18 },
+  { id: 'line_mismatch', name: '盘口与球队实力/战意明显不符', weight: 16 },
+  { id: 'sharp_soft_split', name: '锐利庄与大众庄方向持续背离', weight: 14 },
+  { id: 'news_anomaly', name: '赛前突发异常新闻/阵容传闻与资金同向', weight: 12 },
+  { id: 'volume_spike', name: '成交量/资金异动与赔率变动同步异常', weight: 12 },
+];
+
+function _n01(x) { return Number.isFinite(Number(x)) ? clamp(Number(x), 0, 1) : 0; }
+
+// 假球嫌疑评分 1–100（>20 关注，>40 可疑，>=60 高嫌疑并禁止推荐）
+function fixScore(row) {
+  const f = (row && row.fixData) || {};
+  const mv = (row && row.movement) || {};
+  let score = 1;
+  const factors = [];
+  const late = _n01(f.lateDrift);
+  const disp = _n01(f.crossBookDispersion);
+  const mismatch = _n01(f.lineMismatch);
+  const sharp = _n01(f.sharpDivergence);
+  const news = _n01(f.newsAnomaly);
+  const vol = _n01(f.volumeAnomaly);
+  const outlierN = Math.max(0, Number(f.outlierBooks) || 0);
+  const sdMean = row && row.consSD ? row.consSD.reduce((a, b) => a + b, 0) / 3 : 0;
+  // 无显式 fixData 时，用共识离散度与初盘→即时位移做保守推断
+  const autoDisp = Math.max(disp, clamp((sdMean - 0.012) * 18, 0, 0.5));
+  const autoLate = Math.max(late, clamp((Number(mv.absMax) || 0) / 100 * 2.2, 0, 0.6));
+  const add = (label, pts) => { if (pts > 0.5) { score += pts; factors.push(`${label} +${pts.toFixed(0)}`); } };
+  add('临场单边急跌/急升', autoLate * FIX_CASE_PATTERNS[0].weight);
+  add('跨机构离散度异常', autoDisp * FIX_CASE_PATTERNS[1].weight);
+  add('个别机构异常报价', Math.min(1, outlierN / 3) * FIX_CASE_PATTERNS[1].weight);
+  add('盘口与实力/战意不符', mismatch * FIX_CASE_PATTERNS[2].weight);
+  add('锐利庄与大众庄背离', sharp * FIX_CASE_PATTERNS[3].weight);
+  add('赛前异常新闻与资金同向', news * FIX_CASE_PATTERNS[4].weight);
+  add('成交量与赔率异动', vol * FIX_CASE_PATTERNS[5].weight);
+  score = Math.round(clamp(score, 1, 100));
+  const level = score >= 60 ? '高嫌疑' : score >= 40 ? '可疑' : score >= 20 ? '关注' : '正常';
+  return {
+    score, level,
+    factors: factors.length ? factors : ['未发现异常赔率/资金/新闻组合'],
+    flags: Array.isArray(f.patternHits) ? f.patternHits.slice(0, 6) : [],
+    verdict: score >= 60 ? '假球嫌疑高：禁止任何投注推荐' : score >= 40 ? '存在可疑信号：推荐降级并需人工复核' : score >= 20 ? '存在轻度异常：降低参与度' : '赔率与新闻未见异常',
+  };
+}
+
+// 非数字信息层：把定性情报转为可复算的 λ 修正（单侧 |adj| 封顶 V14_INFO_MAX_ADJ）。
+// row.qual 结构（全部可选，缺省 0）：
+//  social:{home,away} 赛前球员/球队社媒表态兴奋度 -1..1；referee:{bias -1..1, strictness 0..1, name, region, familyNote, notes}
+//  style:{homeEdge -1..1, notes} 踢球方法对位；background:{mustWin -1..1, importance 0..1, titleRace, relegation, notes}
+//  rest:{home:{fatigue 0..1, injuryLoad 0..1, recurrence 0..1, positionImpact 0..1, reserve 0..1}, away:{...}}
+//  competition:{priority 0..1, rotationRisk 0..1}；negativeNews:{home 0..1, away 0..1}
+//  leagueTarget:{home 0..1, away 0..1}（被联盟针对）；standings:{homePos, awayPos, note}
+function infoLayer(qual) {
+  const q = qual || {};
+  const sH = _n01((q.social && (q.social.home + 1) / 2) || 0), sA = _n01((q.social && (q.social.away + 1) / 2) || 0);
+  const excite = (sH - sA) * 2; // -1..1
+  const refBias = clamp(Number((q.referee && q.referee.bias) || 0), -1, 1);
+  const refStrict = _n01(q.referee && q.referee.strictness);
+  const styleEdge = clamp(Number((q.style && q.style.homeEdge) || 0), -1, 1);
+  const bg = q.background || {};
+  const mustWin = clamp(Number(bg.mustWin || 0), -1, 1);
+  const importance = _n01(bg.importance);
+  const comp = q.competition || {};
+  const rotation = _n01(comp.rotationRisk);
+  const negH = _n01(q.negativeNews && q.negativeNews.home), negA = _n01(q.negativeNews && q.negativeNews.away);
+  const tgtH = _n01(q.leagueTarget && q.leagueTarget.home), tgtA = _n01(q.leagueTarget && q.leagueTarget.away);
+  const rh = (q.rest && q.rest.home) || {}, ra = (q.rest && q.rest.away) || {};
+  const fatigueDiff = _n01(rh.fatigue) - _n01(ra.fatigue);
+  const injH = _n01(rh.injuryLoad) * (0.5 + 0.5 * _n01(rh.recurrence)) * (0.6 + 0.4 * _n01(rh.positionImpact));
+  const injA = _n01(ra.injuryLoad) * (0.5 + 0.5 * _n01(ra.recurrence)) * (0.6 + 0.4 * _n01(ra.positionImpact));
+  const reserveDiff = _n01(rh.reserve) - _n01(ra.reserve);
+
+  const parts = {
+    social: excite * 0.10,
+    referee: refBias * 0.06 - (refStrict - 0.5) * 0.02,
+    style: styleEdge * 0.16,
+    background: mustWin * 0.10 + (bg.relegation ? 0.03 : 0) - (bg.titleRace ? 0.02 : 0),
+    rest: -fatigueDiff * 0.14 - (injH - injA) * 0.12 + reserveDiff * 0.05,
+    competition: importance * 0.04 - rotation * 0.10,
+    negativeNews: -(negH - negA) * 0.10,
+    leagueTarget: -(tgtH - tgtA) * 0.10,
+  };
+  let adjH = 0;
+  for (const k in parts) adjH += parts[k];
+  // 非对称拆分：正 adj 记主队、负 adj 记客队，合并为单侧修正
+  const adjHome = clamp(adjH, -V14_INFO_MAX_ADJ, V14_INFO_MAX_ADJ);
+  const adjAway = clamp(-adjH, -V14_INFO_MAX_ADJ, V14_INFO_MAX_ADJ);
+  const filledKeys = ['social', 'referee', 'style', 'background', 'rest', 'competition', 'negativeNews', 'leagueTarget'];
+  const coverage = filledKeys.filter((k) => q[k] && typeof q[k] === 'object').length / filledKeys.length;
+  return {
+    adjH: +adjHome.toFixed(3), adjA: +adjAway.toFixed(3),
+    parts: Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, +v.toFixed(3)])),
+    coverage: +coverage.toFixed(2),
+    confidence: +clamp(coverage * 0.8 + (q.evidence ? 0.2 : 0), 0, 1).toFixed(2),
+    notes: q.notes || [],
+  };
+}
+
+// 生成给数字层大模型（DeepSeek V4.1 flash 1214）的提示词：只喂纯数字与算法输出，不喂信息层
+function buildNumericPrompt(row, p) {
+  const slim = {
+    no: row.no, lg: row.lg, home: row.home, away: row.away, kickoff: row.kickoff, hc: row.hc,
+    spf: row.spf, rq: row.rq, zjq: row.zjq, single: row.single,
+    consEU: row.consEU, nBooks: row.nBooks, consSD: row.consSD,
+    ouLine: row.ouLine, ouOver: row.ouOver, ouUnder: row.ouUnder,
+    ahLine: row.ahLine, ahHome: row.ahHome, ahAway: row.ahAway,
+    team: row.team, discipline: row.discipline, injuryAdj: row.injuryAdj,
+    model: p ? { lambdaTotal: p.lambdaTotal, lamH: p.lamH, lamA: p.lamA, w: p.w, probs: p.probs,
+      forecast: p.forecast, rec: p.rec && { level: p.rec.level, plays: p.rec.plays, notes: p.rec.notes },
+      sigma: p.sigma, rho: p.rho } : null,
+  };
+  return '你是足球量化定价分析师。只根据以下纯数字盘口数据与算法输出，给出独立预测。' +
+    '必须输出严格 JSON：{"direction":"主胜|平局|客胜","probs":[主,平,客],"confidence":0-1,' +
+    '"score":"1-5 字","evPick":{"market":"spf|rq","pick":"主胜|平局|客胜","odds":number},"notes":"30字内"}。\n' +
+    '数据：' + JSON.stringify(slim);
+}
+
+// 从模型返回文本中提取 JSON
+function parseLLMJson(text) {
+  if (!text) return null;
+  const m = String(text).match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try { return JSON.parse(m[0]); } catch (e) { return null; }
+}
+
+// V14：把目标胜平负概率拟合回 λH/λA（在基准 λ 附近局部搜索，保留总进球与强弱分配的可解释性）
+function _fitLambdasToProbs(target, baseH, baseA) {
+  const t = target.map((x) => clamp(x, 0, 1));
+  const ts = t.reduce((a, b) => a + b, 0);
+  const tp = ts > 0 ? t.map((x) => x / ts) : [0.4, 0.3, 0.3];
+  let best = { lh: baseH, la: baseA, sse: Infinity };
+  for (let dh = -0.6; dh <= 0.6001; dh += 0.05) {
+    for (let da = -0.6; da <= 0.6001; da += 0.05) {
+      const lh = clamp(baseH + dh, 0.2, 4.8), la = clamp(baseA + da, 0.15, 4.5);
+      const s = summarize(grid(lh + la, lh / (lh + la), RHO, DRAW_BOOST));
+      const sse = (s.H - tp[0]) ** 2 + (s.D - tp[1]) ** 2 + (s.A - tp[2]) ** 2;
+      if (sse < best.sse) best = { lh, la, sse };
+    }
+  }
+  return best;
+}
+
+// ---------- V14.6：六路独立预测（数字场景 3 路 + 信息场景 3 路）+ 动态融合 ----------
+function _norm3(p) {
+  const a = (Array.isArray(p) ? p : []).map((x) => clamp(Number(x) || 0, 0, 1));
+  if (a.length !== 3) return [0.4, 0.3, 0.3];
+  const s = a.reduce((x, y) => x + y, 0);
+  return s > 0 ? a.map((x) => x / s) : [0.4, 0.3, 0.3];
+}
+function _tv(a, b) { return 0.5 * (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])); }
+// 单场景多路合成：按置信度加权概率，并计算一致性（1 - 1.5×平均成对总变差）
+function ensembleRoutes(routes) {
+  const rs = (routes || []).filter((r) => r && Array.isArray(r.probs) && r.probs.length === 3)
+    .map((r) => ({ name: r.name || '', p: _norm3(r.probs), confidence: clamp(Number(r.confidence) || 0.5, 0.05, 1), notes: r.notes || '' }));
+  if (!rs.length) return { probs: [0.4, 0.3, 0.3], consensus: 0, confidence: 0.3, routes: [], agreement: 0 };
+  const ws = rs.map((r) => r.confidence);
+  const sw = ws.reduce((a, b) => a + b, 0);
+  const p = [0, 0, 0];
+  rs.forEach((r, i) => { for (let k = 0; k < 3; k++) p[k] += r.p[k] * (ws[i] / sw); });
+  let tvSum = 0, pairs = 0;
+  for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { tvSum += _tv(rs[i].p, rs[j].p); pairs++; }
+  const avgTv = pairs ? tvSum / pairs : 0;
+  const consensus = clamp(1 - 1.6 * avgTv, 0, 1);
+  const dirs = rs.map((r) => r.p.indexOf(Math.max(...r.p)));
+  const top = dirs.filter((d) => d === dirs.slice().sort((a, b) => dirs.filter((x) => x === b).length - dirs.filter((x) => x === a).length)[0]).length;
+  const names = ['主胜', '平局', '客胜'];
+  return {
+    probs: _norm3(p), consensus, avgTv, confidence: ws.reduce((a, b) => a + b, 0) / ws.length,
+    agreement: Math.max(...[0, 1, 2].map((d) => dirs.filter((x) => x === d).length)),
+    direction: names[p.indexOf(Math.max(...p))],
+    routes: rs.map((r, i) => ({ name: r.name, direction: names[r.p.indexOf(Math.max(...r.p))], probs: r.p.map((x) => +x.toFixed(4)), confidence: r.confidence })),
+  };
+}
+// 信息层第 1 路：把 infoLayer 的净修正（±0.28）转为独立概率（中性主场先验 38/30/32 + exp 倾斜）
+function formulaInfoRoute(info) {
+  const adj = clamp(Number(info && info.adjH) || 0, -V14_INFO_MAX_ADJ, V14_INFO_MAX_ADJ);
+  const w = [0.38 * Math.exp(1.8 * adj), 0.30, 0.32 * Math.exp(-1.8 * adj)];
+  const p = _norm3(w);
+  return { name: '本地信息公式', probs: p, confidence: clamp(0.50 + 0.30 * Math.abs(adj) / V14_INFO_MAX_ADJ, 0.45, 0.72),
+    notes: `infoLayer净修正 ${adj >= 0 ? '+' : ''}${adj.toFixed(3)}` };
+}
+// 六路动态融合：
+//  - 层内：数字 3 路（算法/DeepSeek数字/TRAE数字）与信息 3 路（公式/DeepSeek信息/TRAE信息）分别按置信度合成；
+//  - 层间：w_info 由 信息一致性×信息可靠度 /（数字一致性×1.45 + 信息一致性×信息可靠度） 决定，范围 8%–48%，不再固定 62/38。
+function fuseSixRoutes(numericRoutes, infoRoutes, meta) {
+  const N = ensembleRoutes(numericRoutes);
+  const I = ensembleRoutes(infoRoutes);
+  const m = meta || {};
+  const R = clamp(Number(m.infoReliability != null ? m.infoReliability : 0.6), 0.2, 0.95);
+  const cov = m.infoCoverage != null ? clamp(Number(m.infoCoverage), 0, 1) : 0.8;
+  const scoreN = N.consensus;
+  const scoreI = I.consensus * R * (0.55 + 0.45 * cov);
+  let wInfo = scoreI / (scoreN * 1.45 + scoreI + 1e-9);
+  wInfo = clamp(wInfo, 0.08, 0.48);
+  const pFinal = _norm3(N.probs.map((x, k) => (1 - wInfo) * x + wInfo * I.probs[k]));
+  return { numeric: N, info: I, wInfo: +wInfo.toFixed(3), pFinal, R, infoCoverage: cov };
+}
+
+// 融合：数字层（算法 + DeepSeek 数字大模型独立预测）与信息层（TRAE 定性层）独立预测后加权融合。
+//  - 数字层：算法概率与 LLM 概率按 LLM 置信度加权（LLM 缺失时只用算法）
+//  - 信息层：在数字层 λ 上叠加 info 净修正，得到信息层独立概率
+//  - 最终：V14_NUMERIC_W·数字层 + V14_INFO_W·信息层（概率层融合，再拟合回 λ 供比分/让球/总进球复算）
+function fuseDualPredictions(algoProbs, llm, lamH, lamA, info) {
+  const pA = algoProbs.map((x) => clamp(Number(x) || 0, 0, 1));
+  const sa = pA.reduce((a, b) => a + b, 0);
+  const algo = sa > 0 ? pA.map((x) => x / sa) : [0.4, 0.3, 0.3];
+  let pN = algo.slice(), llmW = 0;
+  if (llm && Array.isArray(llm.probs) && llm.probs.length === 3) {
+    const lp = llm.probs.map(Number);
+    const sl = lp.reduce((a, b) => a + (Number.isFinite(b) && b > 0 ? b : 0), 0);
+    if (sl > 0 && lp.every((x) => Number.isFinite(x) && x >= 0)) {
+      const conf = clamp(Number(llm.confidence) || 0.5, 0, 1);
+      llmW = clamp(0.15 + 0.25 * conf, 0.15, 0.40);
+      pN = algo.map((x, i) => (1 - llmW) * x + llmW * (lp[i] / sl));
+    }
+  }
+  const fn = _fitLambdasToProbs(pN, lamH, lamA);
+  const nH = fn.lh, nA = fn.la;
+  const adj = info ? clamp(Number(info.adjH) || 0, -V14_INFO_MAX_ADJ, V14_INFO_MAX_ADJ) : 0;
+  const iH = clamp(nH + adj, 0.2, 4.8), iA = clamp(nA - adj, 0.15, 4.5);
+  const sI = summarize(grid(iH + iA, iH / (iH + iA), RHO, DRAW_BOOST));
+  const pI = [sI.H, sI.D, sI.A];
+  const pF = pN.map((x, i) => V14_NUMERIC_W * x + V14_INFO_W * pI[i]);
+  const ff = _fitLambdasToProbs(pF, nH, nA);
+  return {
+    lamH: ff.lh, lamA: ff.la,
+    algoProbs: algo, numericProbs: pN, infoProbs: pI, finalProbs: pF,
+    llmW, adj, infoLamH: iH, infoLamA: iA,
+  };
+}
+
+function predictV14(row) {
+  const base = predictMatch(row);
+  if (!base || base.ok === false) return base;
+  const info = infoLayer(row.qual);
+  const fix = fixScore({ ...row, movement: base.movement });
+  let fused;
+  if (row.sixRoutes) {
+    // V14.6 六路融合：数字(算法/DeepSeek数字/TRAE数字) × 信息(本地公式/DeepSeek信息/TRAE信息)
+    const sr = row.sixRoutes;
+    const dsn = (sr.numeric && sr.numeric.deepseek) || row.llmNumeric;
+    const routesN = [
+      { name: '本地算法', probs: [base.probs.H, base.probs.D, base.probs.A], confidence: clamp(0.82 - base.sigma * 1.0, 0.45, 0.78), notes: 'predictMatch' },
+      { name: 'DeepSeek数字', ...(dsn || {}) },
+      { name: 'TRAE数字', ...((sr.numeric && sr.numeric.trae) || {}) },
+    ];
+    const routesI = [
+      formulaInfoRoute(info),
+      { name: 'DeepSeek信息', ...((sr.info && sr.info.deepseek) || {}) },
+      { name: 'TRAE信息', ...((sr.info && sr.info.trae) || {}) },
+    ];
+    const gapsN = row.qual && Array.isArray(row.qual.gaps) ? row.qual.gaps.length : 2;
+    const refName = row.qual && row.qual.referee && row.qual.referee.name;
+    const evN = row.qual && Array.isArray(row.qual.evidence) ? row.qual.evidence.length : 0;
+    const infoReliability = clamp(0.88 - 0.075 * gapsN + (refName ? 0.06 : 0) + (evN >= 5 ? 0.04 : 0), 0.30, 0.90);
+    const sex = fuseSixRoutes(routesN, routesI, { infoCoverage: info.coverage, infoReliability });
+    const ff = _fitLambdasToProbs(sex.pFinal, base.lamH, base.lamA);
+    fused = {
+      lamH: ff.lh, lamA: ff.la, numericProbs: sex.numeric.probs, infoProbs: sex.info.probs,
+      finalProbs: sex.pFinal, llmW: 0, adj: info.adjH || 0, infoLamH: null, infoLamA: null,
+      sex, wInfo: sex.wInfo, infoReliability,
+    };
+  } else {
+    fused = fuseDualPredictions([base.probs.H, base.probs.D, base.probs.A], row.llmNumeric, base.lamH, base.lamA, info);
+  }
+  const lamH = fused.lamH, lamA = fused.lamA;
+  const lamTotal = lamH + lamA;
+  const w = lamH / lamTotal;
+  const g = grid(lamTotal, w, base.rho.rho, DRAW_BOOST);
+  const s = summarize(g);
+  const buckets = goalBuckets(g);
+  const intervals = goalIntervals(g);
+  const rq = row.hc === null || row.hc === undefined ? null : rqProb(g, row.hc);
+  const eu = row.spf ? devigShin(row.spf) : null;
+  const forecast = buildForecast(s, buckets, intervals, g, eu ? eu.p : null);
+  const verdict = verdictFromPrediction(row, s, eu, rq, g, buckets, base.degraded);
+  const rec = buildRecommendation(row, s, eu, rq, buckets, {
+    lamH, lamA, disc: base.discipline, degraded: base.degraded, movement: base.movement,
+    sigma: base.sigma, confidence: base.confidence, capped: base.blendCapped, rho: base.rho.rho,
+  });
+
+  // 参赛程度 1–100 分：只有存在通过闸门的候选才有资格超过 30；假球嫌疑扣/封顶
+  const bestCand = rec.plays && rec.plays.length ? rec.plays[0] : null;
+  const dirMismatch = !!(bestCand && bestCand.pick !== forecast.spf);
+  let score = 5;
+  if (bestCand) {
+    score += clamp(bestCand.ev * 100 * 2.6, 0, 40);
+    score += clamp((bestCand.edge || 0) * 100 * 1.6, 0, 20);
+    score += clamp((0.26 - (base.sigma || 0.2)) / 0.26, 0, 1) * 12;
+    score += (row.sixRoutes ? clamp(fused.infoReliability, 0, 1) : info.coverage) * 8;
+    if (row.single === 1) score += 4;
+    if (row.sixRoutes && fused.sex) {
+      const dn = fused.sex.numeric.direction, di = fused.sex.info.direction;
+      if (dn === bestCand.pick) score += 4; else score -= 2;
+      if (di === bestCand.pick) score += 4; else score -= 2;
+    } else if (row.llmNumeric && row.llmNumeric.direction) {
+      if (row.llmNumeric.direction === bestCand.pick) score += 6;
+      else score -= 4;
+    }
+    if (base.movement && base.movement.moved) score += 2;
+    // 价值侧与「最可能方向」相反时降参与度；高赔长尾再按赔率线性降分（波动风险）
+    if (dirMismatch) score -= 8;
+    score -= clamp((Number(bestCand.odds) - 2.5) * 5, 0, 15);
+  } else {
+    score = 6 + Math.round(info.coverage * 6);
+  }
+  if (fix.score >= 60) score = Math.min(score, 15);
+  else if (fix.score >= 40) score -= 22;
+  else if (fix.score >= 20) score -= 10;
+  if (!bestCand) score = Math.min(score, V14_BUY_THRESHOLD);
+  if (fix.score >= 60) score = Math.min(score, 15);
+  score = Math.round(clamp(score, 1, 100));
+  const buy = !!bestCand && score > V14_BUY_THRESHOLD;
+  const stakeTxt = rec.level === '主推' ? '主推（1–2%）' : '小注（0.5–1%）';
+  const lead = dirMismatch ? '价值侧（与最可能方向不同）：' : '';
+  let strategy;
+  if (buy) {
+    strategy = rec.single
+      ? `${lead}${stakeTxt}：${bestCand.play} ${bestCand.pickLabel || bestCand.pick} @${Number(bestCand.odds).toFixed(2)}（EV ${(bestCand.ev * 100 >= 0 ? '+' : '')}${(bestCand.ev * 100).toFixed(1)}%，边际 ${((bestCand.edge || 0) * 100).toFixed(1)}pp）；单关可投`
+      : `${lead}串关腿：${bestCand.play} ${bestCand.pickLabel || bestCand.pick} @${Number(bestCand.odds).toFixed(2)}（EV ${(bestCand.ev * 100 >= 0 ? '+' : '')}${(bestCand.ev * 100).toFixed(1)}%，边际 ${((bestCand.edge || 0) * 100).toFixed(1)}pp）；单关关闭，仅作串关腿，≥3 腿须合并计算并注意复利抽水`;
+  } else {
+    strategy = '不购买：参与度未超过 30 分门槛';
+  }
+  return {
+    ...base, version: VERSION,
+    lamH, lamA, lambdaTotal: lamTotal, w,
+    probs: { H: s.H, D: s.D, A: s.A, o25: s.o25, btts: s.btts, rq, hafu: hafu(g) },
+    buckets, intervals, forecast, verdict, rec,
+    info, fix, fusion: fused,
+    participationScore: score,
+    buy,
+    buyBox: { score, decision: buy ? (rec.single ? '购买' : '购买（仅串关腿）') : '不购买', strategy },
+    llmNumeric: row.llmNumeric || null,
+  };
+}
+
 module.exports = {
-  RHO, RHO_SET, DRAW_BOOST, K_SHRINK, K_BLEND, K_SHRINK_BOOKS, SIDE, MIN_ODDS, MIN_EV, MIN_EDGE,
+  RHO, RHO_SET, DRAW_BOOST, K_SHRINK, K_BLEND, K_SHRINK_BOOKS, SIDE, MIN_ODDS, MIN_EV, MIN_EDGE, VERSION,
   devig, devigShin, devigBoth, grid, summarize, topScores, goalBuckets, goalIntervals, rqProb, hafu,
   fitFromZJQ, fit2D, fitFromConsensus, adaptiveK, teamStrength, blendModels, disciplineLayer,
   redScenario, probAt, probBand, rhoGate, confidence, movementLayer, isCup,
@@ -1225,4 +1576,8 @@ module.exports = {
   backtest, ev, combo, sfcCoverage, sfcPlan, sfcPlanExact, sfcPick,
   // v9
   poissonCDF, overProb, solveLambdaOU, asianProb, solveShareAH, fitFromMarkets, rhoEstimate, sosAdjust,
+  // v14
+  FIX_CASE_PATTERNS, V14_NUMERIC_W, V14_INFO_W, V14_BUY_THRESHOLD,
+  fixScore, infoLayer, buildNumericPrompt, parseLLMJson, fuseDualPredictions, predictV14,
+  ensembleRoutes, formulaInfoRoute, fuseSixRoutes,
 };

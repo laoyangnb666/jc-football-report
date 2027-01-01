@@ -7,6 +7,7 @@
 - `★`：v2 独立强度模型的直接输入，缺一项模型就退化
 
 原则：**能被盘口定价的东西进模型，不能定价的东西进文字。** 不要把情报直接手动改成概率，除非写明修正幅度。
+> **V14 修订（2027-01-02）**：非数字情报不再只进文字——按铁律 19/20 落入 `qual` schema（见 [v14-six-route.md](v14-six-route.md) §1.2），由信息场景 3 路（本地公式 `formulaInfoRoute` / DeepSeek 信息版 / TRAE 本地信息版）独立转成概率，再与数字场景 3 路做层内合成 + 层间动态加权；每项可溯源或进入 `gaps` 降权；`leagueTarget` 只表示被联盟针对，`negativeNews` 只填场外负面，`newsAnomaly` 只认真实异常。
 
 ### 独立模型的四类输入（v2 命脉）
 
@@ -227,3 +228,22 @@
 | 第四层 细分市场 | 七 + 一.1.1 的进球时间分布 |
 | 第五层 数据卫生 | 八 |
 | 第六层 复盘校准 | 已完场场次 + 八.7 时点一致性 |
+
+---
+
+## 九、V14 信息层专项检查表（2027-01-02 起，与 1–8 节并用）
+
+| 维度 | 必查字段 | 正确来源/做法 | 常见错误（2027-01-02 实测） |
+|---|---|---|---|
+| 社媒/表态兴奋度 | `social.home/away` + 原文 | Chrome 打开直播吧/懂球帝/俱乐部官媒，发布会逐字稿；搜不到才 WebSearch 并标推断 | 只凭积分/状态猜兴奋度；声称抓了直播吧但实际只有 WebSearch 摘要 |
+| 裁判背景 | `referee.name/region/familyNote/bias/strictness` | 联赛官方指派 + 捷报裁判页 `info/referee/{fid}.htm`（回填 `disc` 已有姓名）+ 公开裁判传记 | 13 场姓名空置（9 场本地有数据未回填）；无数据却拍脑袋写 bias |
+| 踢法对位 | `style.homeEdge` + 阵型/边路/逼抢/主场尺寸 | 赛前前瞻、教练发布会、球队风格数据 | 用历史交锋代替对位；把主场优势直接写成风格 |
+| 比赛背景/重要性 | `background.{mustWin,importance,titleRace,relegation}` + note | 积分榜分差/赛程/德比/保级六分战 | 把“保级战意”填进 `leagueTarget`（语义错用） |
+| 体能/伤病 | `rest.{fatigue,injuryLoad,recurrence,positionImpact,reserve}` + 名单/部位/位置/上一场体能 | 伤停公告、发布会、赛程间隔、出场时间；缺完整名单标下限 | 只填 injuryLoad 不写名单；未确认出场写成确定缺阵 |
+| 赛事重视度/轮换 | `competition.{priority,rotationRisk}` | 杯赛/欧战/联赛优先级、主帅轮换表述 | 无主帅表态直接给低 rotation |
+| 负面新闻 | `negativeNews.home/away`（0–1） | 更衣室/欠薪/球迷抗议/转会拉扯/处罚/主帅停赛 | 把连败、伤病、状态差混为“负面新闻” |
+| 是否被联盟针对 | `leagueTarget.home/away` | 仅明确处罚/扣分/禁赛/调查/被针对；默认 0 | 写成“争冠/保级目标”，34/34 全非零 |
+| 假球信号 | `fixSignals.newsAnomaly` | 仅真实假球传闻/盘外/异常资金与新闻同向；其余 0 | 34/34 全 >0，把盘口与基本面背离当异常 |
+| 证据与缺口 | `evidence[{fact,url}]` + `gaps[]` + 抓取时间 | 每场至少 3–5 条可点开来源；浏览器/搜索来源分开标注 | 字段全填满但 gaps 105 条、大量推断值直接进 λ |
+
+**V14 六路输出检查**：① 数字 3 路输入不含 `qual`；信息 3 路输入不含赔率/模型输出；② `predictV14` 返回 `fusion.sex.numeric.routes/info.routes` 各有 3 条；③ `fusion.wInfo∈[0.08,0.48]` 且逐场不同；④ 每场有 `participationScore / buyBox.decision / strategy`；⑤ fixScore≥60 禁推；⑥ 报告每场小框与模型输出逐字一致。

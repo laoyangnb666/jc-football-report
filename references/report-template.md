@@ -1,6 +1,34 @@
 # 报告结构与排版
 
-## 〇、两分区结构（当前版本，2026-11-30 起固定）
+## V14 默认：简洁最终预测版（2027-01-02 起；完整细节见 [v14-six-route.md](v14-six-route.md) §5）
+
+用户原话要求：**PDF 只含最终预测结果，简洁，只提供购买建议；参与度 1–100，>30 必须写购买策略；每场都要有预测和购买建议，并有专门小框写要不要购买。** 因此 V14 默认交付这份 5 页版，而不是旧的两分区长报告。
+
+版式：
+1. **封面（深色 `.cover`，210×297mm，page-break-after）**：品牌行 `jc-football-report · 内核 V14 · 六路独立预测 + 动态融合 · <date>`；日期/场次/单关关闭说明；一句话方法（数字 3 路 × 信息 3 路，动态信息权 8%–48%，>30 必写策略，假球评分 1–100）；KPI 五行（数字数据/信息数据/要不要购买/假球最高/需关注场）；12 个串关腿清单（两列）；数据源+免责。
+2. **逐场卡片页（`.pg{width:210mm;height:274mm;padding:9mm 11mm 6mm;overflow:hidden;page-break-after:always}`，2 列 grid，每页 10 场）**
+   - `.mc` 边框卡片（要买卡 `.buy` 绿色描边）；头部 `编号 · 联赛 · 开赛时间` + `假球评分 X/100 · 等级`；队名 `主 vs 客`；预测行 `最可能 方向 P%（主/平/客）`+仅让球在售提示；`总进球区间 P% · 大/小2.5 P% · 让球(hc) 主/平/客`；六路行 `6路 数H/D/A(合%) · 信H/D/A(合%) · DS数方向/信方向 · 动态信息权w% · 终H/D/A`；购买行小框 `要买（仅串关腿）` / `不买` / `停售` + 文本（>30 写策略：玩法 选项@赔率 EV 边际；不买写参与度≤30；停售写开赛已过/官网隐藏）。
+   - 样式复用上一版 `<style>`，追加 `.pg/.cards/.mc/.box/.b/.n/.strat/.meth`；`mc-f` 字号 6.15pt 可压进 1–2 行。**每页最多 10 张卡**；实测 12 张或六路摘要过长会导致底部策略被 `overflow:hidden` 裁切。
+3. **末页（与最后卡片同页或单独）**：`方法与数据卫生` 列表——六路定义+动态公式、参与度/购买规则、fixScore 及清理（leagueTarget/newsAnomaly）、Chrome 核对与停售修正、双通道 DeepSeek 一致性、串关提示（低腿数 2 串 1 + ≥3 腿警告）、免责声明。
+4. **程序化验收（必须，不可只数页数）**：
+   ```python
+   import pymupdf, re, json
+   doc = pymupdf.open(pdf); full = re.sub(r'\s+', '', ''.join(p.get_text() for p in doc))
+   assert doc.page_count == 5
+   for i, p in enumerate(doc):
+       b = p.get_text('blocks'); assert max(x[3] for x in b) <= 842 and max(x[2] for x in b) <= 595
+   pred = json.load(open('pred_v14_six_<date>.json'))
+   assert len({m for m in re.findall(r'周[五六日]\d{3}', full)}) == 34
+   for x in pred:
+       if x['buy']:
+           assert re.sub(r'\s+', '', x['plans'][0]['pickLabel']) in full  # 防卡片/策略被裁切
+   ```
+5. **渲染命令**：`& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="<pdf>" "file:///<html>"`；目标被占用时换 `_v3` 文件名。交付 HTML+PDF 到 `D:\足球数据`，未获明确要求不 push。
+6. **文案口径**：卡片与摘要不写 λ/ρ/σ 等术语到“购买策略”主句（可放在方法页）；购买建议固定 `要买（仅串关腿）/不买/停售` 三态；不承诺收益、不夸大；停赛场次不得计入可买清单。
+
+---
+
+## 〇、两分区结构（旧版兼容：仅当用户需要完整分析/传足时使用）
 
 **顺序不能反：先建议，后分析。** 第一分区只回答「买什么」，第二分区才回答「为什么」。读者打开第一页就能决策，想核查再往后翻。
 

@@ -4,13 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skill 文档 · jc-football-report</title>
-<meta name="description" content="jc-football-report Skill 完整文档：铁律、七步流程、逐场判定规则、购买方案层、数据源口径、报告骨架与交付前自检。">
+<meta name="description" content="jc-football-report Skill V14 文档：三步流程、六路独立预测与动态融合、20 条铁律、数据口径与语义清理、5 页简洁最终预测报告与交付前自检。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/site.css?v=20261226b">
+<style>
+.wf-fig{margin:20px 0 4px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#F7F4EE;box-shadow:0 16px 40px rgba(20,30,25,.07)}
+.wf-fig img{display:block;width:100%;height:auto}
+.wf-fig .wf-en{display:none}
+html[lang="en"] .wf-fig .wf-zh{display:none}
+html[lang="en"] .wf-fig .wf-en{display:block}
+.v14grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.v14card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.v14card .l{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#959889}
+.v14card b{display:block;font-size:13.2px;margin:5px 0 6px}
+.v14card p{font-size:11.8px;color:var(--muted);line-height:1.65}
+.v14eq{margin-top:16px;background:#133C25;color:#EEF4EC;border-radius:14px;padding:14px 18px;font-size:12.2px;line-height:1.8}
+.v14eq b{color:#C6A867}
+.v14eq code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;color:#F3E3B3 !important;background:transparent !important;border:0 !important;padding:0 !important;box-shadow:none !important;white-space:normal;font-size:12px}
+@media(max-width:860px){.v14grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <script>document.documentElement.className += ' js';</script>
@@ -34,16 +50,15 @@
 
 <header class="doc-hero">
   <div class="wrap">
-    <div class="kicker"><i></i>SKILL.md · v3</div>
+    <div class="kicker"><i></i>SKILL.md · V14（v14.6 六路动态融合）</div>
     <h1 style="font-size:clamp(30px,4.2vw,52px);line-height:1.1;letter-spacing:-.04em;font-weight:500;margin-bottom:12px" data-i18n="sk.title">
-      Skill 文档：<span class="serif" style="color:var(--green)">方法与纪律。</span>
+      Skill 文档：<span class="serif" style="color:var(--green)">V14 六路与纪律。</span>
     </h1>
-    <p class="lead" style="color:#41453F;font-size:15px;max-width:640px;line-height:1.78" data-i18n="sk.lead">
-      这份文档是报告的生成规范，不是使用说明。它规定流程顺序、判定阈值、必须披露的字段和交付前的自检项。
-      任何一轮报告都必须能对着这份文档逐条核对。
+    <p class="lead" style="color:#41453F;font-size:15px;max-width:700px;line-height:1.78" data-i18n="sk.lead">
+      V14 默认交付 5 页简洁最终预测 PDF：只含最终预测与购买建议，每场带「要不要购买」小框。流程固定为三步——先数字、后非数字收集；数字与信息两场景各 3 路独立预测；层内置信度合成、层间动态加权，再输出参与度 1–100 与假球评分 1–100。
     </p>
-    <div style="margin-top:16px;max-width:680px;padding:13px 15px;border-left:3px solid var(--green);background:#F4F6F2;border-radius:10px;font-size:13.5px;line-height:1.8;color:#41453F">
-      <b>全免费：</b>本 Skill 免费下载、本机部署并用你自己的 Agent 运行，只生成预测 PDF 报告；官网数据中心（当期竞彩/传足数据、线性回溯 K 线、伤停核查等）自 2026-12-26 起也已全免费、无需登录，付费功能全部关闭。
+    <div style="margin-top:16px;max-width:720px;padding:13px 15px;border-left:3px solid var(--green);background:#F4F6F2;border-radius:10px;font-size:13.2px;line-height:1.8;color:#41453F" data-i18n="sk.v14note">
+      <b>全免费 · 内核 V14：</b>Skill 包（SKILL.md / references / scripts/analyze.js）免费开源；v14.6 六路动态融合为 2027-01-02 新增，先验系数待赛后 30–50 场回测校准，不宣称优于旧版。旧版 v9.2 两分区长报告与固定 62/38 融合仅在无 <code>sixRoutes</code> 输入时兼容使用。
     </div>
   </div>
 </header>
@@ -52,213 +67,272 @@
   <div class="doc-layout">
     <aside class="toc">
       <h5>目录</h5>
-      <a href="#rules">一、铁律</a>
-      <a href="#flow">二、七步流程</a>
-      <a href="#verdict">三、逐场判定规则</a>
-      <a href="#recommend">四、购买方案层</a>
-      <a href="#sources">五、数据源</a>
-      <a href="#skeleton">六、报告骨架</a>
-      <a href="#combo">七、串关的结构性事实</a>
-      <a href="#api">八、核心 API</a>
-      <a href="#checklist">九、交付前自检</a>
+      <a href="#workflow">一、V14 三步流程</a>
+      <a href="#six">二、六路与动态融合</a>
+      <a href="#rules">三、V14 铁律</a>
+      <a href="#data">四、数据口径与清理</a>
+      <a href="#report">五、简洁报告与验收</a>
+      <a href="#api">六、核心 API</a>
+      <a href="#checklist">七、交付前自检</a>
       <a href="#refs">参考文件</a>
     </aside>
 
-    <article class="doc">
-      <p data-i18n="sk.intro">产出一份可复算的报告：把赔率还原成概率，用<b>盘口之外的独立信息</b>做出自己的概率，再把两者与公众资金流三方对照，并对每一场写出综合预测与购买方案。</p>
+    <article class="doc" data-i18n="sk.main">
+<p>V14 把“先收信息、再独立预测、最后只交付结论”固化成三步固定流程。这一页是完整操作手册：不仅列结论，还写清每个字段来自哪里、公式怎么算、六路如何隔离、报告如何验收、哪些坑已经踩过。所有公式都对应 <code>scripts/analyze.js</code> 的真实实现（<code>VERSION='v14'</code>，六路为 v14.6 修订）；取不到的数据写进 <code>gaps</code> 并进入可靠度降权，不用估算值补位。</p>
 
-      <h2 id="rules" class="anchor">一、铁律</h2>
+      <h2 id="workflow" class="anchor">一、V14 三步流程（详细）</h2>
+      <figure class="wf-fig">
+        <img class="wf-zh" src="assets/v14-workflow-zh.svg" alt="V14 全新工作流程示意图" width="1200" height="940">
+        <img class="wf-en" src="assets/v14-workflow-en.svg" alt="V14 workflow diagram" width="1200" height="940">
+      </figure>
+      <h3>Step 01 · 数据收集：先纯数字，后非数字，全部落盘再预测</h3>
+      <p><b>硬顺序：</b>先收齐纯数字层（盘口/欧赔/亚盘/大小球/主客统计/裁判红黄牌/休息天数/伤停数字/竞彩官方），全部落盘并校验；再收非数字层——<b>用 Chrome 真正打开直播吧、懂球帝逐场抓取</b>，页面确实没有再使用 WebSearch/WebFetch；可以多开 agent 并行，但每个字段必须能点回 URL 与抓取时间。所有场次数据齐了才允许调用模型预测，禁止边抓边预测或用估算值占位。</p>
+      <table>
+        <thead><tr><th>纯数字项</th><th>首选来源 / 当前接口</th><th>取什么 / 注意事项</th></tr></thead>
+        <tbody>
+          <tr><td>竞彩官方</td><td><code>webapi.sporttery.cn/gateway/jc/football/getMatchCalculatorV1.qry?poolCode=hhad,had,crs,ttg,hafu&amp;channel=c</code>（带 Referer）；Chrome 打开 <code>lottery.gov.cn/jc/jsq/zqspf/</code> 核对</td><td>编号/联赛/主客/时间/让球盘 <code>hc</code>/胜平负 <code>spf</code>/让球 <code>rq</code>/总进球 <code>zjq</code>/单关 <code>bettingSingle</code>。未开售填 <code>null</code>，不要填 0；已开赛或官网隐藏该场→强制「停售不买」。</td></tr>
+          <tr><td>欧赔（机构数尽量多）</td><td>球探 <code>1x2d.titan007.com/{fid}.js</code></td><td><code>var game=Array("...")</code>，<code>|</code> 分割：公司名 f[2]、初盘 f[3..5]、即时 f[10..12]；校验 min&gt;1.01、倒数和 1.00–1.35。当前白名单 35 家，原始文件数百条公司记录；V14 方向是尽可能多清洗，2027-01-02 实际只用 35 家属待改进项。</td></tr>
+          <tr><td>Crown 亚盘 / 大小球</td><td>捷报 <code>live.nowscore.com/analysis/odds/{fid}.htm</code> 的 <code>Crown全指数</code> 表「全场」行</td><td>独赢 3 项 + 主水/让球盘/客水 + 大球水/大小盘/小球水。旧 <code>odds/match/{fid}.htm</code> 已变 JS 骨架，旧解析器失效；Chrome 抽检周六002 为 2.68/3.05/2.92、让平手 0.87/1.01、大小 2 球 0.82/1.06，与落盘一致。</td></tr>
+          <tr><td>主客统计</td><td>捷报 <code>live.nowscore.com/analysisJs/data{fid}.js</code></td><td><code>h_data/a_data/teamNames</code>：按球队 ID 过滤本侧主/客场，近因半衰期 180 天加权、休息天数；这是独立强度层的命脉，缺失必须降级为纯盘口分析并在数据卫生写明。</td></tr>
+          <tr><td>裁判纪律</td><td>捷报 <code>live.nowscore.com/info/referee/{fid}.htm</code></td><td>裁判场均红黄牌、主客视角、球队近一年本侧纪律。无数据页仅约 7.4KB 显示「本场暂无裁判分析数据」→ 纪律层停用、qual 写 0/无公开信息，不猜；有数据但 qual 空名的要回填。</td></tr>
+          <tr><td>fid 映射</td><td>Chrome 打开 <code>live.nowscore.com/schedule.aspx?f=sc1/sc2</code> 读 <code>td[id^="mt_"]</code>；或 <code>livestatic.titan007.com/vbsxml/bfdata_ut.js</code></td><td><code>^</code> 分割：p[0]=fid、p[2]=联赛、p[5]=主队、p[8]=客队、p[11]=时间、p[57]=竞彩编号。落盘后校验队名与竞彩一致。</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>非数字项</th><th>正确采集方式</th><th>写入字段 / 纪律</th></tr></thead>
+        <tbody>
+          <tr><td>社媒 / 发布会兴奋度</td><td>Chrome 打开直播吧、懂球帝、俱乐部官媒/发布会；找不到原文才搜索，并标注「推断」</td><td><code>social.home/away</code>（-1..1）+ note；2027-01-02 大量场次只有发布会引语或间接推断，已在 gaps 披露</td></tr>
+          <tr><td>裁判背景 / 地区 / 家庭</td><td>联赛官方指派 + 捷报裁判页 + 公开裁判资料</td><td><code>referee{name,region,familyNote,bias,strictness}</code>；无量化数据写 0；裁判家庭关系大多无公开信息，不编造</td></tr>
+          <tr><td>踢球方法与对位</td><td>赛前前瞻、教练发布会、阵型/边路/逼抢/场地尺寸</td><td><code>style.homeEdge</code>（-1..1）+ note；不要用历史交锋替代对位</td></tr>
+          <tr><td>比赛背景与重要性</td><td>积分榜分差、赛程、德比/保级六分战、主帅表态</td><td><code>background{mustWin,importance,titleRace,relegation,note}</code>；保级/争冠不能填进 <code>leagueTarget</code></td></tr>
+          <tr><td>体能与伤病</td><td>伤停公告、发布会、出场时间/休息天数、伤病部位与位置</td><td><code>rest.home/away{fatigue,injuryLoad,recurrence,positionImpact,reserve,note}</code>；缺完整名单标「下限估计」；未确认出场不能写成确定缺阵</td></tr>
+          <tr><td>赛事重视度 / 轮换</td><td>杯赛/欧战/联赛优先级、主帅轮换表述、未来赛程</td><td><code>competition{priority,rotationRisk,note}</code></td></tr>
+          <tr><td>负面新闻</td><td>更衣室、欠薪、球迷抗议、转会拉扯、处罚、主帅停赛</td><td><code>negativeNews.home/away</code>（0..1）；<b>只填场外负面</b>，连败/伤病/状态差不混进来</td></tr>
+          <tr><td>是否被联盟针对</td><td>仅明确处罚/扣分/禁赛/调查/被针对的原文</td><td><code>leagueTarget.home/away</code>；默认 0；2027-01-02 原先 34/34 被误填成联赛目标，已全部归零</td></tr>
+          <tr><td>假球信号</td><td>真实盘外/假球传闻、异常资金与新闻同向</td><td><code>fixSignals.newsAnomaly</code>；正常盘口变动、基本面背离、伤停与盘口一致一律 0；无成交量时 volumeAnomaly=0 并披露</td></tr>
+          <tr><td>证据与缺口</td><td>保存 URL + 原文片段 + 抓取时间；浏览器来源与搜索摘要分开标注</td><td><code>evidence[{fact,url}]</code>、<code>gaps[]</code>；2027-01-02 实况：170 条证据中直播吧仅 3 条、懂球帝 47 条、gaps 105 条，全部如实披露并下调 w_info</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Step 02 · 六路独立预测 + 动态融合</h3>
+      <p>定义：<b>3 个预测执行方 × 2 个场景 = 6 份互不参考的独立预测</b>。DeepSeek 只有 V4.1 flash 1214 一个模型；qianfan CLI 与 arkcli 都是同模型，arkcli 只做一致性复核、不重复计权。数字路输入不含任何 <code>qual</code>，信息路不含任何赔率或模型输出；每路都必须输出方向、归一化概率、置信度与依据。</p>
+
+      <h3>Step 03 · 简洁最终预测报告（5 页）</h3>
+      <p>只交付最终预测与购买建议：参与度 1–100，<b>&gt;30 必须写购买策略</b>；每场都有「要买（仅串关腿）/不买/停售」小框；假球嫌疑 1–100；封面列可买串关腿，末页披露方法、数据卫生、串关提示与免责。详细版式与程序化验收见第六节。</p>
+
+      <h2 id="six" class="anchor">二、六路定义、公式与实跑</h2>
+      <table>
+        <thead><tr><th>路</th><th>执行方</th><th>输入（严格隔离）</th><th>规则 / 输出</th></tr></thead>
+        <tbody>
+          <tr><td><b>N1</b></td><td>本地算法 <code>predictMatch(row)</code></td><td>竞彩赔率、33–35 家欧赔共识、Crown、主客统计、裁判纪律、票/休息数字</td><td>v9.2 三市场共识 λ + 独立强度 + 纪律/ρ/方向闸门/强热门保护；输出 <code>[H,D,A]</code>，置信 <code>clip(0.82−σ×1.0, 0.45, 0.78)</code></td></tr>
+          <tr><td><b>N2</b></td><td>DeepSeek V4.1 flash 1214 数字版</td><td><code>buildNumericPrompt(row, base)</code>：只喂数字与算法输出，<b>不含 qual</b></td><td>qianfan CLI 独立输出 JSON <code>{direction,probs,confidence,score,evPick,notes}</code></td></tr>
+          <tr><td><b>N3</b></td><td>TRAE 本地数字版</td><td>市场去水概率为锚，独立叠加主客分离得失球/状态/休息天数/红牌风险/初盘→即时位移</td><td><code>gen_trae_routes_20270102.py</code> 本地规则；不调用外部模型；输出同上</td></tr>
+          <tr><td><b>I1</b></td><td>本地信息公式 <code>formulaInfoRoute(info)</code></td><td><code>infoLayer(qual).adjH</code>（单侧 ±0.28）</td><td><code>norm([0.38·e<sup>1.8adj</sup>, 0.30, 0.32·e<sup>−1.8adj</sup>])</code>，置信 <code>clip(0.50+0.30·|adj|/0.28, 0.45, 0.72)</code></td></tr>
+          <tr><td><b>I2</b></td><td>DeepSeek 信息版</td><td><code>prompts_info_*.json</code>：身份/联赛/排名 + 清理后的 qual；<b>不含赔率/λ/模型输出</b></td><td>qianfan CLI 独立输出 <code>{direction,probs,confidence,score,key,notes}</code></td></tr>
+          <tr><td><b>I3</b></td><td>TRAE 本地信息版</td><td>中性 38/30/32 先验 + 积分差 0.12、social 差 0.10、style.homeEdge 0.20、mustWin 0.06、伤停负荷差 0.22、疲劳差 0.10、reserve 差 0.06、负面差 0.12、leagueTarget 差 0.05</td><td>本地独立规则；置信随 gaps/裁判名/信号强度调整；输出同上</td></tr>
+        </tbody>
+      </table>
+      <div class="v14eq"><b>层内合成：</b><code>P_layer = Σ(conf_i/Σconf)·p_i</code>；一致性 <code>consensus = clamp(1 − 1.6×avgPairwiseTV, 0, 1)</code>，<code>TV=0.5·(|pH−qH|+|pD−qD|+|pA−qA|)</code>；缺失或非法路由跳过并回退。<br>
+      <b>层间动态：</b><code>infoReliability = clamp(0.88 − 0.075×gaps数 + 0.06·[裁判名非空] + 0.04·[evidence≥5], 0.30, 0.90)</code>；<code>scoreN = 数字一致性</code>；<code>scoreI = 信息一致性×infoReliability×(0.55+0.45×infoCoverage)</code>；<code>w_info = clamp(scoreI/(scoreN×1.45+scoreI+1e−9), 0.08, 0.48)</code>；<code>P_final = (1−w_info)·P_num + w_info·P_info</code>。<br>
+      <b>复算：</b><code>_fitLambdasToProbs(P_final, base.lamH, base.lamA)</code> 在 ±0.6 球、步长 0.05 局部搜索最小 SSE，拟合回 λH/λA，保证比分/总进球/让球/双方进球/半全场全部从同一矩阵导出。<br>
+      <b>信息层净修正（I1/兼容路）：</b><code>adj = 0.10·social差 + 0.06·refereeBias − 0.02·(strict−0.5) + 0.16·styleEdge + 0.10·mustWin + 0.03·relegation − 0.02·titleRace − 0.14·fatigue差 − 0.12·(伤病负荷×复发×位置影响)差 + 0.05·reserve差 + 0.04·importance − 0.10·rotation − 0.10·负面差 − 0.10·联盟针对差</code>，单侧封顶 ±0.28。<br>
+      <b>2027-01-02 实跑：</b><code>w_info</code> 28.5%–35.5%（旧固定 38% 不再使用）；qianfan CLI 数字/信息均 34/34，arkcli Agent Plan 34/34，两通道方向一致 33/34、概率均差 1.05pp；34 场中 12 场要买（全仅串关腿）、22 场不买（含周五008 停售）；假球最高 24/100（关注）。与旧固定两路相比方向变化 2 场、购买结论变化 7 场（周六019/周六020 由买变不买；周六022/周日002/周日009/周日016 新进）。六路尚无赛后回测，系数为先验，不宣称优于旧版。</div>
+
+      <h2 id="rules" class="anchor">三、V14 铁律 20 条（逐条细则）</h2>
       <ol>
-        <li data-i18n="sk.r1"><b>每一场必须有综合预测。</b>在售 N 场就写 N 行，顺序固定为 比分（top-5 分布）→ 总进球（区间 + 大/小）→ 胜平负。不允许只写焦点场。</li>
-        <li data-i18n="sk.r2"><b>每一场必须有购买方案。</b>落到具体玩法与选项（主胜/平/客胜/让球一侧/总进球某桶/回避），并给出仓位与否决条件。理由里至少含一个数字。</li>
-        <li data-i18n="sk.r3"><b>比分永不给单值。</b>两轮回测 top1 命中 0/23，top3 42.9%，top5 71.4%。只给带概率的排名分布和累计覆盖率。</li>
-        <li data-i18n="sk.r4"><b>模型必须有盘口之外的输入。</b>只用盘口反解 λ 再回推概率，是复述盘口而不是预测（偏差恒 &lt;3pp）。必须接入捷报的主客分离得失球。</li>
-        <li data-i18n="sk.r5">报告只做定价与情报分析，不承诺收益。概率是模型与盘口的推算值。</li>
-        <li data-i18n="sk.r6">所有数字必须来自脚本输出，不得手写估算。</li>
-        <li data-i18n="sk.r7">每个进入模型的数字都要能追到源；不能追源的进文字并标「待验证」。</li>
-        <li data-i18n="sk.r8"><b>回测先于结论。</b>每轮必须把上一轮已完赛场次跑一遍 <code>backtest()</code>，把「实际命中率 vs 盘口隐含概率」写进报告，再据此调整阈值。</li>
-        <li data-i18n="sk.r9">本 Skill 只沉淀方法与版式，不保存任何一轮的具体赔率、场次或结论。</li>
+        <li><b>每一场必须有综合预测。</b>在售 N 场写 N 行，顺序固定为 比分（top-5 分布）→ 总进球（区间 + 大/小）→ 胜平负；不允许只写焦点场。</li>
+        <li><b>每一场必须有购买建议。</b>落到具体玩法与选项（主胜/平/客胜/让球一侧/总进球桶/回避），给出仓位或串关腿身份与否决条件；理由至少含一个数字。</li>
+        <li><b>比分永不给单值。</b>只给带概率的排名分布与累计覆盖率；比分 top-1 历史命中极低，仅作娱乐参考，不进投注选项。</li>
+        <li><b>模型必须有盘口之外的输入。</b>只用盘口反解 λ 再回推是复述盘口（偏差恒 &lt;3pp）；必须接入捷报主客分离得失球，缺此层报告退回纯盘口分析并披露。</li>
+        <li><b>报告只做定价与情报分析</b>，不承诺收益；概率为模型与盘口推算值，请理性购彩、未满 18 岁禁止。</li>
+        <li><b>所有数字必须来自脚本输出</b>，不得手写估算；表格数字与 <code>predictV14</code> 输出逐字一致。</li>
+        <li><b>每个进入模型的数字都要能追回源。</b>追不到源的只能进文字并标「待验证」，不得偷偷进 λ。</li>
+        <li><b>回测先于结论。</b>每轮必须把上一轮已完赛场次跑 <code>backtest()</code>，把实际命中率与盘口隐含概率对照；偏差 &lt;15pp 只进待验证清单。</li>
+        <li><b>本 Skill 只沉淀方法与版式</b>，不保存任何一轮的具体赔率、场次或结论。</li>
+        <li><b>先报「可下注场次数」，再谈具体场次。</b>竞彩单场抽水 13–15%，正常日子正确答案是 0–2 场可小注，其余不推荐，不把负 EV 场包装成推荐。</li>
+        <li><b>定性修正必须可查源、量化到 λ。</b>伤停/动机/首发/赛程等软信息必须写成明确 λ 增减或进入信息层修正并写出依据链接，不接受“感觉他会赢”。</li>
+        <li><b>真实实力优先于积分排名。</b>看阵容质量、伤停结构、近期 xG 走势与赛程强度；不能只按积分榜名次换算赔率。</li>
+        <li><b>不用模型猜胜负，用价差找错价。</b>买入理由只能是「竞彩价格 vs 海外共识」的结构性价差，不能只是“模型看好”。</li>
+        <li><b>EV 必须过 ρ 敏感性闸门。</b>同一组 λ 在 ρ∈{0,−0.05,−0.10,−0.15} 复算，EV 必须同号且为正才可推荐（<code>probAt</code> 带 DRAW_BOOST）。</li>
+        <li><b>数据先行，取齐再生产。</b>当期全部数据（竞彩全玩法、三层盘口、联网伤停、传足概率、上轮比分）落盘并逐项校验后才允许写报告；取不到的列明原因并降级。</li>
+        <li><b>V14 默认报告为简洁最终预测版（5 页）。</b>每场小框写要买（仅串关腿）/不买/停售，参与度 1–100，>30 必写购买策略；旧两分区长报告只用于用户明确要求完整分析/传足时。</li>
+        <li><b>联赛特调必须过验证闸门。</b>纯联赛环境缩放必须在回测池显示 logloss/Brier/MAE 稳定改善才启用；赛事情境修正须双源、量化到 λ、设否决。</li>
+        <li><b>v9.2 数字内核：平局校准 + 方向闸门 + 强热门保护。</b>ρ=−0.15；仅基准平局 ≥22% 的均衡场对角元 ×1.15；模型与去水方向不一致且差 &lt;4pp 采信去水；去水热门 ≥65% 禁止推荐平局/冷门侧。</li>
+        <li><b>V14 数据层：先数字，后非数字，全部落盘再预测。</b>非数字用 Chrome 真正打开直播吧、懂球帝逐场抓原文，拿不到才搜索；机构数尽可能多；禁止编造；<code>gaps</code> 与 <code>evidence</code> 如实披露；<code>leagueTarget</code> 只表示被联盟针对、<code>newsAnomaly</code> 只认真实异常。</li>
+        <li><b>V14 工作流：六路独立预测后动态融合，参与度 1–100，&gt;30 必写购买策略。</b>数字 3 路 × 信息 3 路输入严格隔离；层内置信度合成、层间 w_info 8%–48% 逐场动态；假球评分 1–100（先学习已确认案例，≥40 扣分、≥60 禁投）；每场小框写要不要购买。</li>
       </ol>
 
-      <h2 id="flow" class="anchor">二、七步流程</h2>
-      <p data-i18n="sk.flowP">按顺序执行，不要跳步。</p>
+      <h2 id="data" class="anchor">四、字段定义、语义清理与模型调用</h2>
+      <h3>4.1 <code>qual</code> 字段逐项定义</h3>
       <table>
-        <thead><tr><th>#</th><th>步骤</th><th>要点</th></tr></thead>
+        <thead><tr><th>字段</th><th>取值</th><th>含义 / 采集口径</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td><b>回测上一轮</b></td><td data-i18n="sk.f1">拿到已完赛比分，用 <code>backtest(preds, results)</code> 跑逐市场命中率，与待验证清单核对。<b>这一步在采集新数据之前做。</b></td></tr>
-          <tr><td>2</td><td>采集</td><td data-i18n="sk.f2">竞彩官网在售场次（全部玩法 + 支持率 + 官方概率）、捷报逐场（主客分离得失球、盘路、18 家初盘与即时盘、天气）、直播吧与搜索补齐伤停/动机。</td></tr>
-          <tr><td>3</td><td>建模</td><td data-i18n="sk.f3"><code>predictMatch(row)</code> 一次产出 λ（市场 + 独立 + 伤停修正）、比分分布、总进球桶与区间、胜平负、让球、双方进球、半全场。</td></tr>
-          <tr><td>4</td><td>判定与方案</td><td data-i18n="sk.f4"><code>verdict</code> 给简明判定，<code>rec</code> 给完整购买方案。不要手改阈值。</td></tr>
-          <tr><td>5</td><td>补齐逻辑</td><td data-i18n="sk.f5">按分析框架八节检查表逐项过，标出进模型 / 进文字 / 因缺数据降级。</td></tr>
-          <tr><td>6</td><td>组装</td><td data-i18n="sk.f6">按两篇式结构写 HTML：第一篇只摆事实，第二篇只给结论。</td></tr>
-          <tr><td>7</td><td>渲染与交付</td><td data-i18n="sk.f7">A4、printBackground、margin 0；PDF 落到工作区，交付链接 + 3 个核心结论。</td></tr>
+          <tr><td><code>standings</code></td><td>homePos/awayPos/homePts/awayPts/note</td><td>联赛排名、积分、分差、场次口径（不同源冲突写 note）</td></tr>
+          <tr><td><code>social</code></td><td>home/away -1..1 + note</td><td>赛前球员/球队/主帅社媒、发布会表态的兴奋度与信心；没有原文写 0 并在 gaps 说明</td></tr>
+          <tr><td><code>referee</code></td><td>name/region/familyNote/bias(-1客..+1主)/strictness(0..1)/note</td><td>裁判姓名、籍贯/常住地区、家庭裁判关系/家乡球队、执法偏向与尺度；无公开数据写 0，不猜</td></tr>
+          <tr><td><code>style</code></td><td>homeEdge(-1..1)+note</td><td>踢球方法/阵型/边路/逼抢/主场尺寸对位，正值偏主队</td></tr>
+          <tr><td><code>background</code></td><td>mustWin(-1..1)/importance(0..1)/titleRace/relegation/note</td><td>比赛重要性、赛前形势（争冠/保级/德比/六分战）</td></tr>
+          <tr><td><code>rest.home/away</code></td><td>fatigue/injuryLoad/recurrence/positionImpact/reserve（0..1）+note</td><td>疲劳、伤病负荷、复发、部位与位置影响、替补深度、上一场体能、休息天数；note 列伤员与位置</td></tr>
+          <tr><td><code>competition</code></td><td>priority(0..1)/rotationRisk(0..1)+note</td><td>赛事重视度与轮换风险（杯赛/欧战/联赛优先级）</td></tr>
+          <tr><td><code>negativeNews</code></td><td>home/away 0..1 + note</td><td>只填场外负面：更衣室、欠薪、球迷抗议、转会风波、处罚、停赛；不混入连败/伤病</td></tr>
+          <tr><td><code>leagueTarget</code></td><td>home/away 0..1 + note</td><td>是否被联盟/裁判针对（处罚/扣分/禁赛/调查/赛程针对）；<b>不是联赛目标</b></td></tr>
+          <tr><td><code>fixSignals</code></td><td>newsAnomaly 0..1 + notes</td><td>仅真实假球/盘外异常；正常变盘、基本面背离、伤停一致、非假球信号 = 0</td></tr>
+          <tr><td><code>evidence</code> / <code>gaps</code></td><td>[fact,url] / string[]</td><td>每条事实可点回来源；缺口如实列出并降低 infoReliability</td></tr>
         </tbody>
       </table>
-
-      <h2 id="verdict" class="anchor">三、逐场判定规则</h2>
-      <p>先算四个量：</p>
-      <pre data-i18n="sk.vCode"><code>dev[i]  去水概率
-Δ[i]    = 支持率 − 去水概率        （pp）
-md[i]   = 模型概率 − 去水概率      （pp）
-ev[i]   = p × odds − 1</code></pre>
-      <table>
-        <thead><tr><th>条件</th><th>级别</th><th>理由模板</th></tr></thead>
-        <tbody>
-          <tr><td>SPF 未开售，仅让球盘，模型最高侧 EV &gt; 2%</td><td>关注</td><td>模型 61.2% vs 隐含 47.0%，EV +12.8%</td></tr>
-          <tr><td>支持率第一方向 ≠ 去水第一方向</td><td>关注</td><td>资金在平局（Δ+5pp）与定价相反，回测中此类场次定价方 3/3 命中，采信定价</td></tr>
-          <tr><td>Δ ≥ +15pp 且模型不支持该侧</td><td>回避</td><td>人气 +20pp，模型仅 15.3% 低于去水 22.0%，价格不含补偿</td></tr>
-          <tr><td>Δ ≤ −8pp <b>且</b> 模型同向 <b>且</b> max|md| ≥ 2pp</td><td>关注</td><td>缺口 −8pp 且模型同向（33.2% vs 28.3%），EV +5.1%</td></tr>
-          <tr><td>max|md| ≤ 3pp</td><td>观望</td><td>模型与去水偏差 1.5pp，定价有效</td></tr>
-          <tr><td>其余</td><td>中性</td><td>模型偏差 3.1pp，人气 Δ 5pp，无结构性错价</td></tr>
-        </tbody>
-      </table>
-      <div class="callout" data-i18n="sk.vCallout">
-        <b>为什么删除「冷端价值小注」：</b>第一轮回测中，冷端选项（Δ ≤ −8pp）实际兑现 30.0%、盘口隐含 26.3%，只高 3.7pp；
-        热端兑现 59.1% 对隐含 49.2%。30 样本的标准误约 8pp，两者都落在噪声内。<b>Δ 不是定价信号，只是风险提示。</b>
-      </div>
-
-      <h2 id="recommend" class="anchor">四、购买方案层</h2>
-      <p data-i18n="sk.recP">每场必须给出完整方案，不允许只写「关注/观望」就结束。</p>
-      <table>
-        <thead><tr><th>级别</th><th>含义</th><th>仓位</th></tr></thead>
-        <tbody>
-          <tr><td><span class="pill">主推</span></td><td>有跨轮回测支撑的结构性信号，模型与市场同向</td><td>计划资金 1–2%</td></tr>
-          <tr><td><span class="pill warn">小注</span></td><td>单一市场有正 EV（让球盘 EV&gt;2%、大小球模型与盘路同向）</td><td>0.5–1%</td></tr>
-          <tr><td><span class="pill gray">观察</span></td><td>无边际或信号冲突；必须写明「等什么」（首发 / 临场价格）</td><td>0</td></tr>
-          <tr><td><span class="pill dark">回避</span></td><td>人气过热（Δ ≥ +15pp）且模型不支持</td><td>0，并注明为什么</td></tr>
-        </tbody>
-      </table>
-      <h4 data-i18n="sk.recH4a">超短赔主推规则</h4>
-      <p data-i18n="sk.recPa">去水第一方向概率 ≥ 66% <b>且</b> 模型同向 <b>且</b> 该侧伤停修正 ≥ −0.15 <b>且</b> 资金方向无分歧 → 主推单关。任何一条不满足即降级为观察，理由写明。</p>
-      <p data-i18n="sk.recPb">方案概率采用<b>跨轮回测经验值 91.7%（11/12，12 样本，标准误约 8pp）</b>，不是模型输出，报告中必须加星号注明。</p>
-      <h4 data-i18n="sk.recH4b">焦点场加详</h4>
-      <p data-i18n="sk.recPc">人气 Δ ≥ 15pp、伤停修正 ≥ 0.2、价格移动 ≥ 0.15 三者居其一即为焦点场，方案必须包含：主选与备选玩法、比分娱乐仓建议（≤0.5%/注，取比分分布 top2）、「什么情况下放弃」的临场否决条件。</p>
-      <pre data-i18n="sk.recCode"><code>周三004 费内巴切 vs 利物浦｜主推｜焦点
-  主选：胜平负（单关）客胜 @1.33｜去水 66.0% / 隐含 75.2%｜仓位 1–2%
-  理由：超短赔区跨轮回测 11/12=91.7%；模型同向；费内巴切换帅 + 5 人伤
-  否决条件：临场首发显示萨拉赫/范戴克全部轮休 → 放弃
-  比分娱乐仓：1-2（9.7%）、1-1（9.3%）各 0.5%</code></pre>
-
-      <h2 id="sources" class="anchor">五、数据源</h2>
-      <table>
-        <thead><tr><th>层</th><th>源</th><th>取什么</th><th>边界</th></tr></thead>
-        <tbody>
-          <tr><td>A</td><td>竞彩官网 <code>lottery.gov.cn/jc/jsq/zqspf/</code></td><td>在售场次、全部玩法赔率、支持率、官方去水概率</td><td>唯一法定价，定价基准</td></tr>
-          <tr><td>A</td><td>竞彩官网 <code>sporttery.cn/jc/zqdz/</code></td><td>官方伤停停赛一览（含位置与首发场次）、历史交锋近 5 次</td><td>官方数据，伤停首选</td></tr>
-          <tr><td>B</td><td>捷报 <code>cp.nowscore.com</code> + <code>live.nowscore.com</code></td><td>主客分离得失球、联赛盘路、18 家初盘与即时欧赔/亚盘水位/大小球、天气场地</td><td><b>独立模型的唯一输入来源</b></td></tr>
-          <tr><td>C</td><td>直播吧 <code>zhibo8.com</code></td><td>伤停、首发、赛程冲突、动机线索</td><td>定性，需第二来源确认</td></tr>
-          <tr><td>D</td><td>联网搜索</td><td>xG/xGA、官方公告、裁判、联赛形势、换帅与预计首发</td><td>每个数字必须能点回原页</td></tr>
-        </tbody>
-      </table>
-      <p data-i18n="sk.srcP">扩展源（按缺口启用）：球探 <code>zq.titan007.com</code>（盘路与标准盘对照）、捷报资料库、500 彩票网、OddsPortal / Oddspedia（跨庄变价方向）、Betfair / Smarkets（真实成交）、FBref / Understat（xG）、Sofascore / FotMob（首发）、Transfermarkt（伤停与身价）、中国天气网。</p>
-      <div class="callout" data-i18n="sk.srcCallout">
-        <b>B 层是命脉。</b>没有主客分离得失球，独立模型无法建立，报告退回「盘口复述」状态——此时必须在数据卫生层写明
-        「独立模型缺失，本报告仅为盘口分析」。
-      </div>
-      <h4 data-i18n="sk.srcH4">解析陷阱</h4>
+      <h3>4.2 语义清理与 2027-01-02 修复记录</h3>
       <ul>
-        <li data-i18n="sk.srcLi1">捷报指数页表格用<b>大写</b> <code>&lt;TR&gt;</code> <code>&lt;TD&gt;</code>，正则必须加 <code>re.I</code>。</li>
-        <li data-i18n="sk.srcLi2">部分公司（如立博）不开亚盘，只有 12 个数据列。<b>不要删除空单元格来对齐列</b>，否则整体错位，会算出「主胜 1.06」这类荒谬值。</li>
-        <li data-i18n="sk.srcLi3">解析后做合理性校验：三项欧赔均 ≥ 1.01 且倒数和落在 1.00–1.30，不通过就不计入均值。</li>
+        <li><b>leagueTarget 归零：</b>情报 agent 曾把「争冠/保级目标」填进该字段，导致 34/34 非零；清理后只有明确“被联盟/裁判针对”的原文才保留，本期 34/34 全部为 0。</li>
+        <li><b>newsAnomaly 去污染：</b>原先 34/34 全大于 0（最高 0.6，备注却写“非假球”），把“盘口与基本面背离/换帅/伤停一致”误当异常；清理后仅 5 场 ≤0.1，fixScore 最高 31→24。</li>
+        <li><b>裁判回填：</b>qual 原有 13 场裁判姓名为空，其中 9 场本地捷报裁判页有数据已回填；仍 4 场无公开裁判（周日003/013/014/017），按 0/中性处理并披露。</li>
+        <li><b>真实缺口如实披露：</b>2027-01-02 的 170 条证据中懂球帝 47 条、直播吧仅 3 条，gaps 共 105 条；<code>social/style/background/rest/competition</code> 不少是推断值，已通过 <code>infoReliability</code> 降低 w_info 并在报告数据卫生写明，不得把字段填满当成已核实。</li>
+        <li><b>Chrome 核对与停售：</b>打开竞彩官网在售 33 场中 31 场 SPF/RQ/让球完全一致、周六017/周日002 确认仅让球在售、赔率一致；发现<b>周五008 01:30 已开赛且官网计算器已隐藏</b>→强制改「停售不买」，不得再列可买。</li>
       </ul>
 
-      <h2 id="skeleton" class="anchor">六、报告骨架</h2>
-      <p data-i18n="sk.skelP"><b>两篇式</b>：第一篇只摆事实，第二篇只给结论。读者只看第二篇能做决策，只看第一篇能核查依据。</p>
+      <h3>4.3 DeepSeek V4.1 flash 1214 调用与错误处理</h3>
+      <pre><code># 1) qianfan CLI（充值后 platform profile 可用；长提示词用 --file 避免 Windows 引号问题）
+qianfan +chat --model deepseek-v4.1-flash-1214 --format json --max-tokens 4000 \
+  --temperature 0.25 --system "只输出合法 JSON，不要 markdown" --file prompt.txt
+
+# 2) arkcli 复核（Agent Plan 当前 profile 文本资源含 deepseek-v4.1-flash-1214，内部映射 deepseek-v4-1-flash-261214）
+ARKCLI_NO_UPDATE_NOTIFIER=1 ARKCLI_CALLER_TYPE=ai_agent ARKCLI_CALLER_NAME=trae \
+  ARKCLI_SKILL_NAME=arkcli-chat arkcli +chat --model deepseek-v4.1-flash-1214 \
+  --instructions "只输出合法 JSON" --temperature 0.25 --max-output-tokens 4000 \
+  --no-progress --format json "&lt;prompt&gt;"
+
+# 3) Token Plan 个人版 Key 应急直连（CLI 1.0.1 暂不支持 TokenPlan profile）
+POST https://qianfan.baidubce.com/v2/tokenplan/personal/chat/completions
+Authorization: Bearer &lt;Token Plan 个人版专属 Key，仅环境变量读取，不落盘&gt;</code></pre>
       <table>
-        <thead><tr><th>篇</th><th>章节</th><th>内容</th></tr></thead>
+        <thead><tr><th>现象 / 错误</th><th>原因与处置</th></tr></thead>
         <tbody>
-          <tr><td rowspan="5">一</td><td>1 回测校准</td><td>上一轮逐市场命中率 + 盘口隐含对照 + 待验证清单状态</td></tr>
-          <tr><td>2 定价引擎</td><td>margin、去水、λ 三来源、比分矩阵、总进球逐桶 EV</td></tr>
-          <tr><td>3 基本面</td><td>官方伤停表、历史交锋、盘路（主客分开）、天气场地</td></tr>
-          <tr><td>4 市场情报</td><td>初盘→即时、竞彩 vs 国际偏离、人气税热冷两端</td></tr>
-          <tr><td>5 数据卫生</td><td>八条检查项、源清单（含访问时间）、缺失字段、伤停修正披露</td></tr>
-          <tr><td rowspan="5">二</td><td>6 逐场综合预测</td><td>每场：①胜平负 ②总进球（方向 + 8 桶）③比分 top-5 分布</td></tr>
-          <tr><td>7 逐场购买方案</td><td>级别 + 玩法 + 选项 + 赔率 + 概率/隐含 + EV + 仓位 + 否决条件</td></tr>
-          <tr><td>8 全量总表</td><td>赔率/去水/支持率/λ/综合预测/级别/方案</td></tr>
-          <tr><td>9 执行层</td><td>串关测算（全部标 EV，结论固定单关优先）、资金管理、复核时点</td></tr>
-          <tr><td>10 风险披露</td><td>免责、样本量、开赛前 60 分钟重跑提示</td></tr>
+          <tr><td><code>MODEL_NOT_ACTIVATED</code></td><td>platform profile 未开通 deepseek-v4.1-flash-1214；充值/开通预置服务后重试，或先用本机已开通的 arkcli Agent Plan</td></tr>
+          <tr><td><code>token_plan_person_api_key_not_allowed</code></td><td>把 Token Plan 个人版 Key 发到了普通 <code>/v2/chat/completions</code>；改专用地址 <code>/v2/tokenplan/personal/chat/completions</code></td></tr>
+          <tr><td><code>MODEL_NOT_CONFIGURED</code> / <code>INVALID_ARGUMENT</code></td><td>TokenPlan profile 未绑定/CLI 不支持，改为 platform 或 arkcli Agent Plan；不要反复无效重试</td></tr>
+          <tr><td><code>finish_reason=length</code> 且 content 为空</td><td>推理 token 先消耗完输出额度：<code>max_tokens=500</code> 必空；用 4000，个别长推理（如周五008）重试 9000/12000</td></tr>
+          <tr><td>提示词串味</td><td>数字版不得含 qual；信息版不得含赔率/λ/模型输出；arkcli 与 qianfan 是同一模型，不重复计权</td></tr>
         </tbody>
       </table>
 
-      <h2 id="combo" class="anchor">七、串关的结构性事实</h2>
-      <p data-i18n="sk.comboP">每腿 <code>p × odds</code> 恒等于 <code>1/(1+margin)</code>。margin 13.9% 时：</p>
+      <h2 id="fix" class="anchor">五、假球评分 1–100 与参与度 / 购买规则</h2>
+      <h3>5.1 假球嫌疑评分 <code>fixScore(row)</code></h3>
+      <p>先学习已确认/已裁决案例的赔率与新闻模式，再对每场逐项加分（起始 1 分）：</p>
       <table>
-        <thead><tr><th>串关</th><th>返还率</th><th>说明</th></tr></thead>
+        <thead><tr><th>模式</th><th>加分</th><th>计算口径</th></tr></thead>
         <tbody>
-          <tr><td>单关</td><td class="num">0.878</td><td>基准</td></tr>
-          <tr><td>两串</td><td class="num">0.771</td><td>0.878²</td></tr>
-          <tr><td>三串</td><td class="num">0.677</td><td>0.878³</td></tr>
-          <tr><td>五串</td><td class="num">0.524</td><td>0.878⁵</td></tr>
+          <tr><td>临场单一机构单边急跌/急升 <code>late_single_book_drop</code></td><td>+24</td><td>逐家初盘→即时最大位移 − 全市场均值后的超额；封顶后 ×0.24</td></tr>
+          <tr><td>机构分歧/异常报价 <code>cross_book_outlier</code></td><td>+18</td><td>33–35 家去水概率离散度 σ、偏离共识 >max(5.5pp, 2.3σ) 的异常机构家数</td></tr>
+          <tr><td>盘口与实力/战意不符 <code>line_mismatch</code></td><td>+16</td><td>盘口与球队实力/战意明显不符（qual/基本面证据）</td></tr>
+          <tr><td>锐利庄与大众庄背离 <code>sharp_soft_split</code></td><td>+14</td><td>Pinnacle/Betfair/Sbobet 与其余大众庄方向持续背离</td></tr>
+          <tr><td>赛前异常新闻与资金同向 <code>news_anomaly</code></td><td>+12</td><td>只用清理后的 <code>newsAnomaly</code>（真实盘外/假球异常）；正常变盘=0</td></tr>
+          <tr><td>成交量/资金异动 <code>volume_spike</code></td><td>+12</td><td>无公开成交量时 <code>volumeAnomaly=0</code> 并披露（勿用假数据）</td></tr>
         </tbody>
       </table>
-      <blockquote data-i18n="sk.comboQuote">串关 EV 必然为负，倍率越高越负。这不是选腿的问题，是结构问题。报告必须列出至少三组实测串关并给出 EV，结论固定为「单关优先」。</blockquote>
+      <p><b>分级：</b>≥60 高嫌疑（禁止推荐，参与度封顶 15）；40–59 可疑（参与度 −22）；20–39 关注（−10）；&lt;20 正常。参考案例：CAS 2015/A/4351（单家亚盘 1.18 vs 计算值 1.75、241% 偏离）、学术研究（异常单边成交量为关键监测指标）、中国足协 2026-01-29 处罚通报（13 家俱乐部扣分、76 人禁足、17 人终身禁足）。本期清洗后最高 24（周六016，关注），无 40+。</p>
 
-      <h2 id="api" class="anchor">八、核心 API</h2>
-      <table>
-        <thead><tr><th>函数</th><th>作用</th></tr></thead>
-        <tbody>
-          <tr><td><code>devig(odds)</code></td><td>去水，返回 <code>{p, m, overround}</code></td></tr>
-          <tr><td><code>grid(lambdaTotal, w, rho)</code></td><td>12×12 泊松 + Dixon-Coles 比分网格</td></tr>
-          <tr><td><code>summarize(g)</code> / <code>topScores(g,n)</code></td><td>汇总胜平负/大小球/双方进球；最高概率比分</td></tr>
-          <tr><td><code>goalBuckets(g)</code> / <code>goalIntervals(g)</code></td><td>总进球 8 桶与 4 区间</td></tr>
-          <tr><td><code>rqProb(g, hc)</code></td><td>让球盘三项概率（hc 为主队视角让球数）</td></tr>
-          <tr><td><code>hafu(g)</code></td><td>半全场 9 项分布</td></tr>
-          <tr><td><code>fitFromZJQ(zjq, spf)</code> / <code>fit2D(spf)</code></td><td>市场映像：由盘口反解 λ 与 w</td></tr>
-          <tr><td><code>teamStrength(home, away, form)</code></td><td>独立强度模型：比率法 + 样本量收缩（K=8）+ 近 6 场状态（权重 0.15）</td></tr>
-          <tr><td><code>blendModels(market, team, k)</code></td><td>融合，默认 k = 0.35</td></tr>
-          <tr><td><code>predictMatch(row)</code></td><td>一次产出全部：λ 三来源、比分分布、总进球桶与区间、胜平负、让球、双方进球、半全场、判定、购买方案</td></tr>
-          <tr><td><code>buildRecommendation(...)</code></td><td>购买方案层：级别 + 玩法 + 仓位 + 否决条件</td></tr>
-          <tr><td><code>backtest(preds, results)</code></td><td>回测校准：逐市场命中率与盘口隐含对比</td></tr>
-          <tr><td><code>ev(p, odds)</code> / <code>combo(legs)</code></td><td>期望值 / 串关联乘</td></tr>
-        </tbody>
-      </table>
-      <h4>独立强度模型（比率法 + 收缩）</h4>
-      <pre data-i18n="sk.ratioCode"><code>hg  = 主队主场场均进球     hga = 主队主场场均失球
-ag  = 客队客场场均进球     aga = 客队客场场均失球
-
-lgHome = (hg + aga) / 2        // 联赛基准，两估计互相印证
-lgAway = (ag + hga) / 2
-
-shrink(x, p) = 1 + (x − 1) · p / (p + K)      // K = 8
-attH = shrink(hg / lgHome, 主队主场场次)
-defH = shrink(hga / lgAway, 主队主场场次)
-attA = shrink(ag / lgAway, 客队客场场次)
-defA = shrink(aga / lgHome, 客队客场场次)
-
-λ主 = lgHome · attH · defA
-λ客 = lgAway · attA · defH</code></pre>
-      <p data-i18n="sk.ratioP">为什么必须主客分离：主场和客场是两支不同的球队。用总数据拟合会把「主场强、客场弱」的球队抹平。</p>
-
-      <h2 id="checklist" class="anchor">九、交付前自检</h2>
+      <h3>5.2 参与度 1–100 与「要不要购买」</h3>
+      <pre><code>score = 5
+      + clip(EV% × 2.6, 0, 40)
+      + clip(边际pp × 1.6, 0, 20)
+      + clip((0.26 − σ) / 0.26, 0, 1) × 12
+      + infoReliability × 8
+      + 单关可投 ? 4 : 0
+      + (数字层方向 == 候选 ? +4 : −2)
+      + (信息层方向 == 候选 ? +4 : −2)
+      + 位移 ≥4pp ? 2 : 0
+      − (候选方向 ≠ 最可能方向 ? 8 : 0)
+      − clip((赔率 − 2.5) × 5, 0, 15)
+无候选（未过全部闸门）: score = 6 + round(infoCoverage × 6)，且封顶 30
+fixScore: 20–39 −10；40–59 −22；≥60 封顶 15
+buy = 有候选 && score &gt; 30（单关关闭时 decision = 购买（仅串关腿））</code></pre>
       <ul>
-        <li data-i18n="sk.checkLi1">回测层已完成，且每个命中率都配了「盘口隐含」对照</li>
-        <li data-i18n="sk.checkLi2">场次数 = 综合预测行数 = 购买方案行数</li>
-        <li data-i18n="sk.checkLi3">每场都有 比分分布 / 总进球 / 胜平负 三段，无「待定」</li>
-        <li data-i18n="sk.checkLi4"><b>没有任何一处出现单一比分预测</b></li>
-        <li data-i18n="sk.checkLi5">λ 注明了市场值、独立值、伤停修正与融合权重 k</li>
-        <li data-i18n="sk.checkLi6">表格数字与 <code>predictMatch</code> 输出逐字一致</li>
-        <li data-i18n="sk.checkLi7">串关全部标注 EV，结论为单关优先</li>
-        <li data-i18n="sk.checkLi8">数据卫生八条逐项有状态，缺项写明原因</li>
-        <li data-i18n="sk.checkLi9">尾页含源清单、访问时间（分钟级）、缺失字段、风险披露</li>
-        <li data-i18n="sk.checkLi10">PDF 已落到工作区，链接可用</li>
+        <li><b>候选通过闸门条件：</b>EV ≥ +3%、边际 ≥ 2.5pp、赔率 ≥ 1.35、ρ∈{0,−0.05,−0.10,−0.15} 下 EV 同号且为正、置信边际大于半宽（λ±σ）、去水热门 ≥65% 时禁止 sp 平/冷门侧、深盘且热方 P(红)≥12% 否决、杯赛位移封顶时让球盘不推。</li>
+        <li><b>单关关闭：</b>全部 34 场为 0 → 任何「要买」只能是串关腿，<b>>30 必须写出玩法 + 选项 + 赔率 + EV + 边际</b>并标「仅作串关腿，≥3 腿复利抽水」；超过 3 腿不建议。</li>
+        <li><b>价值侧：</b>候选与最可能方向相反时保留 8 分惩罚，并在策略前加「价值侧（与最可能方向不同）」说明，避免把让球盘/价值侧读成自相矛盾。</li>
+      </ul>
+
+      <h2 id="report" class="anchor">六、简洁报告版式与程序化验收</h2>
+      <table>
+        <thead><tr><th>部分</th><th>内容与细节</th></tr></thead>
+        <tbody>
+          <tr><td>封面（深色 <code>.cover</code>）</td><td>品牌行 + 内核 V14 + 日期/场次/单关关闭说明；三步方法；KPI 五行（数字数据、信息数据、要不要购买、假球最高、需关注场）；可买串关腿清单（编号/对阵/参与度/玩法选项赔率 EV）；数据源与免责。</td></tr>
+          <tr><td>逐场卡片（每页 10 场、2 列）</td><td>头部编号/联赛/开赛/假球评分；队名；最可能方向与主平客概率（仅让球在售时提示）；总进球区间/大小球 2.5/让球概率；六路摘要（数字3路/信息3路/DS数信/动态 w_info/最终）；小框「要买（仅串关腿）」/「不买」/「停售」+ 策略或原因。</td></tr>
+          <tr><td>末页方法与数据卫生</td><td>六路公式与动态权重、参与度/假球评分、leagueTarget/newsAnomaly 清理、Chrome 核对与停售修正、双通道 DeepSeek 一致性、串关提示（仅 2 串 1 + ≥3 腿警告）、免责声明。</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>样式复用上一版 <code>&lt;style&gt;</code> 并追加 <code>.pg/.cards/.mc/.box/.strat/.meth/.v14eq</code>；正文页 <code>.pg{width:210mm;height:274mm;padding:9mm 11mm 6mm;overflow:hidden}</code>，每页最多 10 张卡；六路摘要过长或 12 张会裁掉底部策略。</li>
+        <li>深色公式块必须显式覆盖 <code>.v14eq code{background:transparent;color:#F3E3B3;padding:0;border:0}</code>，否则站点 <code>.doc code</code> 的浅底会把浅色字吞掉。</li>
+        <li>PDF 用 Edge headless：<code>msedge.exe --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="&lt;pdf&gt;" "file:///&lt;html&gt;"</code>；目标被占用换 <code>_v3</code> 文件名。</li>
+      </ul>
+      <pre><code>import pymupdf, re, json
+doc = pymupdf.open(pdf); full = re.sub(r'\s+', '', ''.join(p.get_text() for p in doc))
+assert doc.page_count == 5
+for p in doc:
+    b = p.get_text('blocks')
+    assert max(x[3] for x in b) &lt;= 842 and max(x[2] for x in b) &lt;= 595
+pred = json.load(open('pred_v14_six_&lt;date&gt;.json'))
+assert len({m for m in re.findall(r'周[五六日]\d{3}', full)}) == 34   # 34 场全出现
+for x in pred:
+    if x['buy']:
+        assert re.sub(r'\s+', '', x['plans'][0]['pickLabel']) in full  # 防策略被 overflow 裁切</code></pre>
+
+      <h2 id="api" class="anchor">七、核心 API（V14）</h2>
+      <table>
+        <thead><tr><th>函数</th><th>作用 / 输出</th></tr></thead>
+        <tbody>
+          <tr><td><code>predictMatch(row)</code></td><td>v9.2 数字内核：三市场共识 λ / 独立强度 / 纪律 / ρ+DRAW_BOOST / 方向闸门 / 强热门保护 / 全市场矩阵 / 推荐</td></tr>
+          <tr><td><code>predictV14(row)</code></td><td>检测 <code>row.sixRoutes</code> 自动走六路；输出 <code>lamH/lamA/probs/forecast/verdict/rec/fix/info/fusion/participationScore/buy/buyBox</code>；无 sixRoutes 回退旧 62/38 兼容分支</td></tr>
+          <tr><td><code>infoLayer(qual)</code></td><td>非数字净修正 <code>adjH/adjA</code>（±0.28）、parts、coverage、confidence、notes</td></tr>
+          <tr><td><code>formulaInfoRoute(info)</code></td><td>信息层第 1 路：adj → 中性先验概率（38/30/32 exp 倾斜）</td></tr>
+          <tr><td><code>ensembleRoutes(routes)</code></td><td>层内按 <code>confidence</code> 加权平均；<code>consensus</code> 一致性；输出每路方向/概率/置信</td></tr>
+          <tr><td><code>fuseSixRoutes(numRoutes, infoRoutes, meta)</code></td><td>计算 <code>infoReliability</code> / <code>scoreN/scoreI</code> / <code>w_info</code> 8%–48% / <code>pFinal</code>；返回每层细节</td></tr>
+          <tr><td><code>fixScore(row)</code></td><td>假球嫌疑 1–100、factors、flags、level、verdict</td></tr>
+          <tr><td><code>buildNumericPrompt(row, p)</code> / <code>parseLLMJson(text)</code></td><td>数字提示词与 LLM 返回 JSON 解析</td></tr>
+          <tr><td><code>buildRecommendation / verdictFromPrediction</code></td><td>闸门过滤与购买方案层；级别 主推/小注/观察/回避/观望</td></tr>
+          <tr><td><code>backtest / ev / combo / sfcPlan*</code></td><td>回测校准、EV、串关与传足复式覆盖（v9.2 工具保留）</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="checklist" class="anchor">八、交付前自检（逐项）</h2>
+      <ul>
+        <li>市场快照、当前时间、开赛时间与竞彩官网在售状态已核对；已开赛/下架场强制「停售不买」。</li>
+        <li>纯数字层 33–35 家欧赔、Crown 亚盘/大小球 34/34、竞彩官方 34/34、主客统计、裁判纪律全部落盘；缺失原因已写明；停售/仅让球场次已修正。</li>
+        <li>非数字 qual 每场有 evidence URL 与 gaps；leagueTarget 未被误填成联赛目标；newsAnomaly 未把正常变盘当异常；裁判空名已从本地裁判页回填；browser/WebSearch 来源区分标注。</li>
+        <li>数字 3 路输入无 qual；信息 3 路输入无赔率/模型输出；每场 3+3 路输出完整；arkcli 与 qianfan 不当成两个模型计权。</li>
+        <li><code>w_info</code> 在 8%–48% 且逐场变化；<code>infoReliability</code> 随 gaps/裁判/证据变化。</li>
+        <li>参与度 1–100；&gt;30 必有购买策略；单关关闭仅串关腿；每场小框明确「要买（仅串关腿）/不买/停售」；价值侧方向不同已注明。</li>
+        <li>假球评分 1–100；≥40 扣分、≥60 禁推；无公开成交量时 volumeAnomaly=0 已披露。</li>
+        <li>报告 5 页；PyMuPDF 校验 34 场全出现、每个 buy 策略文本出现、maxY≤842/maxX≤595；深色公式块无白字吞没。</li>
+        <li>V14 六路尚无赛后回测：不得宣称优于旧版；待 30–50 场后校准 w_info 系数、R_info 公式与 TRAE 两路权重。</li>
+        <li>未获用户明确要求不要 git push；PDF/HTML 落盘工作区并提供 computer:// 链接。</li>
+      </ul>
+
+      <h2 id="faq" class="anchor">九、常见坑与 FAQ</h2>
+      <ul>
+        <li><b>为什么单关全关还输出“要买”？</b>因为报告把可买选项标为「仅串关腿」，不是可单买；必须写 ≥3 腿复利抽水警告。</li>
+        <li><b>为什么某场要买方向与“最可能”相反？</b>候选优先看 EV 与模型边际；这是「价值侧」，策略前缀会标注，并已扣 8 分参与度。</li>
+        <li><b>信息层三路为什么常接近 38/30/32？</b>公式路与 TRAE 信息版以中性先验为锚、修正幅度小；所以 w_info 被一致性/可靠度压到 28.5%–35.5%，不会盖过数字层。</li>
+        <li><b>为什么 WebSearch 被算低质量？</b>它是摘要不是逐页原文；Skill 要求先用 Chrome 打开直播吧/懂球帝，搜不到才搜索，并在报告披露域名统计与 gaps。</li>
+        <li><b>为什么不能把“盘口与基本面背离”当假球？</b>正常市场会按伤停/阵容/资金移动；只有真实异常新闻与资金同向、单一机构离群、锐利庄持续背离等组合才加分。</li>
       </ul>
 
       <h2 id="refs" class="anchor">参考文件</h2>
       <table>
         <thead><tr><th>文件</th><th>内容</th></tr></thead>
         <tbody>
-          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/SKILL.md" target="_blank" rel="noopener"><code>SKILL.md</code></a></td><td>Skill 主入口：铁律、流程、判定规则</td></tr>
-          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/references/model-and-calibration.md" target="_blank" rel="noopener"><code>model-and-calibration.md</code></a></td><td>模型数学定义 + 33 场回测校准结果（改阈值看这里）</td></tr>
-          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/references/analysis-framework.md" target="_blank" rel="noopener"><code>analysis-framework.md</code></a></td><td>八节完整分析检查表，每条标注数据源与用途</td></tr>
-          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/references/data-collection.md" target="_blank" rel="noopener"><code>data-collection.md</code></a></td><td>核心四层 + 13 个扩展数据源、采集口径、交叉校验</td></tr>
-          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/references/report-template.md" target="_blank" rel="noopener"><code>report-template.md</code></a></td><td>两篇式结构、购买方案层规范、排版 token</td></tr>
-          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/scripts/analyze.js" target="_blank" rel="noopener"><code>scripts/analyze.js</code></a></td><td>零依赖内核，可直接 node 运行自检</td></tr>
+          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/SKILL.md" target="_blank" rel="noopener"><code>SKILL.md</code></a></td><td>V14 主入口：铁律 1–20、三步流程、判定规则</td></tr>
+          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/references/v14-six-route.md" target="_blank" rel="noopener"><code>references/v14-six-route.md</code></a></td><td><b>V14 主口径</b>：采集顺序、qual schema/清理、六路提示词/命令、动态融合公式、v3 报告版式与验收</td></tr>
+          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/references/data-collection.md" target="_blank" rel="noopener"><code>data-collection.md</code></a></td><td>顶部 V14 采集口径；四层核心源 + 13 个扩展源</td></tr>
+          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/references/model-and-calibration.md" target="_blank" rel="noopener"><code>model-and-calibration.md</code></a></td><td>数学模型与历史回测；第十三节 V14 六路公式（未回测）</td></tr>
+          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/references/analysis-framework.md" target="_blank" rel="noopener"><code>analysis-framework.md</code></a></td><td>八节分析检查表 + 第九节 V14 信息层专项清单</td></tr>
+          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/references/report-template.md" target="_blank" rel="noopener"><code>report-template.md</code></a></td><td>V14 5 页简洁最终预测版式 + 旧两分区兼容版</td></tr>
+          <tr><td><a href="https://github.com/laoyangnb666/jc-football-report/blob/main/scripts/analyze.js" target="_blank" rel="noopener"><code>scripts/analyze.js</code></a></td><td>零依赖内核；<code>VERSION=v14</code>，含六路动态融合与假球评分</td></tr>
         </tbody>
       </table>
 
-      <div class="callout" style="margin-top:28px" data-i18n="sk.end">
-        想直接试一遍？<a href="simulator.html" style="color:var(--green);font-weight:500">打开模拟投注</a>，
-        用本轮 11 场的真实赔率与模型概率自己算边际。
+      <div class="callout" style="margin-top:26px">
+        <b>三件事记不住就记这个：</b>先数字后非数字；六路互不参考；&gt;30 分才写购买策略。想看公式与公式卡去 <a href="algorithm.html" style="color:var(--green);font-weight:500">算法页</a>，想自己试算去 <a href="simulator.html" style="color:var(--green);font-weight:500">模拟投注</a>，想看最新报告与流程示意图去 <a href="index.html#workflow" style="color:var(--green);font-weight:500">首页工作流程</a>。
       </div>
     </article>
   </div>
@@ -281,11 +355,11 @@ defA = shrink(aga / lgHome, 客队客场场次)
     </div>
     <p class="disclaimer" data-i18n="sk.disclaimer">
       本项目是统计与定价方法论的开源实现，仅供研究与学习使用。所有概率均为模型与盘口的推算值，<b>不构成任何投注建议，不承诺任何收益</b>。
-      回测样本仅 49 场，标准误在 8–10pp，任何小于 15pp 的偏差都不具统计显著性。博彩具有极高风险，参与即可能损失全部本金；请遵守所在地区法律法规，未满 18 周岁禁止参与。
+      V14 六路动态融合为 2027-01-02 新增，尚无赛后回测，不宣称优于旧版；回测样本与标准误请以数据卫生披露为准。博彩具有极高风险，参与即可能损失全部本金；请遵守所在地区法律法规，未满 18 周岁禁止参与。
     </p>
   </div>
 </footer>
-<script src="assets/i18n.js?v=20270101b"></script>
-<script src="assets/i18n-skill.js"></script>
+<script src="assets/i18n.js?v=20270102a"></script>
+<script src="assets/i18n-skill.js?v=20270102a"></script>
 </body>
 </html>

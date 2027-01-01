@@ -6,6 +6,8 @@
 
 > 一个把中国体育彩票「竞彩足球」盘口还原成概率、并与公众资金流对比、找出结构性定价偏离的分析 Skill。
 > 产出可复算的 PDF 报告，**每一场在售比赛都给出明确判断**。
+>
+> **当前版本：V14（v14.6 六路独立预测 + 动态融合）** —— 已同步官网 [index.html](docs/index.html) / [algorithm.html](docs/algorithm.html) / [skill.html](docs/skill.html) 与中英双语。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/Node.js-%3E%3D14-brightgreen)
@@ -16,10 +18,31 @@
 
 ---
 
+## V14 全新工作流程
+
+![V14 六路独立预测与动态融合工作流程](docs/assets/v14-workflow-zh.svg)
+
+**三步，从两类数据到六路预测，再到一张简洁最终预测报告：**
+
+1. **数据收集（先数字，后非数字，全部落盘再预测）**
+   - 纯数字层：竞彩官方全部玩法/赔率/单关、球探 1x2d 33–35 家欧赔、捷报 Crown 全指数亚盘/大小球、主客分离统计、裁判红黄牌、休息天数与伤停数字；拿不到才联网搜索。
+   - 非数字层：**Chrome 打开直播吧、懂球帝逐场抓取**（页面没有才搜索）——社媒/发布会兴奋度、裁判地区/家庭/执法、踢法对位、比赛背景与赛事地位、体能与伤病复发/位置影响、赛事重视度、负面新闻、是否被联盟针对、假球信号；每场带 `evidence` URL 与 `gaps`，字段语义清理（`leagueTarget` 只表示被针对、`newsAnomaly` 只认真实异常）。
+2. **六路独立预测 + 动态融合**
+   - 数字场景 3 路：本地算法 `predictMatch` / DeepSeek V4.1 flash 1214 数字版（qianfan CLI）/ TRAE 本地数字版。
+   - 信息场景 3 路：本地 `infoLayer` 公式 / DeepSeek 信息版（只喂清理后的 qual）/ TRAE 本地信息版。
+   - 输入严格隔离（数字路不读 qual、信息路不看赔率）；层内按置信度合成并计算一致性；层间 `w_info = 信息一致性×情报可靠度 ÷ (数字一致性×1.45 + …)`，逐场动态 **8%–48%**（不再固定 62/38），再拟合回 λ 复算比分/总进球/让球。
+3. **最终报告（5 页简洁版）**
+   - 参与度 1–100，**>30 必须写购买策略**；每场小框写「要买（仅串关腿）/ 不买 / 停售」；假球嫌疑评分 1–100（≥40 扣分、≥60 禁投）；深色封面列可买串关腿，末页披露方法、数据卫生与串关提示。
+
+> 2027-01-02 首跑：qianfan CLI 34/34 + arkcli Agent Plan 34/34（同模型两通道方向一致 33/34）；34 场中 **12 场要买（全仅串关腿）、22 场不买**（含已开赛停售的周五008）；假球最高 24/100（关注级）。六路方案尚无赛后回测，先验系数待 30–50 场校准，不宣称优于旧版。
+
+---
+
 ## 更新说明（Changelog）
 
 | 日期 | 版本 | 更新内容 |
 |---|---|---|
+| 2027-01-02 | **V14 内核（v14.6）** | **数据层 + 六路独立预测 + 动态融合 + 假球评分**：① 数字层 33–35 家欧赔 + Crown 全指数 34/34 + 主客统计 + 裁判 + 竞彩官方，Chrome 核对官网 31/33 完全一致、2 场仅让球，并修正周五008 已开赛停售；② 非数字层（社媒、裁判背景、踢法、体能伤病、战意与形势、赛事重视度、负面新闻、联盟针对、假球信号）要求浏览器优先直播吧/懂球帝，2027-01-02 实况以 WebSearch 摘要为主已在数据卫生披露并降权；③ 三步工作流：先数字后非数字全部落盘 → 数字场景 3 路（本地算法 / qianfan CLI DeepSeek V4.1 flash 1214 数字版 / TRAE 本地数字版）× 信息场景 3 路（infoLayer 公式 / DeepSeek 信息版 / TRAE 信息版）独立预测，层内置信度合成、层间 `w_info` 8%–48% 逐场动态（本期 28.5%–35.5%，不再固定 62/38）→ 5 页简洁最终预测 PDF；④ 参与度 1–100（>30 必写策略）、每场要买（仅串关腿）/不买/停售小框、假球评分 1–100（清理 `leagueTarget` 34/34 误填与 `newsAnomaly` 污染，最高分 31→24，回填 9 场裁判）；⑤ 本期 12 场要买、22 场不买；**Skill 全包（SKILL.md / references / scripts / README）同步 V14**。 |
 | 2026-12-26 | **v10.0 全免费** | **关闭全部付费功能，转为全免费软件**：支付、下单、会员订阅、单次报告购买与下载额度全部下线；官网数据中心（当期竞彩/传足数据、伤停核查、复式方案、**线性回溯 K 线**）与 PDF 报告下载**无需登录、无需付费**直接使用；**整站迁回 GitHub Pages 静态托管**（`docs/app.html` + `docs/assets/data.js` + `docs/files/` PDF），不再依赖阿里云服务器；本地 Skill 继续免费开源，仅本地生成预测 PDF。 |
 | 2026-12-18 | **v9.2** | **平局校准**：12-09 轮 18 场出现 7 场平局（38.9%），模型仅给 25%。ρ 默认 −0.10→−0.15，且仅对基准平局 ≥22% 的均衡场放大对角元 ×1.15（强弱悬殊场不加压）；44 场池 1X2 logloss 1.0881→1.0753、Brier 0.6619→0.6530。**方向闸门**：模型与去水方向不一致且差 <4pp 时采信去水。**强热门保护**：去水热门 ≥65% 时禁止推荐平局/冷门侧。报告改为「投注建议 / 数据分析」两分区；联赛特调须过验证闸门；欧赔源切换为球探 1x2d（35 家）+ Crown 全指数（亚盘/大小球）。**Skill 包（SKILL.md / references / scripts）同步至 v9.2**，克隆或本机安装即为最新版。 |
 | 2026-12-18 | **线性回溯** | 会员数据中心新增板块：本期每支球队近 10 场正式比赛的赛前欧赔（12 家核心海外机构），以股票 K 线展示（实体=初盘均值→即时均值，影线=机构间最低~最高，红涨绿跌；可切换主胜/平局/客胜，点击查看逐家初盘与即时赔率）。自动剔除杯赛跨级别（让球 ≥1.5 或热门 ≤1.30）与极端悬殊场（让球 ≥2 或热门 ≤1.15），保留顶级联赛 vs 次级联赛、让球 ≤1 的杯赛。 |
@@ -131,14 +154,15 @@ console.log(bt.hit);                       // 逐市场命中率
 
 ```
 jc-football-report/
-├── SKILL.md                        # Skill 主入口：铁律、流程、判定规则（含 v9.2 铁律 18）
+├── SKILL.md                        # Skill 主入口：铁律 1–20（V14 数据层/六路预测/简洁报告）、流程、判定规则
 ├── references/
-│   ├── model-and-calibration.md    # 模型数学定义 + 33 场回测校准 + v9.2 平局校准记录
-│   ├── analysis-framework.md       # 完整分析逻辑清单（八节检查表）
-│   ├── data-collection.md          # 数据源清单与采集口径
-│   └── report-template.md          # 报告两分区结构与排版 token
+│   ├── v14-six-route.md            # V14 主口径：采集顺序、qual schema/清理、六路提示词与命令、动态融合公式、v3 报告版式
+│   ├── model-and-calibration.md    # 模型数学定义 + 历史回测 + v9.2 校准 + 第十三节 V14 六路动态融合（未回测）
+│   ├── analysis-framework.md       # 分析检查表（含第九节 V14 信息层专项清单）
+│   ├── data-collection.md          # 数据源与采集口径（顶部 V14 版本覆盖旧口径）
+│   └── report-template.md          # V14 默认简洁最终预测版式 + 旧两分区结构（兼容）
 ├── scripts/
-│   ├── analyze.js                  # 去水 / Dixon-Coles / 独立强度 / 融合 / 综合预测 / 回测 / v9.2 校准
+│   ├── analyze.js                  # 去水 / Dixon-Coles / 独立强度 / 回测 / v9.2 / V14 predictV14 + 六路动态融合
 │   └── site-status.js              # 官网数据中心「正在更新」开关：on / off / status
 ├── server/                         # 可选自托管服务（Node 零依赖，FREE_MODE 默认开启）；官网现由 GitHub Pages 静态托管，不再依赖它
 │   ├── server.js                   # 免登录数据/报告接口、管理接口 /api/admin/*、崩溃守护；支付接口已关闭
@@ -261,8 +285,17 @@ jc-football-report/
 
 ## English
 
+### V14 workflow
+
+![V14 six-route independent forecasts and dynamic fusion](docs/assets/v14-workflow-en.svg)
+
+1. **Collect (numeric first, non-numeric second)** — numeric: official JC pools/odds/single flags, Titan007 1x2d 30–35 bookmaker odds, Crown full-index Asian handicap &amp; totals, home/away split stats, referee cards, numeric rest/injury inputs; web search only as fallback. Non-numeric: open Zhibo8 and Dongqiudi in a real browser per match (search only when pages do not exist) for social/press excitement, referee background, style match-ups, context, fitness/injury recurrence, competition priority, negative news and league targeting — evidence URLs and gaps disclosed, semantics cleaned.
+2. **Six independent forecasts + dynamic fusion** — numeric scenario ×3: local `predictMatch` / DeepSeek V4.1 flash 1214 numeric via qianfan CLI / TRAE local numeric. Info scenario ×3: local `infoLayer` formula / DeepSeek info-only / TRAE local info. Strict input isolation; confidence-weighted within layers + consensus; between layers `w_info = info consensus × info reliability ÷ (numeric consensus × 1.45 + …)` dynamic per match at 8%–48% (no longer fixed 62/38), then refit λ for scorelines/totals/handicap.
+3. **Concise final report (5 pages)** — participation 1–100 (>30 requires a written buying strategy), a Buy (parlay leg only) / No buy / Closed box per match, fix-suspicion 1–100 (≥40 penalty, ≥60 no bet), dark cover with buyable parlay legs and a final page for method, data hygiene and parlay maths.
+
 ### Changelog
 
+- **2027-01-02 · V14 (v14.6 six-route)** — Kernel V14 adds a non-numeric information layer (social/press excitement, referee region & family/disciplinary profile, style match-ups, match context & importance, fitness/injury recurrence & positional impact, competition priority/rotation, negative news, league targeting, match-fixing suspicion score 1–100) and a three-step workflow: numeric data first (Titan007 1x2d 30–35 books + Crown full index via `analysis/odds/{fid}.htm` + team stats + referee + official JC), then non-numeric data via browser-first collection from Zhibo8/Dongqiudi (WebSearch fallback, evidence URL + gaps per match), then six independent predictions: numeric scene = local algorithm + DeepSeek V4.1 flash 1214 (qianfan CLI) + TRAE local numeric; info scene = local formula `infoLayer` + DeepSeek info-only + TRAE local info. Inside each layer probabilities are confidence-weighted with a route-consensus score; between layers `w_info = scoreI/(scoreN×1.45+scoreI)` capped 8%–48% (dynamic per match, replacing fixed 62/38). Participation 1–100 (>30 requires a written purchase strategy; 34 matches all single-bet closed → parlay legs only); fixScore 1–100 with cleaned `newsAnomaly`; concise 5-page final-prediction PDF with per-match buy-box. Added `references/v14-six-route.md`; all references and the local `.trae` Skill copy synced. 2027-01-02 run: 34/34 qianfan CLI, 34/34 arkcli cross-check (33/34 direction agreement), 12 buy legs, 22 no-buy incl. 周五008 sale-closed.
 - **2026-12-26 · v10.0 — Free for all** — All paid features are disabled: payment, orders, subscriptions, per-report purchase and download credits are removed. The website data centre (current JC/SFC data, injury checks, SFC system plans, **Lineage Backtrack candlestick K-line**, match detail charts) and PDF report download are now **free with no login and no payment**. Local Skill stays free and open source.
 - **2026-12-18 · v9.2** — Draw calibration (ρ −0.10 → −0.15; diagonal cells ×1.15 only when the base draw probability ≥22%, i.e. balanced matches; 44-match pool logloss 1.0881→1.0753, Brier 0.6619→0.6530); direction gate (when model and de-vigged top directions differ and the gap is <4pp, the de-vigged direction is adopted); strong-favourite guard (no draw/underdog recommendation when the de-vigged favourite ≥65%). Two-part report (bets / analysis); league-specific tuning must pass a backtest gate; odds source switched to Titan007 1x2d (35 books) + Crown full index. The Skill package (SKILL.md / references / scripts) is synced to v9.2, so cloning or installing from this repo gives the latest version.
 - **2026-12-18 · Lineage Backtrack (线性回溯)** — Member data centre panel: for every team in the current issue, its last 10 official matches' pre-match odds from 12 core overseas bookmakers, drawn as a stock-style candlestick chart (body = mean opening → mean live; wick = min–max across books; red = odds up, green = odds down). Click a candle to see each bookmaker's opening/live prices. Automatically excludes mismatched cup ties (handicap ≥1.5 or favourite ≤1.30) and extreme mismatches (handicap ≥2 or favourite ≤1.15), while keeping top-flight vs second-tier cup games.

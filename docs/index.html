@@ -141,6 +141,15 @@
 section{padding:46px 0}
 .hero{padding-bottom:24px}
 @media(max-width:960px){section{padding:32px 0}}
+/* ===== V14 工作流程示意图（双语切换） ===== */
+.wf-fig{margin:26px 0 0;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#F7F4EE;box-shadow:0 18px 46px rgba(20,30,25,.08)}
+.wf-fig img{display:block;width:100%;height:auto}
+.wf-fig .wf-en{display:none}
+html[lang="en"] .wf-fig .wf-zh{display:none}
+html[lang="en"] .wf-fig .wf-en{display:block}
+.wf-cap{font-size:11.5px;color:var(--muted);line-height:1.7;padding:12px 16px;border-top:1px solid var(--line);background:#FFFDF8}
+.wf-cap b{color:var(--ink);font-weight:600}
+@media(max-width:640px){.wf-fig{border-radius:14px}.wf-cap{font-size:11px;padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -170,7 +179,7 @@ section{padding:46px 0}
     <div class="wrap">
       <div class="hero-grid">
         <div class="rv">
-          <div class="kicker"><i></i>China Sports Lottery · Institutional Pricing</div>
+          <div class="kicker"><i></i>V14 · China Sports Lottery · Institutional Pricing</div>
           <h1>把盘口还原成概率。<span class="serif">再让概率说话。</span></h1>
           <p class="lead" data-i18n="idx.lead">
             一个面向中国竞彩足球的开源分析体系。去水还原市场真实概率，用主客分离的得失球建立与盘口独立的强度模型，
@@ -231,6 +240,22 @@ section{padding:46px 0}
     </div>
   </section>
 
+  <!-- V14 WORKFLOW -->
+  <section id="workflow" style="padding-top:14px">
+    <div class="wrap">
+      <div class="rv">
+        <div class="kicker"><i></i><span data-i18n="idx.wfKicker">V14 全新工作流程</span></div>
+        <h2 class="sec-title" data-i18n="idx.wfTitle">三步，<span class="serif">从两类数据到六路预测。</span></h2>
+        <p class="sec-sub" data-i18n="idx.wfSub">先收齐纯数字数据，再用浏览器打开直播吧、懂球帝收集非数字情报；数字场景与信息场景各 3 路独立预测，层内按置信度合成、层间按情报质量动态加权，最后只交付每场的最终预测与「要不要购买」小框。</p>
+        <figure class="wf-fig">
+          <img class="wf-zh" src="assets/v14-workflow-zh.svg" alt="V14 全新工作流程示意图：数字层与信息层 → 六路独立预测 → 动态融合 → 简洁最终预测报告" width="1200" height="940" loading="lazy">
+          <img class="wf-en" src="assets/v14-workflow-en.svg" alt="V14 workflow: numeric and non-numeric data layers, six independent forecasts, dynamic fusion and a concise final report" width="1200" height="940" loading="lazy">
+          <figcaption class="wf-cap" data-i18n="idx.wfCap"><b>三步要点：</b>① 数字数据全部落盘后才开始预测（拿不到才联网搜索）；② 数字 3 路（本地算法 / DeepSeek 数字版 / TRAE 数字版）与信息 3 路（公式 / DeepSeek 信息版 / TRAE 信息版）输入严格隔离，层内置信度合成、层间 w_info 8%–48% 逐场动态计算；③ 每场参与度 1–100，超过 30 必须写购买策略，小框写「要买（仅串关腿）/ 不买 / 停售」，假球嫌疑评分 1–100。</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
   <!-- WHY -->
   <section id="why">
     <div class="wrap">
@@ -264,7 +289,7 @@ section{padding:46px 0}
 
   <!-- FIXTURES -->
   <section id="fixtures" style="padding-top:20px">
-    <div class="wrap">
+    <div class="wrap" data-i18n="idx.fixtures">
       <div class="rv">
         <div class="kicker"><i></i>数据中心 · 全免费</div>
         <h2 class="sec-title">付费功能已全部关闭，<span class="serif">所有数据免费看。</span></h2>
@@ -346,23 +371,23 @@ section{padding:46px 0}
     <div class="wrap">
       <div class="rv">
         <div class="kicker"><i></i>报告产出</div>
-        <h2 class="sec-title" data-i18n="idx.repTitle">数据分析与预测，<br>分两篇写。</h2>
-        <p class="sec-sub" data-i18n="idx.repSub">第一篇只摆事实，第二篇只给结论。读者只看第二篇能做决策，只看第一篇能核查依据。</p>
+        <h2 class="sec-title" data-i18n="idx.repTitle">V14 最终预测，<br>一页决策、五页交付。</h2>
+        <p class="sec-sub" data-i18n="idx.repSub">默认只给最终预测与购买建议：每场参与度、六路摘要与「要不要购买」小框；完整算法公式、数据卫生与 Skill 文档随时可查。</p>
       </div>
       <div class="reports">
         <a class="rep rv" href="https://github.com/laoyangnb666/jc-football-report" target="_blank" rel="noopener">
           <div class="thumb"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="meta">
-            <h4 data-i18n="idx.rep1h">数据分析与预测购买方案 v3</h4>
-            <p data-i18n="idx.rep1p">数据分析 / 逐场预测两篇式 · 周日 22 场在售 · 可小注 1 / 观察 6 / 不推荐 6 / 回避 9，每场含胜平负、比分、总进球与买不买。</p>
-            <div class="tag">2026-11-08 · v6 · PDF</div>
+            <h4 data-i18n="idx.rep1h">V14 六路最终预测（简洁版 5 页）</h4>
+            <p data-i18n="idx.rep1p">数字层 + 非数字层 → 六路独立预测 + 动态融合；每场要买（仅串关腿）/ 不买 / 停售小框，参与度 1–100 与假球嫌疑 1–100。</p>
+            <div class="tag">2027-01-02 · V14 · PDF</div>
           </div>
         </a>
         <a class="rep rv" href="skill.html">
           <div class="thumb"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="meta">
-            <h4 data-i18n="idx.rep2h">Skill 文档</h4>
-            <p data-i18n="idx.rep2p">铁律、七步流程、逐场判定规则、购买方案层、数据源口径与交付前自检清单。</p>
+            <h4 data-i18n="idx.rep2h">Skill 文档 V14</h4>
+            <p data-i18n="idx.rep2p">20 条铁律、V14 三步流程、六路动态融合公式、数据语义清理、5 页最终预测版式与交付前自检。</p>
             <div class="tag">SKILL.md · 站内阅读</div>
           </div>
         </a>
@@ -370,7 +395,7 @@ section{padding:46px 0}
           <div class="thumb"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="meta">
             <h4 data-i18n="idx.rep3h">模型定义与校准结果</h4>
-            <p data-i18n="idx.rep3p">比率法 + 样本量收缩的数学定义、四轮回测结论、超短赔降级依据、待验证清单与校准纪律。</p>
+            <p data-i18n="idx.rep3p">比率法 + 样本量收缩的数学定义、四轮回测结论、v9.2 校准与第十三节 V14 六路公式（未回测）；每版阈值改动都有记录。</p>
             <div class="tag">references / model-and-calibration.md</div>
           </div>
         </a>
@@ -378,8 +403,8 @@ section{padding:46px 0}
           <div class="thumb"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="meta">
             <h4 data-i18n="idx.rep4h">分析内核 analyze.js</h4>
-            <p data-i18n="idx.rep4p">零依赖单文件：去水（Shin / 比例双口径）、Dixon-Coles、独立强度、融合、逐场预测、购买方案、回测、传足复式优化。</p>
-            <div class="tag">scripts / analyze.js</div>
+            <p data-i18n="idx.rep4p">零依赖单文件：去水、Dixon-Coles、独立强度、融合、V14 predictV14 + fuseSixRoutes 六路动态融合、假球评分、回测、传足复式优化。</p>
+            <div class="tag">scripts / analyze.js · VERSION=v14</div>
           </div>
         </a>
       </div>
@@ -404,7 +429,7 @@ section{padding:46px 0}
 
 <!-- ACCESS COMPARE -->
   <section id="access">
-    <div class="wrap">
+    <div class="wrap" data-i18n="idx.access">
       <div class="rv">
         <div class="kicker"><i></i>全免费对照</div>
         <h2 class="sec-title">没有付费档位，<br><span class="serif">全部一视同仁。</span></h2>
@@ -437,20 +462,18 @@ section{padding:46px 0}
 
   <!-- REPORT OUTLINE -->
   <section id="report">
-    <div class="wrap">
+    <div class="wrap" data-i18n="idx.report">
       <div class="rv">
         <div class="kicker"><i></i>报告结构</div>
-        <h2 class="sec-title">11 页，<br><span class="serif">从定价引擎写到风险披露。</span></h2>
-        <p class="sec-sub">每期报告结构固定，方便逐期对比。传足与竞彩并在一份文件里，先看玩法再看逐场，最后是伤停核查表与风险章节。</p>
+        <h2 class="sec-title">5 页简洁版，<br><span class="serif">从六路预测到购买小框。</span></h2>
+        <p class="sec-sub">V14 默认只交付最终预测与购买建议；完整公式、校准与回测留在算法页与 Skill 文档，报告每场给结论与「要不要购买」。</p>
         <div class="toc rv">
-          <div class="toc-item"><span class="toc-n">P1</span><div><b>封面与版本</b><span>模型版本、快照时间、覆盖场次、单关状态</span></div></div>
-          <div class="toc-item"><span class="toc-n">P2</span><div><b>执行摘要</b><span>本期结论、可执行注数、传足覆盖概率一览</span></div></div>
-          <div class="toc-item"><span class="toc-n">P3</span><div><b>传足 14 场总览</b><span>三选概率、稳胆/博胆分级、复式注数分配</span></div></div>
-          <div class="toc-item"><span class="toc-n">P4</span><div><b>任九与冷门雷达</b><span>9 场优选组合、模型高于市场的方向</span></div></div>
-          <div class="toc-item"><span class="toc-n">P5–9</span><div><b>竞彩逐场卡片</b><span>每场 λ、σ、比分分布、伤停核查、未过闸门原因</span></div></div>
-          <div class="toc-item"><span class="toc-n">P10</span><div><b>定价引擎与变更</b><span>v8 四处改动、Shin 与比例去水差异对照</span></div></div>
-          <div class="toc-item"><span class="toc-n">P11</span><div><b>伤停核查与风险</b><span>逐场 injuryAdj、数据源清单、四条风险披露</span></div></div>
-          <div class="toc-item"><span class="toc-n">★</span><div><b>附：可追溯性</b><span>所有数字来自脚本输出，账号水印可追泄露源</span></div></div>
+          <div class="toc-item"><span class="toc-n">P1</span><div><b>封面与摘要</b><span>日期场次、单关关闭说明、三步方法、KPI、可买串关腿清单</span></div></div>
+          <div class="toc-item"><span class="toc-n">P2–5</span><div><b>逐场卡片（10 场/页）</b><span>最可能方向、总进球/让球、六路摘要、假球评分、要买/不买/停售小框与策略</span></div></div>
+          <div class="toc-item"><span class="toc-n">P5</span><div><b>方法与数据卫生</b><span>六路动态公式、leagueTarget/newsAnomaly 清理、Chrome 核对与停售修正、双通道一致</span></div></div>
+          <div class="toc-item"><span class="toc-n">P5</span><div><b>串关提示与免责</b><span>仅 2 串 1 示例、≥3 腿复利抽水警告、风险披露</span></div></div>
+          <div class="toc-item"><span class="toc-n">★</span><div><b>可追溯与可复算</b><span>全部数字来自 analyze.js 与六路 JSON；PDF/HTML 均落工作区可核对</span></div></div>
+          <div class="toc-item"><span class="toc-n">补</span><div><b>旧两分区长报告（兼容）</b><span>仅当需要完整分析或传足时使用：定价引擎 → 基本面 → 纪律 → 逐场 → 数据卫生</span></div></div>
         </div>
       </div>
     </div>
@@ -458,7 +481,7 @@ section{padding:46px 0}
 
   <!-- FAQ -->
   <section id="faq">
-    <div class="wrap">
+    <div class="wrap" data-i18n="idx.faq">
       <div class="rv">
         <div class="kicker"><i></i>常见问题</div>
         <h2 class="sec-title">你大概会问的<span class="serif">六个问题。</span></h2>
@@ -494,12 +517,17 @@ section{padding:46px 0}
 
   <!-- CHANGELOG -->
   <section id="log">
-    <div class="wrap">
+    <div class="wrap" data-i18n="idx.log">
       <div class="rv">
         <div class="kicker"><i></i>更新日志</div>
         <h2 class="sec-title">模型是怎么长成现在这样的。</h2>
         <p class="sec-sub">每一版都由一次具体的失败推动。下面是最近的几条关键改动。</p>
         <div class="log rv">
+          <div class="log-item" data-i18n="idx.v14Log">
+            <div class="log-d">2027-01-02 · V14 六路独立预测 + 动态融合</div>
+            <div class="log-t">数字层 + 非数字层，六路各自预测后再动态融合</div>
+            <div class="log-p">① 数据层：欧赔 33–35 家（球探 1x2d）、Crown 全指数亚盘/大小球 34/34、竞彩官方 34/34；Chrome 官网核对在售 33 场中 31 场完全一致、2 场仅让球确认，并发现周五008 已开赛停售。② 非数字层：社媒/发布会兴奋度、裁判地区与家庭背景、踢法对位、比赛背景与赛事地位、体能与伤病复发/位置影响、赛事重视度、负面新闻、是否被联盟针对；新增证据 URL 与 gaps 披露，清理 <code>leagueTarget</code> 语义误填与 <code>newsAnomaly</code> 污染，回填 9 场裁判。③ 第二步：数字场景 3 路（本地算法 <code>predictMatch</code> / qianfan CLI DeepSeek V4.1 flash 1214 数字版 / TRAE 本地数字版）+ 信息场景 3 路（本地 <code>infoLayer</code> 公式 / DeepSeek 信息版 / TRAE 本地信息版），输入严格隔离；层内按置信度合成，层间 <code>w_info</code> 8%–48% 逐场动态（本期 28.5%–35.5%）。④ 第三步：参与度 1–100（&gt;30 必须写购买策略）、每场「要买（仅串关腿）/ 不买 / 停售」小框、假球嫌疑评分 1–100、5 页简洁最终预测 PDF。Skill 全包（SKILL.md / references / analyze.js）同步 V14。</div>
+          </div>
           <div class="log-item">
             <div class="log-d">2026-12-26 · v10.0 全免费</div>
             <div class="log-t">关闭全部付费功能，转为全免费软件</div>
@@ -580,8 +608,8 @@ section{padding:46px 0}
 </footer>
 
 <script src="assets/data.js"></script>
-<script src="assets/i18n.js?v=20270101b"></script>
-<script src="assets/i18n-index.js"></script>
+<script src="assets/i18n.js?v=20270102a"></script>
+<script src="assets/i18n-index.js?v=20270102a"></script>
 <script>
 (function(){
   // 滚动揭示：必须在任何 early return 之前执行，否则 .rv 会停在 opacity:0（整页空白）
@@ -623,7 +651,11 @@ section{padding:46px 0}
   let idx = M.findIndex(m => m.recLevel === '主推');
   if (idx < 0) idx = 0;
 
+  const IS_EN = () => document.documentElement.lang === 'en' || localStorage.getItem('jc-lang') === 'en';
   const SIDE = ['主胜','平局','客胜'];
+  const SIDE_EN = ['Home', 'Draw', 'Away'];
+  const LG_EN = {'英超':'Premier League','英冠':'Championship','德甲':'Bundesliga','德乙':'2. Bundesliga','意甲':'Serie A','西甲':'La Liga','法甲':'Ligue 1','法乙':'Ligue 2','荷甲':'Eredivisie','葡超':'Primeira Liga','澳超':'A-League','日职':'J1 League','美职':'MLS','巴甲':'Brasileirão'};
+  const VERDICT_EN = {'主推':'Strong pick','小注':'Small stake','观察':'Watch','回避':'Avoid','关注':'Watch','观望':'Hold','中性':'Neutral'};
   const LV_CLASS = {主推:'dot', 小注:'dot amber', 观察:'dot gray'};
   const LV_PILL = {主推:'pill', 小注:'pill warn', 观察:'pill gray'};
 
@@ -659,7 +691,7 @@ section{padding:46px 0}
     const g = grid(m.lam, m.w);
     const mx = Math.max(...g.flat());
 
-    el('hcTitle').textContent = m.home + ' vs ' + m.away;
+    el('hcTitle').textContent = IS_EN() ? ('Match ' + m.no) : (m.home + ' vs ' + m.away);
     el('hcLam').textContent = 'λ ' + m.lam.toFixed(2) + ' · w ' + m.w.toFixed(3);
 
     let html = '<div class="hc"></div>';
@@ -677,7 +709,7 @@ section{padding:46px 0}
     const p = m.probs;
     const pv = [p.H, p.D, p.A];
     const best = pv.indexOf(Math.max(...pv));
-    el('lgHLabel').textContent = SIDE[best];
+    el('lgHLabel').textContent = IS_EN() ? SIDE_EN[best] : SIDE[best];
     el('lgH').textContent = (pv[best] * 100).toFixed(1) + '%';
     const iv = [['0-1', m.buckets[0] + m.buckets[1]], ['2-3', m.buckets[2] + m.buckets[3]],
                 ['4-6', m.buckets[4] + m.buckets[5] + m.buckets[6]], ['7+', m.buckets[7]]];
@@ -685,9 +717,10 @@ section{padding:46px 0}
     el('lgG').textContent = iv[0][0];
     el('lgS').textContent = (m.scores.slice(0, 5).reduce((s, x) => s + x.p, 0) * 100).toFixed(1) + '%';
 
-    el('mName').textContent = (i + 1) + ' / ' + M.length + '　' + m.no + ' ' + m.lg;
+    el('mName').textContent = IS_EN() ? ((i + 1) + ' / ' + M.length + '  ' + m.no + ' ' + (LG_EN[m.lg] || 'League'))
+      : ((i + 1) + ' / ' + M.length + '　' + m.no + ' ' + m.lg);
     const vb = el('tbVerdict');
-    vb.textContent = m.verdictLevel;
+    vb.textContent = IS_EN() ? (VERDICT_EN[m.verdictLevel] || m.verdictLevel || '') : m.verdictLevel;
     el('tbDot').className = 'dot' + (m.verdictLevel === '回避' ? ' amber' : m.verdictLevel === '关注' ? '' : ' gray');
 
     document.querySelectorAll('#heroCard').forEach(n => n.classList.remove('pulse'));

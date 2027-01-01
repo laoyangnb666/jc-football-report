@@ -43,6 +43,21 @@
 .steps{max-width:860px}
 @media(max-width:980px){.arch{grid-template-columns:repeat(2,1fr)}.formula-grid{grid-template-columns:1fr}}
 @media(max-width:960px){section{padding:32px 0}.steps{max-width:none}}
+/* ===== V14 工作流程示意图（双语切换） ===== */
+.wf-fig{margin:22px 0 0;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#F7F4EE;box-shadow:0 16px 40px rgba(20,30,25,.07)}
+.wf-fig img{display:block;width:100%;height:auto}
+.wf-fig .wf-en{display:none}
+html[lang="en"] .wf-fig .wf-zh{display:none}
+html[lang="en"] .wf-fig .wf-en{display:block}
+.v14grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.v14card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.v14card .l{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#959889}
+.v14card b{display:block;font-size:13.2px;margin:5px 0 6px}
+.v14card p{font-size:11.8px;color:var(--muted);line-height:1.65}
+.v14eq{margin-top:14px;background:#133C25;color:#EEF4EC;border-radius:14px;padding:14px 18px;font-size:12.2px;line-height:1.8}
+.v14eq b{color:#C6A867}
+.v14eq code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;color:#F3E3B3 !important;background:transparent !important;border:0 !important;padding:0 !important;box-shadow:none !important;white-space:normal;font-size:12px}
+@media(max-width:860px){.v14grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -66,11 +81,30 @@
 </div>
 
 <main id="top" data-i18n="alg.main">
+  <!-- V14 WORKFLOW -->
+  <section id="v14wf" style="padding-bottom:12px">
+    <div class="wrap">
+      <div class="kicker"><i></i>V14 · v14.6 · Workflow</div>
+      <h2 class="sec-title">V14 工作流程：<span class="serif">两类数据，六路预测，动态融合。</span></h2>
+      <p class="sec-sub">数字层与信息层各自 3 路独立预测后再融合：数字 3 路 = 本地算法 predictMatch / DeepSeek V4.1 flash 1214 数字版 / TRAE 本地数字版；信息 3 路 = 本地 infoLayer 公式 / DeepSeek 信息版 / TRAE 本地信息版。层内按置信度合成，层间信息权重 w_info 由一致性与证据质量逐场决定（8%–48%），不再固定 62/38。</p>
+      <figure class="wf-fig">
+        <img class="wf-zh" src="assets/v14-workflow-zh.svg" alt="V14 全新工作流程示意图" width="1200" height="940" loading="lazy">
+        <img class="wf-en" src="assets/v14-workflow-en.svg" alt="V14 workflow diagram" width="1200" height="940" loading="lazy">
+      </figure>
+      <div class="v14grid">
+        <div class="v14card"><div class="l">01 · DATA</div><b>先数字，后非数字</b><p>纯数字：欧赔 33–35 家、Crown 亚盘/大小球、主客统计、裁判红黄牌、竞彩官方、休息与伤停数字；非数字：浏览器打开直播吧/懂球帝抓社媒、裁判背景、踢法、体能伤病、战意与负面，证据 URL + gaps 全披露，搜不到才联网搜索。</p></div>
+        <div class="v14card"><div class="l">02 · SIX ROUTES</div><b>3 个执行方 × 2 个场景</b><p>数字场景：本地算法 / qianfan CLI DeepSeek 数字版 / TRAE 数字版；信息场景：infoLayer 公式 / DeepSeek 信息版 / TRAE 信息版。输入严格隔离：数字路不读 qual，信息路不看赔率与模型输出。</p></div>
+        <div class="v14card"><div class="l">03 · FUSION &amp; REPORT</div><b>动态权重 → 简洁最终预测</b><p>层内按置信度加权并计算一致性；层间 w_info = 信息一致性×可靠度 ÷ (数字一致性×1.45 + …)，逐场 8%–48%。参与度 1–100，&gt;30 必写购买策略；每场小框「要买（仅串关腿）/ 不买 / 停售」；假球评分 1–100。</p></div>
+      </div>
+      <div class="v14eq"><b>核心公式：</b><code>P_layer = Σ(conf_i/Σconf)·p_i</code> · <code>consensus = 1 − 1.6×avgPairwiseTV</code> · <code>infoReliability = clamp(0.88−0.075×gaps + 0.06·[referee] + 0.04·[evidence≥5], 0.30, 0.90)</code> · <code>w_info = clamp(scoreI/(scoreN×1.45+scoreI), 0.08, 0.48)</code> · <code>P_final = (1−w_info)P_num + w_info P_info</code> → 拟合 λ 复算比分/总进球/让球。已确认案例学习+逐家初盘→即时异常、机构分歧、锐利庄背离、清理后的异常新闻 → 假球评分 1–100（≥40 扣分，≥60 禁投）。</div>
+    </div>
+  </section>
+
   <header class="doc-hero" style="padding-bottom:10px">
     <div class="wrap">
       <div class="kicker"><i></i>Algorithms · Formulas · Workflow</div>
       <h1>算法：<span class="serif" style="color:var(--green)">从盘口到概率。</span></h1>
-      <p class="lead">这一页集中说明 jc-football-report 的全部算法、公式、工作流程与回测校准。所有公式都对应 <code class="mono">scripts/analyze.js</code> 里的真实实现：把赔率还原成概率、用盘口之外的独立信息建立自己的概率，再用回测校准阈值。当前模型内核 <b>v9.2</b>，常量与回测口径同步到 2026-12-18。</p>
+      <p class="lead">这一页集中说明 jc-football-report 的全部算法、公式、工作流程与回测校准。所有公式都对应 <code class="mono">scripts/analyze.js</code> 里的真实实现：把赔率还原成概率、用盘口之外的独立信息建立自己的概率，再用回测校准阈值。当前模型内核 <b>V14（v14.6 六路独立预测 + 动态融合）</b>，数字内核 v9.2 回测口径同步到 2026-12-18，V14 六路为 2027-01-02 新增、待赛后回测。</p>
       <div class="chips">
         <a class="chip a" href="#workflow"><b>01</b> 工作流程</a>
         <a class="chip a" href="#formulas"><b>02</b> 算法与公式</a>
@@ -86,8 +120,8 @@
     <div class="wrap">
       <div class="rv">
         <div class="kicker"><i></i>工作流程</div>
-        <h2 class="sec-title">七步，<span class="serif">从数据到方案。</span></h2>
-        <p class="sec-sub">顺序固定，不跳步：先回测上一轮，再取齐当期全部数据；每个数字都能追回脚本里的一个函数或一个源。取不到的项在数据卫生层列明并降级，不用估算值补位。</p>
+        <h2 class="sec-title">数字内核（v9.2）：七步，<span class="serif">从盘口到方案。</span></h2>
+        <p class="sec-sub">以下为 V14 外层六路之前的数字内核流程（<code class="mono">predictMatch</code>）；V14 在其上增加非数字信息层与六路动态融合（见顶部）。顺序固定，不跳步：先回测上一轮，再取齐当期全部数据；每个数字都能追回脚本里的一个函数或一个源。取不到的项在数据卫生层列明并降级，不用估算值补位。</p>
       </div>
       <div class="steps rv" style="margin-top:26px;border-top:1px solid var(--line)">
         <div class="step"><span class="n">01</span><div><h4>数据落盘</h4><p>竞彩官方在售场次与全部玩法赔率、支持率；捷报主客分离得失球、盘路与裁判纪律；球探 1x2d 35 家欧赔 + Crown 全指数亚盘/大小球；联网伤停双源；传足 14 场共识概率。</p></div><span class="m">A / B / C / D</span></div>
@@ -96,7 +130,7 @@
         <div class="step"><span class="n">04</span><div><h4>独立强度 λ</h4><p>用主客分离得失球建立与盘口无关的强度：近因半衰期 180 天加权、样本量收缩 K=8、近 6 场状态权重 0.15，得到 <b>teamLambda</b>。</p></div><span class="m">teamStrength()</span></div>
         <div class="step"><span class="n">05</span><div><h4>融合 + 情报与纪律</h4><p>按 k 混合市场与独立两层 λ，并做位移封顶；叠加伤停修正 <b>injuryAdj</b>、裁判与球队纪律风险；最终产出 12×12 比分矩阵。</p></div><span class="m">blendModels()</span></div>
         <div class="step"><span class="n">06</span><div><h4>全市场预测</h4><p>从同一张比分矩阵读出胜平负、让球、总进球 8 桶与区间、双方进球、半全场、比分 top-5；v9.2 加入条件平局校准、方向闸门与强热门保护。</p></div><span class="m">predictMatch()</span></div>
-        <div class="step"><span class="n">07</span><div><h4>判定、方案与报告</h4><p>EV、概率边际、ρ 敏感性、强热门保护同时通过才可推荐；输出主推/小注/观察/回避与传足复式/任九覆盖；报告固定「先投注建议、后数据分析」两分区。</p></div><span class="m">buildRecommendation()</span></div>
+        <div class="step"><span class="n">07</span><div><h4>判定、方案与报告</h4><p>EV、概率边际、ρ 敏感性、强热门保护同时通过才可推荐；输出主推/小注/观察/回避与传足复式/任九覆盖；V14 报告默认为简洁最终预测版（5 页，每场「要买（仅串关腿）/不买/停售」小框与参与度），完整两分区版仅在需要完整分析/传足时兼容使用。</p></div><span class="m">buildRecommendation()</span></div>
       </div>
     </div>
   </section>
@@ -293,6 +327,11 @@
             <tr><td>σ_team</td><td>0.30 / √有效场次</td><td>独立层抽样误差项</td></tr>
             <tr><td>方向闸门</td><td>4pp</td><td>模型与去水首选不一致且差 &lt;4pp 时采信去水方向</td></tr>
             <tr><td>强热门保护</td><td>65%</td><td>去水热门 ≥65% 时禁止推荐平局/冷门侧</td></tr>
+            <tr><td>V14 权重</td><td>w_info 8%–48%</td><td>六路动态融合：信息层权重逐场由信息一致性×可靠度 vs 数字一致性计算（本期 28.5%–35.5%，不再固定 62/38）</td></tr>
+            <tr><td>V14_INFO_MAX_ADJ</td><td>±0.28</td><td>infoLayer 单侧净修正上限；公式路以 38/30/32 中性先验按 exp(1.8·adj) 倾斜</td></tr>
+            <tr><td>V14_BUY_THRESHOLD</td><td>30 分</td><td>参与度 1–100；&gt;30 才「要买」且必须写购买策略；单关关闭时仅串关腿</td></tr>
+            <tr><td>V14_INFO_REL</td><td>0.30–0.90</td><td>情报可靠度 = 0.88−0.075×gaps + 有裁判名 0.06 + 证据≥5 0.04（2027-01-02 新增）</td></tr>
+            <tr><td>fixScore</td><td>1–100</td><td>≥20 关注扣 10 / ≥40 可疑扣 22 / ≥60 高嫌疑封顶 15 并禁投；新闻异常仅认真实异常</td></tr>
           </tbody>
         </table>
         <p class="sec-sub" style="margin-top:22px;font-size:12.6px">实现源码：<a href="https://github.com/laoyangnb666/jc-football-report/blob/main/scripts/analyze.js" target="_blank" rel="noopener" style="color:var(--green);font-weight:500">scripts/analyze.js</a> ｜完整规则：<a href="skill.html" style="color:var(--green);font-weight:500">Skill 文档</a> ｜查看当期数据：<a href="app.html" style="color:var(--green);font-weight:500">数据中心</a></p>
@@ -338,7 +377,7 @@
   reveal();
 })();
 </script>
-<script src="assets/i18n.js?v=20270101b"></script>
-<script src="assets/i18n-algorithm.js?v=20270101a"></script>
+<script src="assets/i18n.js?v=20270102a"></script>
+<script src="assets/i18n-algorithm.js?v=20270102a"></script>
 </body>
 </html>
