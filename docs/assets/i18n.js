@@ -214,7 +214,6 @@
       '算法': 'Algorithms',
       'Skill 文档': 'Skill Docs',
       '模拟投注': 'Simulator',
-      '21 点': 'Blackjack',
       '回测': 'Backtest',
       '数据源': 'Sources',
       '仓库': 'Repo',
