@@ -28,7 +28,7 @@ body::before{
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border:1px solid rgba(255,255,255,.9);
   box-shadow:0 10px 34px rgba(30,36,30,.09),0 2px 6px rgba(30,36,30,.04);
-  border-radius:var(--r-pill);padding:9px 12px 9px 18px;max-width:1140px;width:100%;
+  border-radius:var(--r-pill);padding:9px 12px 9px 18px;max-width:1140px;width:auto;
   min-height:52px;box-sizing:border-box;
 }
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
@@ -41,7 +41,7 @@ body::before{
   background:var(--green-mid);border:2px solid rgba(255,255,255,.92)}
 .brand b{display:block;font-weight:600;font-size:14.5px;letter-spacing:-.01em;line-height:1.15;text-transform:none}
 .brand small{display:block;font-size:9.5px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
-.nav-links{display:flex;align-items:center;gap:22px;flex:1;min-width:0;height:34px}
+.nav-links{display:flex;align-items:center;gap:26px;flex:none;min-width:0;height:34px}
 .nav-links a{display:inline-flex;align-items:center;height:34px;line-height:1;color:#41453F;text-decoration:none;font-size:13px;white-space:nowrap;transition:color .2s}
 .nav-links a:hover,.nav-links a.on{color:var(--green)}
 .nav-links a.on{font-weight:600}
