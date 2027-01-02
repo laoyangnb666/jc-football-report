@@ -197,19 +197,19 @@
     <div class="panel" id="matchPanel">
       <div class="mp-head">
         <div>
-          <h2 id="jcTitle">比赛选项 · 竞彩 37 场</h2>
+          <h2 id="jcTitle">比赛选项 · 竞彩 34 场</h2>
           <p class="desc">每场比赛是一张独立的选项卡，卡片上直接显示所属联赛 logo、对阵、模型胜平负概率与预测摘要；<b>点击卡片</b>可打开该场全部数据与图表，详情内可用 ← / → 连续切换场次。</p>
         </div>
         <span class="muted" id="filterCount">—</span>
       </div>
       <div class="mfilter" id="leagueFilter" role="tablist" aria-label="按联赛筛选"></div>
       <div class="mgrid" id="matchGrid"></div>
-      <p class="small-note">本期数据为 2026-12-18 历史快照（当时内核 v9.2 生成，三选概率）；当前模型内核已升级到 <b>V14（v14.6 六路独立预测 + 动态融合）</b>，新一期 2027-01-02 V14 最终预测请以最新 PDF 报告为准；卡片中的「预测」取综合预测首选方向，完整比分分布、总进球 8 桶、让球盘与方案见点开后的详情；方案为空表示本场不参与。</p>
+      <p class="small-note">本期数据为 2027-01-02 02:00 快照，由 <b>V14（v14.6 六路独立预测 + 动态融合）</b>生成：数字场景 3 路 × 信息场景 3 路独立预测后按逐场动态权重融合，卡片概率为最终融合概率；点击卡片查看比分分布、总进球 8 桶、让球盘、判定与购买方案（含参与度 1–100 与假球评分 1–100），数值与本期 PDF 报告一致；方案为空表示本场不参与。</p>
     </div>
 
     <div class="panel" id="lbPanel">
       <h2>线性回溯 <span style="font-size:11px;font-weight:600;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:2px 8px;vertical-align:middle">NEW</span></h2>
-      <p class="desc">本期 37 场的球队，各自近 10 场正式比赛的赛前欧洲赔率（12 家核心海外机构：Bet365/威廉希尔/立博/Bwin/Pinnacle/Crown/澳门/香港马会/Interwetten/10BET/Sbobet/IBCBET，初盘 → 即时），以股票 K 线形式复盘。<b>红涨绿跌</b>：红=赔率上升（机构对押该项降温），绿=赔率下降（机构加码）；实体=初盘均值→即时均值，影线=机构间最低~最高。<b>已剔除异常悬殊比赛</b>：杯赛跨级别（让球 ≥1.5 球或热门赔率 ≤1.30）、任意赛事让球 ≥2 球或热门赔率 ≤1.15；顶级联赛对次级联赛、让球 1 球以内的杯赛仍保留。</p>
+      <p class="desc">本期 34 场的球队，各自近 10 场正式比赛的赛前欧洲赔率（12 家核心海外机构：Bet365/威廉希尔/立博/Bwin/Pinnacle/Crown/澳门/香港马会/Interwetten/10BET/Sbobet/IBCBET，初盘 → 即时），以股票 K 线形式复盘。<b>红涨绿跌</b>：红=赔率上升（机构对押该项降温），绿=赔率下降（机构加码）；实体=初盘均值→即时均值，影线=机构间最低~最高。<b>已剔除异常悬殊比赛</b>：杯赛跨级别（让球 ≥1.5 球或热门赔率 ≤1.30）、任意赛事让球 ≥2 球或热门赔率 ≤1.15；顶级联赛对次级联赛、让球 1 球以内的杯赛仍保留。</p>
       <p class="small-note" id="lbUpdated" style="margin-bottom:4px">—</p>
       <div class="lb-bar">
         <label class="muted" for="lbMatch">本期场次</label>
@@ -229,7 +229,7 @@
     </div>
 
     <div class="panel" id="sfcPanel">
-      <h2 id="sfcTitle">传足 26187 期</h2>
+      <h2 id="sfcTitle">传足 27003 期</h2>
       <p class="desc" id="sfcDesc">—</p>
       <table class="tbl small" id="sfcTable">
         <thead><tr><th>场次</th><th>对阵</th><th>3 / 1 / 0（%）</th><th>首选</th><th>分级</th></tr></thead>
@@ -244,9 +244,9 @@
 
     <div class="panel" id="dlPanel">
       <h2>报告下载</h2>
-      <p class="desc">全部免费，无需登录、无需付费；直接下载本期完整 PDF 报告（2026-12-18）。</p>
+      <p class="desc">全部免费，无需登录、无需付费；直接下载本期完整 PDF 报告（2027-01-02 V14）。</p>
       <div class="row">
-        <a class="btn btn-green" id="btnDownload" href="files/jc-football-report-2026-12-18.pdf" download>下载报告 PDF（免费）</a>
+        <a class="btn btn-green" id="btnDownload" href="files/jc-football-report-2027-01-02.pdf" download>下载报告 PDF（免费）</a>
         <span class="muted" id="credits">静态托管 · 直接下载</span>
       </div>
       <p class="small-note">本站已迁回 GitHub Pages 静态托管，数据与报告均为当期快照；若下载被浏览器拦截，可右键链接另存为。</p>
@@ -284,8 +284,8 @@
     return `<img src="${u}" alt="${esc(lg)} logo" loading="lazy">`;
   }
   function verdictClass(v) {
-    if (/观望|回避/.test(v || '')) return 'warn';
-    if (/关注/.test(v || '')) return 'ok';
+    if (/观望|回避|停售/.test(v || '')) return 'warn';
+    if (/关注|可买/.test(v || '')) return 'ok';
     return '';
   }
   function cardHtml(m, i) {
